@@ -1,0 +1,1 @@
+{"step": "01", "title": "Build and gate two drafts", "rounds": 1, "verdicts": ["PASS"], "stops": [], "human_items": 0, "started": "2026-12-08T19:00:13Z", "finished": "2026-12-08T19:14:12Z", "words": {"core": 47718, "peer": 1027}, "ledger": {"keep": 0, "restate": 0, "demote": 0, "move": 0, "add": 0}, "tokens": {"planner": 135166, "implementer": 120735, "verifier": 110605}}

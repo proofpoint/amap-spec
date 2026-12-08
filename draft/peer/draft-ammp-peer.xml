@@ -1,0 +1,151 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE rfc [
+  <!ENTITY nbsp    "&#160;">
+  <!ENTITY zwsp   "&#8203;">
+  <!ENTITY nbhy   "&#8209;">
+  <!ENTITY wj     "&#8288;">
+]>
+<rfc 
+	xmlns:xi="http://www.w3.org/2001/XInclude" 
+	ipr="trust200902" 
+	docName="draft-rapp-ammp-peer-00" 
+	category="std" 
+	submissionType="IETF" 
+	tocInclude="true" 
+	sortRefs="true" 
+	symRefs="true" 
+	version="3">
+  <front>
+    <title abbrev="AMMP Peer-Origin Profile">The Peer-Origin Profile for the Agent Mediated Messaging Protocol (AMMP)</title>
+    <seriesInfo name="Internet-Draft" value="draft-rapp-ammp-peer-00"/>
+    <author initials="D." surname="Rapp" fullname="Daniel Rapp">
+      <organization>Proofpoint, Inc.</organization>
+      <address>
+        <email>drapp@proofpoint.com</email>
+      </address>
+    </author>
+    <author initials="T." surname="Adams" fullname="J. Trent Adams">
+      <organization>Proofpoint, Inc.</organization>
+      <address>
+        <email>tadams@proofpoint.com</email>
+      </address>
+    </author>
+    <date year="2026" month="October" day="21"/>
+    <abstract>
+
+<t>This document specifies an optional profile of the Agent Mediated Messaging
+Protocol (AMMP). The profile gives agent-to-agent traffic within one principal
+its own tree. It also specifies the Peer Directory and the Fleet Roster, and
+how a runtime signs and verifies that traffic when it travels between hosts as
+mail. It extends the core AMMP specification and changes nothing in it for an
+implementation that does not support the profile.</t>
+
+    </abstract>
+    <note>
+      <name>About This Draft</name>
+      <t>This document and the accompanying schemas and conformance fixtures are
+published under the Apache License 2.0.</t>
+    </note>
+    <note removeInRFC="true">
+      <name>Discussion Venues</name>
+      <t>Source for this draft, its schemas, its conformance fixtures and an
+issue tracker can be found at <eref target="https://github.com/proofpoint/amap-spec"/>.</t>
+    </note>
+
+  </front>
+  <middle>
+    <section anchor="sec-intro">
+      <name>Introduction</name>
+      <t>This document extends the Agent Mediated Messaging Protocol (AMMP)
+<xref target="AMMP"/>. It uses the terms, the Volume layout, the document
+shapes and the conformance classes defined there, and it defines a profile
+that an implementation may choose to support. An implementation that does
+not support the profile is unaffected by this document.</t>
+    </section>
+    <section anchor="sec-conventions">
+      <name>Conventions and Terminology</name>
+      <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
+"SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
+document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/>
+when, and only when, they appear in all capitals, as shown here.</t>
+    </section>
+    <section anchor="sec-directory">
+      <name>The Peer Directory</name>
+      <t>This section will carry the text of the section of the same name in
+<xref target="AMMP"/>.</t>
+    </section>
+    <section anchor="sec-roster">
+      <name>The Fleet Roster</name>
+      <t>This section will carry the text of the section of the same name in
+<xref target="AMMP"/>.</t>
+    </section>
+    <section anchor="sec-peer">
+      <name>The Peer-Origin Profile (Optional)</name>
+      <t>This section will carry the text of the section of the same name in
+<xref target="AMMP"/>.</t>
+    </section>
+    <section anchor="sec-security">
+      <name>Security Considerations</name>
+      <t>This section will carry the text of the section of the same name in
+<xref target="AMMP"/>.</t>
+    </section>
+    <section anchor="sec-iana">
+      <name>IANA Considerations</name>
+      <t>This section will carry the text of the section of the same name in
+<xref target="AMMP"/>.</t>
+    </section>
+  </middle>
+  <back>
+    <references anchor="sec-normative-references">
+      <name>Normative References</name>
+      <reference anchor="AMMP" target="https://datatracker.ietf.org/doc/draft-rapp-ammp/">
+        <front>
+          <title>The Agent Mediated Messaging Protocol (AMMP)</title>
+          <author initials="D." surname="Rapp" fullname="Daniel Rapp">
+            <organization>Proofpoint, Inc.</organization>
+          </author>
+          <author initials="T." surname="Adams" fullname="J. Trent Adams">
+            <organization>Proofpoint, Inc.</organization>
+          </author>
+          <date year="2026" month="October" day="21"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-rapp-ammp-01"/>
+      </reference>
+      <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119">
+        <front>
+          <title>Key words for use in RFCs to Indicate Requirement Levels</title>
+          <author fullname="S. Bradner" initials="S." surname="Bradner"/>
+          <date month="March" year="1997"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="2119"/>
+        <seriesInfo name="DOI" value="10.17487/RFC2119"/>
+      </reference>
+      <reference anchor="RFC8174" target="https://www.rfc-editor.org/info/rfc8174">
+        <front>
+          <title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+          <author fullname="B. Leiba" initials="B." surname="Leiba"/>
+          <date month="May" year="2017"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="8174"/>
+        <seriesInfo name="DOI" value="10.17487/RFC8174"/>
+      </reference>
+    </references>
+    <section anchor="app-f">
+      <name>Peer-Origin Profile Schemas</name>
+      <t>This section will carry the text of the section of the same name in
+<xref target="AMMP"/>.</t>
+    </section>
+    <section anchor="app-directory">
+      <name>Peer-Directory Schema</name>
+      <t>This section will carry the text of the section of the same name in
+<xref target="AMMP"/>.</t>
+    </section>
+    <section anchor="app-roster">
+      <name>Fleet-Roster Schema</name>
+      <t>This section will carry the text of the section of the same name in
+<xref target="AMMP"/>.</t>
+    </section>
+  </back>
+</rfc>

@@ -1,0 +1,224 @@
+
+
+
+
+Network Working Group                                            D. Rapp
+Internet-Draft                                                  T. Adams
+Intended status: Standards Track                        Proofpoint, Inc.
+Expires: 24 April 2027                                   21 October 2026
+
+
+The Peer-Origin Profile for the Agent Mediated Messaging Protocol (AMMP)
+                        draft-rapp-ammp-peer-00
+
+Abstract
+
+   This document specifies an optional profile of the Agent Mediated
+   Messaging Protocol (AMMP).  The profile gives agent-to-agent traffic
+   within one principal its own tree.  It also specifies the Peer
+   Directory and the Fleet Roster, and how a runtime signs and verifies
+   that traffic when it travels between hosts as mail.  It extends the
+   core AMMP specification and changes nothing in it for an
+   implementation that does not support the profile.
+
+About This Draft
+
+   This document and the accompanying schemas and conformance fixtures
+   are published under the Apache License 2.0.
+
+Discussion Venues
+
+   This note is to be removed before publishing as an RFC.
+
+   Source for this draft, its schemas, its conformance fixtures and an
+   issue tracker can be found at https://github.com/proofpoint/amap-
+   spec.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 24 April 2027.
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 1]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   2
+   2.  Conventions and Terminology . . . . . . . . . . . . . . . . .   2
+   3.  The Peer Directory  . . . . . . . . . . . . . . . . . . . . .   3
+   4.  The Fleet Roster  . . . . . . . . . . . . . . . . . . . . . .   3
+   5.  The Peer-Origin Profile (Optional)  . . . . . . . . . . . . .   3
+   6.  Security Considerations . . . . . . . . . . . . . . . . . . .   3
+   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   3
+   8.  Normative References  . . . . . . . . . . . . . . . . . . . .   3
+   Appendix A.  Peer-Origin Profile Schemas  . . . . . . . . . . . .   3
+   Appendix B.  Peer-Directory Schema  . . . . . . . . . . . . . . .   4
+   Appendix C.  Fleet-Roster Schema  . . . . . . . . . . . . . . . .   4
+   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .   4
+
+1.  Introduction
+
+   This document extends the Agent Mediated Messaging Protocol (AMMP)
+   [AMMP].  It uses the terms, the Volume layout, the document shapes
+   and the conformance classes defined there, and it defines a profile
+   that an implementation may choose to support.  An implementation that
+   does not support the profile is unaffected by this document.
+
+2.  Conventions and Terminology
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in BCP
+   14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 2]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+3.  The Peer Directory
+
+   This section will carry the text of the section of the same name in
+   [AMMP].
+
+4.  The Fleet Roster
+
+   This section will carry the text of the section of the same name in
+   [AMMP].
+
+5.  The Peer-Origin Profile (Optional)
+
+   This section will carry the text of the section of the same name in
+   [AMMP].
+
+6.  Security Considerations
+
+   This section will carry the text of the section of the same name in
+   [AMMP].
+
+7.  IANA Considerations
+
+   This section will carry the text of the section of the same name in
+   [AMMP].
+
+8.  Normative References
+
+   [AMMP]     Rapp, D. and T. Adams, "The Agent Mediated Messaging
+              Protocol (AMMP)", Work in Progress, Internet-Draft, draft-
+              rapp-ammp-01, 21 October 2026,
+              <https://datatracker.ietf.org/doc/draft-rapp-ammp/>.
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/info/rfc2119>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/info/rfc8174>.
+
+Appendix A.  Peer-Origin Profile Schemas
+
+   This section will carry the text of the section of the same name in
+   [AMMP].
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 3]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+Appendix B.  Peer-Directory Schema
+
+   This section will carry the text of the section of the same name in
+   [AMMP].
+
+Appendix C.  Fleet-Roster Schema
+
+   This section will carry the text of the section of the same name in
+   [AMMP].
+
+Authors' Addresses
+
+   Daniel Rapp
+   Proofpoint, Inc.
+   Email: drapp@proofpoint.com
+
+
+   J. Trent Adams
+   Proofpoint, Inc.
+   Email: tadams@proofpoint.com
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 4]

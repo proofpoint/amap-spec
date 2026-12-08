@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """check_render.py — post-build gate for the rendered Internet-Draft XML.
 
-Proves that what actually lands in the draft XML (draft/draft-amap.xml, the
-canonical source, and its copy dist/draft-rapp-ammp-00.xml) still equals a
-real file on disk, byte for byte (modulo RFC 8792 folding and a trailing
-newline). Run after every build; `make -C draft check` wires it in.
+Proves that what actually lands in a draft's XML (draft/draft-amap.xml, the
+core, or draft/peer/draft-ammp-peer.xml, the companion; each a canonical
+source with a byte-identical copy in dist/) still equals a real file on disk,
+byte for byte (modulo RFC 8792 folding and a trailing newline). Run after
+every build; `make -C draft check` runs it once per draft.
+
+    check_render.py XML --docname NAME [--roster]
+
+--docname is the docName the Makefile builds the draft under. --roster turns
+on check 2, which only the core carries (the Makefile passes it for the core).
 
 Checks:
   1. Every <sourcecode type="json"> whose enclosing figure's anchor ends in
@@ -13,9 +19,9 @@ Checks:
      into the caption: v3 <name>, or title= in the legacy v2 rendering). A figure anchored "ex-*" is a hand-written
      illustrative shape (not a fixture) and is exempted from the disk
      comparison, but its JSON must still parse.
-  2. The Conformance Suite appendix (#app-h) roster sentence ("N fixtures — V valid and I invalid")
-     matches the on-disk fixture counts.
-  3. rfc/@docName is the pinned, unrenamed draft name (D9).
+  2. With --roster: the Conformance Suite appendix (#app-h) roster sentence
+     ("N fixtures — V valid and I invalid") matches the on-disk fixture counts.
+  3. rfc/@docName equals --docname.
   4. No host path or the operator's personal email appears anywhere in the
      rendered XML.
   5. No SYSTEM "http entity, and no remote xi:include, exists (stand_alone
@@ -25,7 +31,7 @@ Checks:
      inherited its references from that build, so the check stays as a guard
      against a placeholder surviving into, or being pasted back into, the
      hand-edited source.
-  7. Every illustrative JSON shape in draft/examples/ (the "ex-*" figures
+  7. Every illustrative JSON shape in the draft's examples/ directory (the "ex-*" figures
      exempted from check 1's disk comparison) still validates against its
      schema. The schema and the applicable named post-check are picked from
      an explicit map below, never inferred from the example's own filename —
@@ -33,19 +39,24 @@ Checks:
      or "submit-request.json" carries the `notice-`/`message-`/`result-`
      prefix fixtures/validate.py's own dispatch keys on, and CLAUDE.md is
      explicit that picking a schema by filename for a real artifact is the
-     wrong move.
+     wrong move. A map entry is stale only if no draft's examples/
+     directory holds the file, so an example can move between drafts.
 
 Stdlib only.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import drafts  # noqa: E402
+
+REPO = drafts.REPO
 # Generic personal-mail domain, deliberately not a specific address: a guard
 # that contains the literal identifier it guards against is itself the leak,
 # and it breaks under the very history rewrite that scrubs that identifier.
@@ -139,10 +150,10 @@ def check_roster(xml_text: str) -> list[str]:
     return errors
 
 
-def check_docname(root: ET.Element) -> list[str]:
+def check_docname(root: ET.Element, expected: str) -> list[str]:
     docname = root.get("docName", "")
-    if docname != "draft-rapp-ammp-00":
-        return [f"rfc/@docName is {docname!r}, expected 'draft-rapp-ammp-00'"]
+    if docname != expected:
+        return [f"rfc/@docName is {docname!r}, expected {expected!r}"]
     return []
 
 
@@ -168,8 +179,6 @@ def check_no_system_entities(xml_text: str) -> list[str]:
     return []
 
 
-EXAMPLES_DIR = REPO / "draft" / "examples"
-
 # filename -> (schema filename, post-check kind). The post-check kind is our
 # own explicit classification of what the document IS, not a string sniffed
 # off its name; see the module docstring's check 7.
@@ -182,19 +191,20 @@ EXAMPLE_SCHEMAS = {
 }
 
 
-def check_examples() -> list[str]:
-    if not EXAMPLES_DIR.is_dir():
-        return []
-    sys.path.insert(0, str(REPO / "fixtures"))
-    import validate as validate_mod  # type: ignore
-
+def check_examples(xml_path: Path) -> list[str]:
+    examples_dir = drafts.examples_dir(xml_path)
+    where = drafts.rel(examples_dir)
     errors = []
-    seen = set()
-    for path in sorted(EXAMPLES_DIR.glob("*.json")):
-        seen.add(path.name)
+    if examples_dir.is_dir():
+        sys.path.insert(0, str(REPO / "fixtures"))
+        import validate as validate_mod  # type: ignore
+        paths = sorted(examples_dir.glob("*.json"))
+    else:
+        paths = []
+    for path in paths:
         mapping = EXAMPLE_SCHEMAS.get(path.name)
         if mapping is None:
-            errors.append(f"draft/examples/{path.name}: no entry in check_render.py's "
+            errors.append(f"{where}/{path.name}: no entry in check_render.py's "
                            f"EXAMPLE_SCHEMAS map — add one rather than guessing a schema")
             continue
         schema_fn, kind = mapping
@@ -206,11 +216,14 @@ def check_examples() -> list[str]:
         if kind in ("notice", "message"):
             errs += validate_mod._check_content_ref_index_binding(doc)
         for e in errs:
-            errors.append(f"draft/examples/{path.name}: {e}")
-    missing = set(EXAMPLE_SCHEMAS) - seen
-    for name in sorted(missing):
-        errors.append(f"EXAMPLE_SCHEMAS names draft/examples/{name} but the file is gone — "
-                       f"stale map entry")
+            errors.append(f"{where}/{path.name}: {e}")
+    # Stale only if no draft holds the file: an example may live beside
+    # either draft.
+    held = {p.name for d in drafts.DRAFTS if drafts.examples_dir(d).is_dir()
+            for p in drafts.examples_dir(d).glob("*.json")}
+    for name in sorted(set(EXAMPLE_SCHEMAS) - held):
+        errors.append(f"EXAMPLE_SCHEMAS names {name} but no draft's examples/ "
+                       f"directory holds it — stale map entry")
     return errors
 
 
@@ -228,28 +241,33 @@ def check_no_broken_references(xml_text: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print(f"usage: {argv[0]} dist/draft-rapp-ammp-00.xml", file=sys.stderr)
-        return 2
-    xml_path = Path(argv[1])
+    ap = argparse.ArgumentParser(prog=Path(argv[0]).name,
+                                 description="Post-build gate for one draft's XML.")
+    ap.add_argument("xml", type=Path, help="the draft's canonical XML")
+    ap.add_argument("--docname", required=True, help="the docName the draft is built under")
+    ap.add_argument("--roster", action="store_true",
+                    help="check the Conformance Suite roster sentence (core only)")
+    args = ap.parse_args(argv[1:])
+    xml_path = args.xml
     xml_text = xml_path.read_text(encoding="utf-8")
     root = ET.fromstring(xml_text)
 
     errors: list[str] = []
     errors += check_sourcecode_blocks(root)
-    errors += check_roster(xml_text)
-    errors += check_docname(root)
+    if args.roster:
+        errors += check_roster(xml_text)
+    errors += check_docname(root, args.docname)
     errors += check_no_identifiers(xml_text)
     errors += check_no_system_entities(xml_text)
     errors += check_no_broken_references(xml_text)
-    errors += check_examples()
+    errors += check_examples(xml_path)
 
     n_checked = sum(
         1 for f in root.iter()
         if f.tag.split("}")[-1] == "figure"
         for c in f.iter() if c.tag.split("}")[-1] == "sourcecode" and c.get("type") == "json"
     )
-    print(f"check_render: {n_checked} JSON sourcecode blocks inspected")
+    print(f"check_render ({drafts.rel(xml_path)}): {n_checked} JSON sourcecode blocks inspected")
 
     if errors:
         print(f"check_render: {len(errors)} problem(s):")
@@ -258,8 +276,9 @@ def main(argv: list[str]) -> int:
         return 1
 
     print("check_render: OK — every fixture/schema JSON block matches disk; "
-          "roster counts match; docName pinned; no host paths or personal "
-          "identifiers; no network-fetch entities.")
+          + ("roster counts match; " if args.roster else "")
+          + "docName pinned; no host paths or personal identifiers; no "
+          "network-fetch entities.")
     return 0
 
 

@@ -8,7 +8,7 @@
 <rfc 
 	xmlns:xi="http://www.w3.org/2001/XInclude" 
 	ipr="trust200902" 
-	docName="draft-rapp-ammp-00" 
+	docName="draft-rapp-ammp-01" 
 	category="std" 
 	submissionType="IETF" 
 	tocInclude="true" 
@@ -17,7 +17,7 @@
 	version="3">
   <front>
     <title abbrev="AMMP">The Agent Mediated Messaging Protocol (AMMP)</title>
-    <seriesInfo name="Internet-Draft" value="draft-rapp-ammp-00"/>
+    <seriesInfo name="Internet-Draft" value="draft-rapp-ammp-01"/>
     <author initials="D." surname="Rapp" fullname="Daniel Rapp">
       <organization>Proofpoint, Inc.</organization>
       <address>

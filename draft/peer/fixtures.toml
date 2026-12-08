@@ -1,0 +1,10 @@
+# fixtures.toml — which fixtures the companion draft
+# (draft/peer/draft-ammp-peer.xml) shows inline, and why.
+#
+# The same format and rules as draft/fixtures.toml, which documents each
+# field. DATA, read by draft/tools/sync_sources.py for the companion: each
+# entry maps the anchor `<anchor>-src` to `fixtures/<file>`, and
+# `make -C draft sync` rewrites that JSON block in the companion from the file
+# on disk. A listed fixture with no block in the companion fails the check.
+#
+# No entries yet.
