@@ -30,7 +30,10 @@ The gate fails on:
   - class "fixture" naming a fixture that does not exist, or none at all;
   - class "operational" or "informative" with no note;
   - an unclassified entry added after the baseline (unclassified entries must
-    carry baseline = true).
+    carry baseline = true);
+  - a baseline or unclassified entry in any coverage.toml but the core's. The
+    migration baseline belongs to the core alone; a sentence moved to another
+    draft brings its real class with it.
 
     check_coverage.py [XML]            run the gate
     check_coverage.py [XML] --emit     print TOML stubs for sentences with no entry
@@ -110,6 +113,8 @@ def main(argv: list[str]) -> int:
             errors.append(f"{sid}: class {cls} needs a note saying why")
         elif cls == "unclassified" and not e.get("baseline"):
             errors.append(f"{sid}: new entries must be classified; unclassified is the migration baseline only")
+        if src.resolve() != drafts.CORE and (e.get("baseline") or cls == "unclassified"):
+            errors.append(f"{sid}: only the core's coverage.toml carries the migration baseline")
 
     counts = {c: sum(1 for e in entries if e.get("class") == c and e.get("id") in current)
               for c in sorted(CLASSES)}

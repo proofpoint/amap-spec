@@ -20,8 +20,9 @@ hand-edited as `draft/draft-amap.xml` in the amap-spec repository and rendered t
 `dist/`. `spec/contract.md` is frozen: it says so in its first lines, and its
 header maps each of its old sections to the draft's. Do not conform to it, or
 cite it, as current. Where it and the draft differ, the draft is right.
-The same now holds for the peer lane: the draft's "The Peer-Origin Profile
-(Optional)" section is canonical, and `spec/peer-origin.md` is frozen.
+The same now holds for the peer lane: the companion draft's "The Peer-Origin
+Profile (Optional)" section (`dist/draft-rapp-ammp-peer-00.txt`) is canonical,
+and `spec/peer-origin.md` is frozen.
 
 These are **live bind mounts of the amap-spec checkout on the host**, read-only.
 They are not a snapshot: a change the operator renders appears here immediately,

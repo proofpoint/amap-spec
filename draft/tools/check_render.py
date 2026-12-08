@@ -7,10 +7,11 @@ source with a byte-identical copy in dist/) still equals a real file on disk,
 byte for byte (modulo RFC 8792 folding and a trailing newline). Run after
 every build; `make -C draft check` runs it once per draft.
 
-    check_render.py XML --docname NAME [--roster]
+    check_render.py XML --docname NAME [--roster] [--core CORE_XML]
 
 --docname is the docName the Makefile builds the draft under. --roster turns
-on check 2, which only the core carries (the Makefile passes it for the core).
+on check 2 and --core on check 8; the Makefile passes --roster for both drafts
+and --core for the companion.
 
 Checks:
   1. Every <sourcecode type="json"> whose enclosing figure's anchor ends in
@@ -20,7 +21,10 @@ Checks:
      illustrative shape (not a fixture) and is exempted from the disk
      comparison, but its JSON must still parse.
   2. With --roster: the Conformance Suite appendix (#app-h) roster sentence
-     ("N fixtures — V valid and I invalid") matches the on-disk fixture counts.
+     ("N fixtures — V valid and I invalid") matches the on-disk counts of the
+     fixtures whose prefix belongs to this draft (drafts.ROSTER_PREFIXES).
+     It also fails on a fixture whose prefix is in no draft's roster, and on
+     a prefix listed for two drafts, so that every fixture is counted once.
   3. rfc/@docName equals --docname.
   4. No host path or the operator's personal email appears anywhere in the
      rendered XML.
@@ -41,6 +45,15 @@ Checks:
      explicit that picking a schema by filename for a real artifact is the
      wrong move. A map entry is stale only if no draft's examples/
      directory holds the file, so an example can move between drafts.
+  8. With --core CORE_XML: the companion's citations of the core. Every
+     <xref target="AMMP" section="N" relative="#A"/> must name an anchor A
+     that exists in the core, and N must be the number the core gives A
+     (computed as xml2rfc numbers sections: <middle> 1..n, nested a.b;
+     <references> continue that count; appendices A, B, ..., nested A.1).
+     An xref to AMMP with relative but no section fails; a bare one is
+     allowed. The companion's <reference anchor="AMMP"> must name the core's
+     docName in its Internet-Draft seriesInfo. The core is renumbered by
+     later edits, and nothing else would notice a stale citation.
 
 Stdlib only.
 """
@@ -130,8 +143,28 @@ def _guess_path_from_anchor(anchor: str) -> str | None:
     return None
 
 
-def check_roster(xml_text: str) -> list[str]:
+def check_roster(xml_text: str, xml_path: Path) -> list[str]:
     errors = []
+    owner: dict[str, Path] = {}
+    for d, prefixes in drafts.ROSTER_PREFIXES.items():
+        for p in prefixes:
+            if p in owner:
+                errors.append(f"fixture prefix {p!r} is listed for two drafts' rosters "
+                              f"({drafts.rel(owner[p])} and {drafts.rel(d)})")
+            owner[p] = d
+    mine = drafts.roster_prefixes(xml_path)
+    disk_valid = disk_invalid = 0
+    for kind in ("valid", "invalid"):
+        for f in sorted((REPO / "fixtures" / kind).glob("*.json")):
+            prefix = f.name.split("-", 1)[0]
+            if prefix not in owner:
+                errors.append(f"fixture {kind}/{f.name} is in no draft's roster "
+                              f"(drafts.ROSTER_PREFIXES has no prefix {prefix!r})")
+            elif prefix in mine:
+                if kind == "valid":
+                    disk_valid += 1
+                else:
+                    disk_invalid += 1
     # \D* (never a digit) between the counts, so it can't backtrack into an
     # adjacent number the way a bounded `.{0,3}` did (that ate one digit of
     # "27" here, off the em dash + digit ambiguity — caught by this fix).
@@ -140,13 +173,100 @@ def check_roster(xml_text: str) -> list[str]:
         errors.append("Conformance Suite appendix (#app-h) roster sentence not found in rendered XML")
         return errors
     total, valid, invalid = (int(x) for x in m.groups())
-    disk_valid = len(list((REPO / "fixtures" / "valid").glob("*.json")))
-    disk_invalid = len(list((REPO / "fixtures" / "invalid").glob("*.json")))
     if (total, valid, invalid) != (disk_valid + disk_invalid, disk_valid, disk_invalid):
         errors.append(
             f"roster sentence says {total}/{valid}/{invalid}, disk has "
-            f"{disk_valid + disk_invalid}/{disk_valid}/{disk_invalid}"
+            f"{disk_valid + disk_invalid}/{disk_valid}/{disk_invalid} for this draft's "
+            f"prefixes ({', '.join(mine)})"
         )
+    return errors
+
+
+def _tag(e: ET.Element) -> str:
+    return e.tag.split("}")[-1]
+
+
+def section_numbers(root: ET.Element) -> dict[str, str]:
+    """anchor -> section number, as xml2rfc numbers them: <middle> sections
+    1..n, nested a.b; <references> in <back> continue the middle count with
+    the same nesting; <back> sections are appendices A, B, ..., nested A.1.
+    A section marked numbered="false" gets no number, nor do its children."""
+    out: dict[str, str] = {}
+
+    def walk(node: ET.Element, prefix: str, kinds: tuple[str, ...], start: int) -> int:
+        n = start
+        for child in node:
+            if _tag(child) not in kinds or child.get("numbered") == "false":
+                continue
+            n += 1
+            num = f"{prefix}{n}"
+            if child.get("anchor"):
+                out[child.get("anchor")] = num
+            walk(child, num + ".", kinds, 0)
+        return n
+
+    def letter(i: int) -> str:
+        s = ""
+        while i:
+            i, r = divmod(i - 1, 26)
+            s = chr(ord("A") + r) + s
+        return s
+
+    middle_count = 0
+    for part in root:
+        if _tag(part) == "middle":
+            middle_count = walk(part, "", ("section",), 0)
+    for part in root:
+        if _tag(part) != "back":
+            continue
+        walk(part, "", ("references",), middle_count)
+        i = 0
+        for child in part:
+            if _tag(child) != "section" or child.get("numbered") == "false":
+                continue
+            i += 1
+            num = letter(i)
+            if child.get("anchor"):
+                out[child.get("anchor")] = num
+            walk(child, num + ".", ("section",), 0)
+    return out
+
+
+def check_core_citations(root: ET.Element, core_path: Path) -> list[str]:
+    errors = []
+    core_root = ET.fromstring(core_path.read_text(encoding="utf-8"))
+    numbers = section_numbers(core_root)
+    core_anchors = {e.get("anchor") for e in core_root.iter() if e.get("anchor")}
+    for x in root.iter():
+        if _tag(x) != "xref" or x.get("target") != "AMMP":
+            continue
+        section, relative = x.get("section"), x.get("relative")
+        if section is None:
+            if relative is not None:
+                errors.append(f"xref to AMMP{relative} has relative but no section")
+            continue
+        if relative is None or not relative.startswith("#"):
+            errors.append(f"xref to AMMP section {section} must say relative=\"#<anchor>\" "
+                          f"naming the core anchor it cites")
+            continue
+        anchor = relative[1:]
+        if anchor not in core_anchors:
+            errors.append(f"xref to AMMP#{anchor}: the core has no such anchor")
+        elif anchor not in numbers:
+            errors.append(f"xref to AMMP#{anchor}: the core anchor is not a numbered section")
+        elif numbers[anchor] != section:
+            errors.append(f"xref to AMMP#{anchor} says section {section}; "
+                          f"the core numbers it {numbers[anchor]}")
+    core_docname = core_root.get("docName", "")
+    ref = next((r for r in root.iter() if _tag(r) == "reference" and r.get("anchor") == "AMMP"), None)
+    if ref is None:
+        errors.append('no <reference anchor="AMMP"> for the core')
+    else:
+        values = [s.get("value") for s in ref.iter()
+                  if _tag(s) == "seriesInfo" and s.get("name") == "Internet-Draft"]
+        if values != [core_docname]:
+            errors.append(f"the AMMP reference names {values}, but the core's docName "
+                          f"is {core_docname!r}")
     return errors
 
 
@@ -246,7 +366,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("xml", type=Path, help="the draft's canonical XML")
     ap.add_argument("--docname", required=True, help="the docName the draft is built under")
     ap.add_argument("--roster", action="store_true",
-                    help="check the Conformance Suite roster sentence (core only)")
+                    help="check the Conformance Suite roster sentence against this draft's fixtures")
+    ap.add_argument("--core", type=Path,
+                    help="the core's XML: check this draft's section numbers for it")
     args = ap.parse_args(argv[1:])
     xml_path = args.xml
     xml_text = xml_path.read_text(encoding="utf-8")
@@ -255,7 +377,9 @@ def main(argv: list[str]) -> int:
     errors: list[str] = []
     errors += check_sourcecode_blocks(root)
     if args.roster:
-        errors += check_roster(xml_text)
+        errors += check_roster(xml_text, xml_path)
+    if args.core:
+        errors += check_core_citations(root, args.core)
     errors += check_docname(root, args.docname)
     errors += check_no_identifiers(xml_text)
     errors += check_no_system_entities(xml_text)
@@ -277,6 +401,7 @@ def main(argv: list[str]) -> int:
 
     print("check_render: OK — every fixture/schema JSON block matches disk; "
           + ("roster counts match; " if args.roster else "")
+          + ("section numbers for the core match it; " if args.core else "")
           + "docName pinned; no host paths or personal identifiers; no "
           "network-fetch entities.")
     return 0

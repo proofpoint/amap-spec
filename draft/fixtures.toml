@@ -65,22 +65,8 @@ pins   = "The Agent-authored envelope stays CLOSED at every level: an unrecogniz
 why_fails = "additionalProperties: false at the top level of the submit-request schema rejects any member this document does not define."
 
 [[fixture]]
-file   = "invalid/peer-kind-deliver.json"
-anchor = "fx-peer-kind-deliver"
-title  = "Invalid peer notice — a deliver-kind document under the peer tree"
-pins   = "Origin class comes from the tree a notice arrived in, never from a self-declared field: a kind: \"deliver\" document found under peer/notices/ fails the peer-notice schema, the profile's cross-lock ([](#sec-peer-tree))."
-why_fails = "kind is const \"peer\" in the peer-notice schema; a document carrying \"deliver\" fails that const check."
-
-[[fixture]]
 file = "valid/identity-basic.json"
 anchor = "fx-identity-basic"
 title = "A Binding Record"
 placement = "body"
 pins = "The Binding Record names which mailbox a Volume is bound to; it is informational and never consulted for enforcement."
-
-[[fixture]]
-file = "valid/peer-exposure-true.json"
-anchor = "fx-peer-exposure-true"
-title = "A Peer Notice asserting sender exposure"
-placement = "body"
-pins = "sender_exposure is a Runtime assertion about delivery to the sender, over an explicit window; its absence means not assessed ([](#sec-peer-exposure))."

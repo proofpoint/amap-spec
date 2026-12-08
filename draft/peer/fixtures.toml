@@ -6,5 +6,17 @@
 # entry maps the anchor `<anchor>-src` to `fixtures/<file>`, and
 # `make -C draft sync` rewrites that JSON block in the companion from the file
 # on disk. A listed fixture with no block in the companion fails the check.
-#
-# No entries yet.
+
+[[fixture]]
+file   = "invalid/peer-kind-deliver.json"
+anchor = "fx-peer-kind-deliver"
+title  = "Invalid peer notice — a deliver-kind document under the peer tree"
+pins   = "Origin class comes from the tree a notice arrived in, never from a self-declared field: a kind: \"deliver\" document found under peer/notices/ fails the peer-notice schema, the profile's cross-lock ([](#sec-peer-tree))."
+why_fails = "kind is const \"peer\" in the peer-notice schema; a document carrying \"deliver\" fails that const check."
+
+[[fixture]]
+file = "valid/peer-exposure-true.json"
+anchor = "fx-peer-exposure-true"
+title = "A Peer Notice asserting sender exposure"
+placement = "body"
+pins = "sender_exposure is a Runtime assertion about delivery to the sender, over an explicit window; its absence means not assessed ([](#sec-peer-exposure))."

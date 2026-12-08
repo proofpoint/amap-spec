@@ -74,18 +74,55 @@ Copyright Notice
 
 Table of Contents
 
-   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   2
-   2.  Conventions and Terminology . . . . . . . . . . . . . . . . .   2
-   3.  The Peer Directory  . . . . . . . . . . . . . . . . . . . . .   3
-   4.  The Fleet Roster  . . . . . . . . . . . . . . . . . . . . . .   3
-   5.  The Peer-Origin Profile (Optional)  . . . . . . . . . . . . .   3
-   6.  Security Considerations . . . . . . . . . . . . . . . . . . .   3
-   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   3
-   8.  Normative References  . . . . . . . . . . . . . . . . . . . .   3
-   Appendix A.  Peer-Origin Profile Schemas  . . . . . . . . . . . .   3
-   Appendix B.  Peer-Directory Schema  . . . . . . . . . . . . . . .   4
-   Appendix C.  Fleet-Roster Schema  . . . . . . . . . . . . . . . .   4
-   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .   4
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
+   2.  Conventions and Terminology . . . . . . . . . . . . . . . . .   3
+   3.  The Peer Directory  . . . . . . . . . . . . . . . . . . . . .   4
+   4.  The Fleet Roster  . . . . . . . . . . . . . . . . . . . . . .   4
+   5.  The Peer-Origin Profile (Optional)  . . . . . . . . . . . . .   4
+     5.1.  Scope . . . . . . . . . . . . . . . . . . . . . . . . . .   4
+     5.2.  The Peer Tree . . . . . . . . . . . . . . . . . . . . . .   5
+     5.3.  Origin Class Follows the Tree . . . . . . . . . . . . . .   6
+     5.4.  Addressing  . . . . . . . . . . . . . . . . . . . . . . .   7
+     5.5.  Correlation and Replies . . . . . . . . . . . . . . . . .   9
+     5.6.  Peer Traffic Between Hosts  . . . . . . . . . . . . . . .  12
+       5.6.1.  The Statement . . . . . . . . . . . . . . . . . . . .  12
+       5.6.2.  Carriage, and the Candidate the Verifier Sees . . . .  13
+       5.6.3.  Verification  . . . . . . . . . . . . . . . . . . . .  16
+       5.6.4.  Outcomes  . . . . . . . . . . . . . . . . . . . . . .  17
+       5.6.5.  The Replay Store, Windows and Recovery  . . . . . . .  19
+       5.6.6.  Correlation and Edges Between Hosts . . . . . . . . .  22
+       5.6.7.  Keys  . . . . . . . . . . . . . . . . . . . . . . . .  23
+       5.6.8.  Control Notices . . . . . . . . . . . . . . . . . . .  24
+       5.6.9.  Optional: Sender Age, and Deployment Admission
+               Policy  . . . . . . . . . . . . . . . . . . . . . . .  26
+       5.6.10. The Intake Location . . . . . . . . . . . . . . . . .  27
+     5.7.  Sender Exposure . . . . . . . . . . . . . . . . . . . . .  27
+     5.8.  Delivery Outcomes, Retention, Deletion and
+           Presentation  . . . . . . . . . . . . . . . . . . . . . .  29
+   6.  Conformance . . . . . . . . . . . . . . . . . . . . . . . . .  30
+   7.  Security Considerations . . . . . . . . . . . . . . . . . . .  32
+   8.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  34
+     8.1.  Message Header Fields . . . . . . . . . . . . . . . . . .  34
+     8.2.  Possible Future Registries  . . . . . . . . . . . . . . .  34
+   9.  References  . . . . . . . . . . . . . . . . . . . . . . . . .  34
+     9.1.  Normative References  . . . . . . . . . . . . . . . . . .  34
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 2]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+     9.2.  Informative References  . . . . . . . . . . . . . . . . .  36
+   Appendix A.  Peer-Origin Profile Schemas  . . . . . . . . . . . .  36
+   Appendix B.  Peer-Directory Schema  . . . . . . . . . . . . . . .  49
+   Appendix C.  Fleet-Roster Schema  . . . . . . . . . . . . . . . .  49
+   Appendix D.  Golden Examples  . . . . . . . . . . . . . . . . . .  49
+     D.1.  Invalid Peer Notice — a deliver-kind document under the
+           peer tree . . . . . . . . . . . . . . . . . . . . . . . .  50
+   Appendix E.  Conformance Suite  . . . . . . . . . . . . . . . . .  50
+   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  54
 
 1.  Introduction
 
@@ -103,13 +140,32 @@ Table of Contents
    14 [RFC2119] [RFC8174] when, and only when, they appear in all
    capitals, as shown here.
 
+   This document uses the terms defined in Section 2.1 of [AMMP], and
+   the following.
+
+   *  *Admitting Component* — in the peer-origin profile, a Runtime
+      component that admits messages from a transport not restricted to
+      authorized peer senders; a mail deliverer is the usual example.
+      It does not hold write authority over the peer tree (Section 5.3).
+
+   *  *Control Notice* — in the peer-origin profile, the signed report a
+      receiving Runtime sends to a configured sending Runtime about a
+      Peer Statement it did not place (Section 5.6.8).
+
+   *  *Peer Notice* — the Runtime-authored artifact, in the peer-origin
+      profile, announcing a message from a same-principal Agent; the
+      Deliver Notice shape with kind "peer", placed under peer/notices/
+      (Section 5.2).
+
+   *  *Peer Statement* — the signed JSON object a sending Runtime
+      attaches, in an AMAP-Peer-Statement header field, to peer traffic
+      it sends to another host (Section 5.6.1).
 
 
 
 
 
-
-Rapp & Adams              Expires 24 April 2027                 [Page 2]
+Rapp & Adams              Expires 24 April 2027                 [Page 3]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
@@ -126,49 +182,2545 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 5.  The Peer-Origin Profile (Optional)
 
-   This section will carry the text of the section of the same name in
-   [AMMP].
+   This section is an optional profile.  It gives agent-to-agent traffic
+   between Agents of the same principal its own inbound tree, peer/, and
+   states what that tree asserts, who may write it, how peers are
+   addressed, how a reply is correlated with the message it answers, and
+   how peer traffic is carried and verified between hosts.  A deployment
+   that implements the profile is bound by every requirement in this
+   section; a deployment that does not is unaffected.  No schema or
+   fixture outside the profile depends on it, and the wire
+   contract_version is the same for both.
 
-6.  Security Considerations
+5.1.  Scope
 
-   This section will carry the text of the section of the same name in
-   [AMMP].
+   The profile is optional because peer origin is needed by deployments
+   in which Agents task one another, and by no deployment that only
+   handles mail.
 
-7.  IANA Considerations
+   The tree is named for what it asserts, not for what it is used for:
+   peer/ asserts authenticated, same-principal peer origin, and the
+   document kind is peer.  What a Connector does with a peer message
+   (delegation, review, notification) is the Connector's business.
+   Because the kind and the tree share a name, the rule that a
+   document's kind equals the name of the tree it was read from is
+   mechanical.
 
-   This section will carry the text of the section of the same name in
-   [AMMP].
+   The profile adds an origin class and reuses mail threading for
+   correlation.  It defines no call or return semantics, no method or
+   operation member, and no status vocabulary for the work itself: a
+   reply is prose authored by an Agent, with the posture of any other
+   peer content.  This keeps the profile on the mail side of the line
+   drawn in Section 1.5 of [AMMP].
 
-8.  Normative References
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 4]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   The profile relies on two generic rules in Section 4.1 of [AMMP]: the
+   _tree rules_ (every Runtime-owned inbound-class tree is an origin
+   class, derived from the tree and never from a member, with notice_id
+   uniqueness, content_ref confinement and write authority all per
+   tree), and the _outbound extension space_ outbound/ext/<name>/, where
+   delivery outcomes are kept (Section 5.8).  There is deliberately no
+   inbound extension space.
+
+5.2.  The Peer Tree
+
+   <agent-id>/
+     outbound/                   # as in the Volume Layout
+     inbound/                    # mail
+       notices/  messages/
+     peer/                       # PROFILE: same layout, conventions
+       notices/notice-<id>.json  #   and Sidecar rules as inbound/
+       notices/<notice-id>.attachments/<i>
+       messages/notice-<id>.json
+     audit/
+
+     Figure 1: Namespace layout with the peer tree (illustrative — not
+                                 a fixture)
+
+   *A sibling of inbound/, never a child.* Nesting the peer tree inside
+   the mail tree would put the tree the mail deliverer must not write
+   inside the tree it must write, so the write-authority partition
+   (Section 5.3) would have to be carved out of a mount instead of being
+   one.  As a sibling, the partition coincides with mount granularity.
+   Every obligation on inbound/ in Section 4 of [AMMP] applies to peer/
+   unchanged: it is Runtime-owned; it MAY be mounted read-only; a
+   Connector MUST NOT require write access to it; only the Runtime
+   deletes from it; and its retention is conservative and age-based.
+
+   *Its own schema.* A Peer Notice is pinned by the peer-notice schema
+   (Appendix A): the Deliver Notice shape with kind fixed to "peer" and
+   message.mailbox fixed to "peer", message.from pinned to a bare addr-
+   spec (Section 5.4), message.id, message.in_reply_to and
+   message.references[] pinned to the notice_id character set
+   (Section 5.5), and the optional Runtime-asserted
+   message.sender_exposure (Section 5.7).  Attachment Descriptors are
+   exactly those of Section 7.2 of [AMMP].  The body spool uses the
+   Inbound Message schema (Appendix D of [AMMP]) unchanged.  Because a
+   Peer Notice appears only in a tree that a mail-only consumer never
+   reads, the closed kind vocabulary of the Deliver Notice is untouched.
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 5]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *The cross-lock.* A deliver document under peer/notices/ fails the
+   peer-notice schema, and a peer document under inbound/notices/ fails
+   the Deliver Notice schema.  Both are dropped under the rule of
+   Section 7.1 of [AMMP].
+
+   *The placer mints notice_id.* The component that places a notice into
+   a tree mints its notice_id.  Where a tree has more than one writer,
+   each MUST mint so that a collision between writers is negligible: at
+   least 128 bits of entropy under the notice_id character set, or a
+   writer-specific prefix.  A consumer that keys state across trees MUST
+   include the tree in the key.  On a single host, a Runtime MAY make
+   the notice_id equal to the peer message id (Section 5.5).  Between
+   hosts they differ, because the receiving Runtime mints the notice_id
+   and the message id is the sender's.  A consumer MUST NOT assume that
+   they coincide.
+
+   *content_ref is confined to its tree.* Bytes resolve only within the
+   notices/ directory of the tree the enclosing document was read from,
+   recomputed from that document's notice_id and the Descriptor's index.
+   A Peer Notice cannot point into the mail Sidecar directory, or the
+   reverse.
+
+   *Advisory members.* provenance on a Peer Notice is redundant with the
+   tree and MAY be omitted; if present, it is advisory, and a consumer
+   MUST NOT derive or override the origin class from it.
+   sender_standing, if present, SHOULD be the existing agent-tier value.
+
+5.3.  Origin Class Follows the Tree
+
+   Write authority per tree is a behavioral obligation of the same kind
+   as read-only inbound tolerance, single-writer and single-drainer
+   operation, and ingest by copy (Section 4.1 of [AMMP]): invisible to a
+   document validator, and checked operationally.  If it were left to
+   deployments, the separate tree would be decorative, because one
+   writer that chose the tree by inspecting a member would be routing on
+   a member with one level of indirection.  The mechanism that enforces
+   it (user identities, mount sets, a host boundary) is out of scope;
+   the property is not, and this section prescribes a check for it.
+
+   *Connector obligations.* The tree a notice is read from is the
+   Runtime's sole assertion of its origin class: inbound/ is mail, and
+   peer/ is same-principal peer origin.  A Connector MUST derive the
+   class from the tree, and MUST NOT derive or override it from any
+   member of the document.  A document whose kind does not equal the
+   name of the tree it was read from is dropped under the rule of
+   Section 7.1 of [AMMP].  A Connector that cannot establish which tree
+   a document came from MUST treat it as mail.
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 6]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   The peer tree asserts authenticated origin: a same-principal Agent,
+   reaching this Namespace through a path restricted to authorized peer
+   senders.  It asserts nothing about content.  Peer content is authored
+   by a peer and unscreened, and may paraphrase external mail
+   (Section 5.7).  How a Connector treats each class is out of scope;
+   that it distinguishes the classes only by tree is not.  Like the
+   untrusted-content posture of Section 7 of [AMMP], this obligation
+   protects an Agent from its own inbox, and is stated as a Connector
+   obligation rather than as a property the Runtime relies on.  The
+   invariant of Section 3.2 of [AMMP] is unaffected.
+
+   *Write-authority partition (Runtime).* Write authority over peer/
+   MUST be distinct from write authority over inbound/. A component that
+   admits messages from a transport not restricted to authorized peer
+   senders (the _admitting component_, of which a mail deliverer is the
+   usual example) MUST NOT hold write authority over peer/. The
+   restriction MUST be structural, and MUST NOT be configuration that
+   the component reads.  The prescribed operational check is a write
+   attempt against peer/ from inside the admitting component, which MUST
+   fail.  The rule is one-directional: a component holding peer write
+   authority MAY write inbound/, as the delivery failure notice of
+   Section 5.5 requires.
+
+   A Runtime MUST NOT write a notice into peer/ on the basis of any
+   claim the message makes about itself.  It MAY write there only when
+   the message arrived through a path whose write authority is already
+   restricted to authorized peer senders, or when the message carries a
+   signature that verifies against a configured peer key (Section 5.6).
+
+   *Verification placement (Runtime).* Verification MUST be performed by
+   a component holding peer write authority, which receives candidates
+   through a location that is neither tree (Section 5.6.10).  The
+   admitting component MUST NOT perform verification.  A verdict
+   computed by one component and acted on by another would cross a trust
+   boundary as data, which is what this rule keeps out of the decision;
+   and the verifier processes hostile input, so it needs to be the
+   component whose write authority the outcome concerns, not one that
+   parses raw mail.
+
+5.4.  Addressing
+
+   *A peer address is a bare addr-spec*, under the same pattern and
+   exclusions that Section 5.1 of [AMMP] fixes for draft.to, with no
+   display name.  Its local part is the Agent's name within its Runtime,
+   and its domain is the Runtime's authority.  A deployment confined to
+   one host, with no mail, MAY use a non-routable domain.  Traffic
+   between hosts requires a routable domain, because it travels as mail
+   (Section 5.6).  "Routable" means deliverable by the mail system that
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 7]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   carries the deployment's peer traffic; the domain need not resolve in
+   the public DNS, because peer keys are configured rather than looked
+   up (Section 5.6.7).  A peer domain MUST belong to exactly one Runtime
+   among those configured as peers, so a deployment that may peer across
+   organizations should use domains it controls.  Where an Agent has a
+   bound mailbox (the Binding Record's address, Section 9 of [AMMP]),
+   the deployment SHOULD use it, so that the Agent has one identity on
+   both lanes.
+
+   An addr-spec is used rather than an opaque identifier with a
+   directory, or a URI scheme, because between hosts the transport
+   address is an email address.  Any other scheme would need a mapping
+   onto one, and someone to run the mapping.  With an addr-spec, the
+   domain names the authority, the peer-key table is keyed by domain,
+   and a signature has something to bind.  The grammar, the schema
+   pattern and the header-injection discipline already exist.
+
+   *Sending needs no new wire shape.* A sending Agent writes an ordinary
+   Submit Request (Section 5 of [AMMP]) whose draft.to names the peer.
+   The Runtime's recipient policy recognizes a declared edge and routes
+   the request to the peer tree rather than to mail.  The Result
+   vocabulary, outbound Sidecars and reply key are the existing ones.
+   Whether a recipient is a peer is Runtime policy, and out of scope,
+   like an allowlist.
+
+   *message.from on a Peer Notice is authenticated.* It is the one from
+   in this protocol that a consumer may treat as authenticated origin: a
+   bare addr-spec, pinned by the schema, and asserted by the Runtime
+   from the restricted write path or from a verified statement
+   (Section 5.6).  A Runtime MUST NOT copy it from text the sender
+   supplied.  This is the opposite of the rule for mail from
+   (Section 7.1 of [AMMP]).  A Connector's sender check may key on it,
+   because the Runtime asserted it.
+
+   *A configured peer key vouches only for its own Runtime's domains*
+   (Section 5.6.7).  Without this, one Runtime's key could sign a
+   message claiming an address in another Runtime's domain.
+
+   *One address, one Namespace.* A peer address resolves to exactly one
+   Namespace, as every address does in this protocol: one Namespace, one
+   Connector instance, one Agent.  Sessions are below the Connector, and
+   this document does not define them.
+
+   A peer message is a single unit addressed to one Agent.  A Connector
+   MUST NOT cause it to be acted on more than once.  A Connector that
+   cannot identify a single target MUST hold the notice rather than fan
+   it out, and SHOULD report the condition through its own side channel
+   (Section 5.8).
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 8]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   "One Agent, one live session; refuse when there are several" is one
+   conformant implementation, not the only one.  A finer target (a named
+   session) is out of scope.  A coarser one (a pool) is a Runtime alias
+   that expands to several addresses, each resolving to one Namespace,
+   and is not a change to addressing.
+
+5.5.  Correlation and Replies
+
+   *The peer message id.* The sending Runtime mints the peer message id
+   when it accepts the submit.  The id MUST be globally unique and
+   unguessable, with at least 128 bits of entropy, and MUST be spelled
+   under the notice_id character set (^[A-Za-z0-9_][A-Za-z0-9_.-]*$).
+   It has exactly one spelling inside every AMMP document: message.id,
+   message.in_reply_to and message.references[] on a Peer Notice,
+   message_id on a peer-routed Result, and the reply key a sender
+   submits all carry the bare id.  When the id is carried in a mail
+   header, it is encoded as <id@domain>, where domain is the domain of
+   the sender's address (Section 5.6.3).  The encoding is applied on the
+   way into the header and removed on the way out, and MUST NOT appear
+   in an AMMP document.
+
+   The reverse edge and every ledger depend on two properties of the id:
+   that it is unguessable, and that it has one spelling end to end.
+   Bare 32-character hexadecimal satisfies both, and so does unpadded
+   base64url (subject, between hosts, to Section 5.6.1).  A mail
+   notice's in_reply_to remains an [RFC5322] identifier; the Deliver
+   Notice schema is unchanged.
+
+   *A reply is a Peer Notice in the reverse direction*, on the same
+   tree, correlated with the message it answers.  It is not a third kind
+   or a third tree: the tree grants the class, and a reply deserves the
+   class of the message it answers.  There is no correlation member;
+   mail threading already provides one, and between hosts it is
+   [RFC5322] threading.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 9]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+    +===========================+=====================================+
+    | Member                    | On the peer lane                    |
+    +===========================+=====================================+
+    | message.id (Peer Notice)  | The peer message id.                |
+    +---------------------------+-------------------------------------+
+    | message_id (the sender's  | MUST equal the peer message id, so  |
+    | Result)                   | that the sender learns it from its  |
+    |                           | own Result. reason_code SHOULD be   |
+    |                           | peer_routed, so that the sender can |
+    |                           | tell the lanes apart (an open       |
+    |                           | vocabulary, Section 6.1 of [AMMP]). |
+    +---------------------------+-------------------------------------+
+    | message.in_reply_to (Peer | REQUIRED on a reply, and equal to   |
+    | Notice)                   | the id being answered.  A new task  |
+    |                           | omits it.                           |
+    +---------------------------+-------------------------------------+
+    | message.references[]      | Multi-step threads, as in mail.     |
+    | (Peer Notice)             |                                     |
+    +---------------------------+-------------------------------------+
+    | in_reply_to or            | How a responder names the message   |
+    | draft.reply_to_message_id | it answers.                         |
+    | (Submit Request)          |                                     |
+    +---------------------------+-------------------------------------+
+
+               Table 1: Correlation members on the peer lane
+
+   task_id remains an optional, Runtime-minted thread handle (Section 8
+   of [AMMP]).
+
+   *Reverse edges.* The authorization graph is directed, yet a reply
+   must be able to flow from B to A when only A to B is declared.  A
+   Runtime permits a reverse message when its reply key names a peer
+   message in the opposite direction that the Runtime itself issued or
+   placed (at submission, one it placed for the submitting Agent; at
+   reception, one it issued to the replying Agent), within a configured
+   window.  This consults a member, but checks it against state the
+   Runtime minted, which is the posture Section 8 of [AMMP] takes for
+   threading: correlation, not trust.  Because ids are unguessable, the
+   key is not a forgeable capability.  Several replies to one id within
+   the window, and a reply to a reply under the id the Runtime issued
+   for it, are conformant.  This document does not fix the window's
+   length; it requires only that the window exists and is configured.
+
+   *An unresolved reply key is refused, not stripped.* A reply key
+   (in_reply_to, or else draft.reply_to_message_id) that the Runtime
+   cannot resolve from its own ledger MUST produce a rejected Result
+   with reason_code unresolved_reply.  A Runtime MUST NOT strip the key
+   and route the message on draft.to as a new peer message.  A key that
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 10]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   resolves but whose reverse edge is not permitted (no declared edge,
+   or an expired window) MUST likewise produce a rejected Result
+   (reason_code peer_reply_window_expired, or the Runtime's own code),
+   and MUST NOT be re-routed.  A Peer Notice MUST carry in_reply_to if
+   and only if the placing Runtime resolved it from its own ledger to a
+   peer message id that it issued or placed.
+
+   The reason is the reason this profile exists.  On the peer lane, a
+   message the sender meant as a reply, which the Runtime quietly turned
+   into a new task, arrives as a new instruction.  That is worse than a
+   rejection the sender can act on by resubmitting without the key.  The
+   rule is a requirement rather than a permission because a Connector
+   may build policy on it (for example, admitting a replier it would not
+   otherwise accept), and that is sound across a deployment only if
+   every conformant Runtime upholds it.  Such a policy MUST NOT widen
+   anything else about the notice's treatment.
+
+   Between hosts, the sending Runtime has already rejected an
+   unresolvable key at submission.  A verified statement whose
+   in_reply_to the _receiving_ Runtime cannot resolve therefore
+   indicates a stale or forged capability from a configured peer.  The
+   receiver MUST NOT place it in peer/ with the key, MUST NOT place it
+   as a new peer task, and MUST log the cause, and it SHOULD tell the
+   sending Runtime with a signed Control Notice (Section 5.6.8).  The
+   ledger binds the participants as well as the id (Section 5.6.6).  The
+   statement is not demoted to mail either: its origin was verified,
+   only its correlation claim failed, and routing it as mail would be a
+   third silent transformation.
+
+   *Two things called a result.* A _work result_ is the responder's
+   content for the requester, described above.  A _delivery outcome_ is
+   mechanical feedback from a Connector to its Runtime (delivered, held,
+   and so on).  A delivery outcome is not a peer message; it is kept in
+   outbound/ext/<name>/ (Section 5.8).
+
+   *Delivery failure notices.* A Runtime that reports a terminal
+   delivery failure to the sending Agent SHOULD do so as a deliver
+   Notice in the sender's inbound/ tree, with message.from set to the
+   Runtime's own address (amap.router@<domain> or equivalent),
+   in_reply_to set to the peer message id, and a body authored by the
+   Runtime alone.  Such a notice MUST NOT be placed in peer/, and MUST
+   NOT quote or forward any text from the receiving Connector's outcome
+   file.
+
+   The Runtime is never an allowed peer sender, so this keeps it out of
+   every Connector's peer policy.  The mail tree's untrusted-content
+   posture is the right one for "your message did not arrive".  And the
+   outcome file is text written by the receiver, so forwarding it would
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 11]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   let one Agent put prose in front of another under the Runtime's name.
+   A component holding peer write authority that writes inbound/ is the
+   one direction Section 5.3 permits.  The peer message id appears in a
+   mail-tree notice, but only to the sender, who already holds it from
+   its own Result, so no capability is disclosed.
+
+5.6.  Peer Traffic Between Hosts
+
+   Peer traffic between hosts is mail.  The sending Runtime signs it
+   with its own key; there are no per-Agent keys.  Traffic on one host
+   needs no signature, because local write permission is a stronger
+   guarantee, although a Runtime MAY sign it too, for a uniform code
+   path, without changing its treatment.  A receiving Runtime places a
+   message from another host in peer/ only when every rule in this
+   section holds.  Otherwise it hands the message to mail admission,
+   drops it, or refuses it, as Section 5.6.4 specifies.
+
+5.6.1.  The Statement
+
+   The sending Runtime builds a _statement_, a small JSON object, signs
+   its exact bytes with Ed25519 (Section 5.1 of [RFC8032]), and carries
+   the bytes and the signature in one header field (Section 5.6.2).  The
+   receiver verifies the signature over the bytes it received _before_
+   parsing them.  Nothing is re-serialized: no canonicalization is
+   defined, and whatever serialization the sender chose is the one that
+   is signed.
+
+   The peer-statement schema (Appendix A) pins the statement: version v
+   1, closed at every level, with the members v, key_id, kind ("peer"),
+   id, in_reply_to (optional), from, to, ts, subject, body_sha256 (the
+   digest of the body the receiver will publish), attachments (each with
+   sha256, size_bytes, filename and media_type, in leaf order),
+   sender_exposure (optional, Section 5.7) and sender_since (optional,
+   Section 5.6.9).
+
+   Unlike the Runtime-authored notices (Section 12.1 of [AMMP]), the
+   statement is closed, because it is signed bytes that another Runtime
+   acts on.  A member the receiver does not know is a member it cannot
+   bind to what it publishes, and v is the path for evolution.  The
+   schema states the shapes.  The following rules, which JSON Schema
+   cannot express, are also part of the statement:
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 12]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *  *Formats.* ts, sender_since and the timestamps in sender_exposure
+      are [RFC3339] date-times in UTC, in whole seconds, with the Z
+      designator, and each MUST denote a real instant.  Digests are
+      SHA-256 [FIPS180-4], in lowercase hexadecimal.  Every number is a
+      lexical integer, with no fraction and no exponent, so 1.0 is not
+      1.  No string contains an unpaired surrogate (Section 8.2 of
+      [RFC8259]).
+
+   *  *Ids.* A sending Runtime MUST mint the ids it sends between hosts
+      under ^[A-Za-z0-9_][A-Za-z0-9_-]*$, which is the notice_id
+      character set (Section 5.5) without ".", with at least 128 bits of
+      entropy, so that <id@domain> is a valid msg-id (Section 3.6.4 of
+      [RFC5322]).  Hexadecimal satisfies this; a base64url id whose
+      first character is "-" MUST be minted again.  The statement schema
+      enforces the pattern for id and in_reply_to.  An id used only on
+      one host MAY also contain ".", as the notice_id character set
+      allows; an id sent between hosts MUST NOT.
+
+   *  *to* is one address: a peer message is addressed to one Agent
+      (Section 5.4).
+
+   *  *sender_exposure* obeys Section 5.7: window_start is not later
+      than window_end; last_external_delivery_ts is present if and only
+      if external_mail_delivered is true, and then lies within the
+      window; and asserted_by is the signing Runtime's configured
+      Runtime address (Section 5.6.7).
+
+   *  *sender_since*, when present, is not later than ts.
+
+5.6.2.  Carriage, and the Candidate the Verifier Sees
+
+   *The header field.*
+
+   AMAP-Peer-Statement: k=<key_id>; s=<statement>; b=<signature>
+
+   *  s is the statement's bytes, and b is the 64-byte signature over
+      exactly those bytes.  Each is base64url without padding (Section 5
+      of [RFC4648]).
+
+   *  k is the statement's key_id, in the clear: the receiver verifies
+      before it parses, so it must choose the key before it can read the
+      statement.  The signed key_id MUST equal k.
+
+   *  The field name is matched case-insensitively.  The sending Runtime
+      MUST emit exactly one such field.
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 13]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *  The sender MUST fold the field so that no line exceeds 998 octets
+      (Section 2.1.1 of [RFC5322]), and SHOULD fold at 78.  It may
+      insert folding whitespace anywhere, because the receiver removes
+      all of it.
+
+   *  A statement MUST NOT exceed 8192 bytes.  A sending Runtime that
+      would otherwise emit a larger one SHOULD refuse the submit
+      instead, with a rejected Result whose reason_code is
+      peer_statement_too_large.
+
+   *  The sending Runtime MUST also set Message-ID to <id@domain>, where
+      domain is the domain of from, and SHOULD set In-Reply-To and
+      References to the encoded forms (Section 5.5), so that mail
+      threads coherently and a demoted message still threads as mail.
+
+   *The message shape.* A sending Runtime SHOULD send either a single
+   text/plain part, or multipart/mixed holding one text/plain part
+   followed by the attachments.  The text part SHOULD be charset=utf-8
+   with base64 transfer encoding, so that transport cannot rewrite it.
+   The sender hashes the UTF-8 encoding of the body after replacing
+   every CRLF pair with LF.  Nothing else is normalized: a bare CR, a
+   bare LF, trailing whitespace and a leading dot are all content.
+
+   *The selection rule.* The admitting component reduces a message to a
+   candidate, and the rule is the same at every receiver:
+
+   *  *Leaves.* Walk the MIME tree [RFC2046] depth-first, descending
+      only into multipart/*. Every other part is a leaf, including
+      message/rfc822, whose octets are its part body as transmitted.
+
+   *  *Body.* The first leaf of type text/plain whose Content-
+      Disposition [RFC2183] is not attachment is the body.
+
+   *  *Attachments.* Every other leaf, in walk order, is an attachment:
+      a text/html alternative, an inline image, or a second text/plain
+      part.
+
+   *  *No body leaf* means the empty body.
+
+   A different structure is not forbidden; it is simply likely to fail
+   the attachment count or the body digest, and so to be demoted.
+
+   *The candidate.* The intake location (Section 5.6.10) MUST hold the
+   following, in a layout this document does not prescribe:
+
+   *  *Field bodies.* The body of each AMAP-Peer-Statement, AMAP-Peer-
+      Control and Message-ID field, in message order.  The admitting
+      component MAY unfold a field body or trim its surrounding
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 14]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+      whitespace, and MUST NOT otherwise alter it.  A field body over
+      12288 octets MUST be carried as an _oversize_ marker, and MUST NOT
+      be truncated.  The 12288-octet limit applies to the field body as
+      transmitted, before unfolding or trimming.  A field body the
+      admitting component cannot carry as ASCII text (a non-ASCII octet,
+      or an undecodable value) MUST be carried as an _invalid_ marker in
+      the field's position.  A marker keeps the field's identity and
+      multiplicity: the admitting component MUST NOT omit a field,
+      because omitting a second, malformed statement field would leave
+      one well-formed field, and the verifier would select it.
+
+   *  *The body leaf*, if there is one: its octets after transfer
+      decoding, and the value of its charset parameter, if any.
+
+   *  *Each attachment leaf:* its octets after transfer decoding, in
+      order.
+
+   The verifier, not the admitting component, decodes the body octets
+   strictly.  The charset label, compared case-insensitively, MUST be
+   utf-8 or us-ascii; an absent label means us-ascii.  Any other label,
+   or octets that are invalid in the labelled charset, fail check 9
+   (Section 5.6.3).  The verifier then replaces CRLF pairs with LF and
+   hashes the result, and that same text is what it publishes as
+   body_text.
+
+   *What is published.* On placement, the receiver takes all of the
+   following from the verified statement, and MUST NOT take them from
+   headers: message.id, in_reply_to and from; subject; sender_exposure;
+   and the attachment Descriptors' filename, media_type, size_bytes and
+   sha256. to selects the Namespace.  The receiver MUST NOT publish
+   references from headers; it MAY derive them from its own ledger
+   (Section 5.6.6).  The byte sniffing, caps and disposition rules of
+   Section 7.2 of [AMMP] still apply to the attachment bytes.
+
+   *Comparisons.* Addresses (from, to, the edge graph, the ledger and
+   Runtime addresses) compare the local part exactly and the domain
+   case-insensitively in ASCII.  Ids compare exactly, because they are
+   opaque.  After unfolding and trimming, Message-ID MUST be exactly
+   "<", the id, "@", the domain and ">", with the id equal to the
+   statement's id and the domain equal to the domain of from.
+
+   *Logging.* A receiver MUST NOT log a raw header field value
+   unescaped.  Fields are supplied by the attacker, and k is validated
+   against the key_id pattern before it is used for anything.
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 15]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+5.6.3.  Verification
+
+   The receiver applies these checks in this order.  The first one that
+   fails decides the outcome (Section 5.6.4).  Only a candidate that
+   passes every check is eligible for peer/.
+
+   1.   *The field.* There is exactly one AMAP-Peer-Statement field;
+        with none, the message is not a peer candidate, and is ordinary
+        mail.  A message that also carries an AMAP-Peer-Control field is
+        dropped (Section 5.6.8).  The field body is ASCII and is not
+        oversize.  With every SP, HTAB, CR and LF removed, it consists
+        of exactly the tags k, s and b, each once, in any order,
+        separated by ";". k matches the key_id pattern. s and b are
+        unpadded base64url; b decodes to 64 bytes, and s to at most
+        8192.
+
+   2.   *Known statement.* If the SHA-256 digest of the statement bytes
+        equals that of a statement the receiver has recorded and still
+        retains (Section 5.6.5), the candidate is a duplicate.  This
+        check needs no key, and holds whatever else has changed since: a
+        timestamp now outside the window, a key since expired or
+        removed, or a body modified in transit.
+
+   3.   *Key.* k names exactly one configured key, valid at the
+        receiver's clock (not-before ≤ now ≤ not-after, inclusive).
+
+   4.   *Signature.* The signature is valid for that key over the
+        received bytes, under the verification policy of Section 5.6.7.
+
+   5.   *Statement.* (a) The bytes are UTF-8 without a byte-order mark,
+        and parse as JSON with no repeated member name and no non-JSON
+        constant.  They validate against the schema, and key_id equals
+        k. (b) Every rule of Section 5.6.1 that the schema cannot
+        express holds.
+
+   6.   *Key domain.* The domain of from is one of the domains
+        configured for the Runtime that owns the key.  A key vouches
+        only for its own Runtime's domains (Section 5.4).
+
+   7.   *Freshness.* ts lies within the window of Section 5.6.5.  While
+        peer admission is closed (no trustworthy bound, Section 5.6.5),
+        the window is undefined: the candidate is _held_ in intake,
+        undisposed, until admission reopens.
+
+   8.   *Exposure asserter.* If sender_exposure is present, asserted_by
+        is the configured Runtime address of the Runtime that owns the
+        key.
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 16]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   9.   *Body.* The body decodes under the charset rule of
+        Section 5.6.2, and its digest equals body_sha256.  The verifier
+        MUST hash bytes it holds itself, and MUST NOT use a digest that
+        the admitting component computed.
+
+   10.  *Attachments.* The count matches; then, for each attachment in
+        order, sha256 and size_bytes match the octets.
+
+   11.  *Message-ID.* There is exactly one such field, matching
+        Section 5.6.2.
+
+   12.  *Reservation.* No record exists for the pair (the configured
+        Runtime that owns the key, id) (Section 5.6.5).  The candidate
+        is reserved, atomically.
+
+   A reserved candidate is then _decided_, and the following are not
+   verification failures:
+
+   *  if to is not hosted here, the candidate is misrouted;
+
+   *  if in_reply_to is present, it must resolve and be permitted
+      (Section 5.6.6);
+
+   *  otherwise, the receiver's own graph must have the edge from from
+      to to (Section 5.6.6);
+
+   *  any deployment admission policy is applied (Section 5.6.9);
+
+   *  otherwise, the decision is placement.
+
+   The decision MUST be persisted on the record before it has any effect
+   (Section 5.6.5).  Only a persisted placement decision is ever
+   published; a persisted refusal or drop MUST NOT be published,
+   whatever happens afterwards.
+
+5.6.4.  Outcomes
+
+   +============+========================================+=============+
+   | Outcome    | When                                   | Control     |
+   |            |                                        | Notice      |
+   +============+========================================+=============+
+   | peer       | Every check passes, and the            | none        |
+   |            | message is routed and permitted.       |             |
+   +------------+----------------------------------------+-------------+
+   | held       | Check 7 while peer admission is        | none        |
+   |            | closed (Section 5.6.5); not yet        |             |
+   |            | disposed of.                           |             |
+   +------------+----------------------------------------+-------------+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 17]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   | mail, no   | No AMAP-Peer-Statement field.          | none        |
+   | statement  |                                        |             |
+   +------------+----------------------------------------+-------------+
+   | mail,      | A failure of check 1 (other than       | SHOULD, for |
+   | demoted    | the both-fields drop below), 3,        | 5(b) and 6  |
+   |            | 4, 5, 6, 7, 8, 9, 10 or 11.            | to 11       |
+   +------------+----------------------------------------+-------------+
+   | drop: both | An AMAP-Peer-Statement and an          | none        |
+   | fields     | AMAP-Peer-Control field in one         |             |
+   |            | message (Section 5.6.8).               |             |
+   +------------+----------------------------------------+-------------+
+   | drop:      | Check 2 (a known statement) or         | SHOULD, for |
+   | duplicate  | check 12 (a known id).                 | check 12    |
+   |            |                                        | only        |
+   +------------+----------------------------------------+-------------+
+   | drop:      | to is not hosted here.                 | SHOULD      |
+   | misrouted  |                                        |             |
+   +------------+----------------------------------------+-------------+
+   | refuse:    | Section 5.6.6.                         | SHOULD      |
+   | unresolved |                                        |             |
+   | reply      |                                        |             |
+   +------------+----------------------------------------+-------------+
+   | refuse: no | Section 5.6.6.                         | SHOULD      |
+   | edge       |                                        |             |
+   +------------+----------------------------------------+-------------+
+   | refuse:    | A deployment admission policy          | SHOULD,     |
+   | policy     | (Section 5.6.9).                       | with        |
+   |            |                                        | policy_code |
+   +------------+----------------------------------------+-------------+
+
+            Table 2: Outcomes for a candidate from another host
+
+   *Mail, demoted.* Demotion is a classification, not a delivery.  The
+   candidate goes to ordinary mail admission and the deployment's lane
+   policy; where that policy gives the pair no mail lane, it is not
+   delivered.  The demoted notice MUST NOT carry sender_exposure, the
+   statement or the signature, and carries the mail-admission verdict
+   the admitting component attached.  Mail admission MUST NOT treat an
+   invalid statement as evidence of who sent the message.
+
+   *Drop and refuse.* A dropped or refused candidate is neither placed
+   nor handed to mail admission.  Every outcome other than peer and
+   "mail, no statement" MUST be logged with its cause.  A refusal is not
+   demoted, because the origin was verified and only an authorization or
+   correlation claim failed; routing it as mail would be a silent
+   transformation (Section 5.5).
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 18]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *Who is told.* A Control Notice (Section 5.6.8) MUST be sent only
+   when every one of these holds; a configured k alone is never enough:
+
+   *  checks 1 to 5(a) passed, so the statement is authenticated by a
+      currently valid configured key and is well-formed enough to name.
+      Before check 4 the sender is unauthenticated, and notifying the
+      claimed sender would be backscatter; between checks 4 and 5(a),
+      the statement cannot be named;
+
+   *  the candidate was not a duplicate caught at check 2 (an exact
+      retained statement: the first copy was already answered, and a
+      replay on the path must not draw a second notice);
+
+   *  the candidate is a statement, not a Control Notice: nothing is
+      ever sent about a Control Notice (Section 5.6.8);
+
+   *  the destination is the Runtime address configured for the key's
+      owner, and never an address taken from the message.
+
+   A "dropped, duplicate" notice (check 12) tells the sender that a
+   record with that id already exists.  That record's disposition may
+   have been placement or refusal: the notice proves a prior
+   reservation, not that the task failed.  Whether and how the sending
+   Agent learns of an outcome is governed by Section 5.6.8.
+
+5.6.5.  The Replay Store, Windows and Recovery
+
+   *Windows.* The receiver accepts ts when lower ≤ ts ≤ now + F, both
+   bounds inclusive, where lower = max(H − P, floor):
+
+   *  *F*, the allowance for clock skew, defaults to 300 seconds and
+      MUST NOT exceed 900.
+
+   *  *P*, the past window, defaults to 3600 seconds, and MUST be at
+      least 300 and at most 86400.  A message that arrives later than P
+      is demoted, which is visible to the sender.  A longer P costs
+      replay storage and a longer key retirement (Section 5.6.7).
+
+   *  *H* is the latest receiver time ever observed, kept durably.  The
+      lower bound uses H rather than the current clock, so that a clock
+      that steps backwards cannot re-admit a statement whose record has
+      been pruned.
+
+   *  *floor* is set only by recovery and by window changes, both below.
+
+   *Records.* Replay identity is scoped to the pair (configured Runtime,
+   id), where the Runtime is the configured peer that owns the verifying
+   key, so that rotating a key never resets it.  Each record holds the
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 19]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   scope, the id and ts; the SHA-256 digest of the statement bytes; the
+   notice_id minted at reservation; a state, which is reserved, decided
+   or done; and, once decided, the _disposition_: placement, or a
+   refusal or drop with its cause (and policy_code), and whether a
+   Control Notice is still pending.
+
+   *Recording.* The receiver records a candidate at check 12, after
+   checks 1 to 11 have passed.  A candidate that fails any of them
+   records nothing, so a mangled copy cannot suppress the intact one
+   that follows.  Misrouted and refused candidates are recorded too, so
+   that their replays are dropped quietly instead of being evaluated
+   again each time.  Control Notices (Section 5.6.8) use the same store.
+
+   *Reservation, decision and effect.* These are three durable steps, in
+   order, each atomic:
+
+   1.  *Reserve.* Check 12 creates the reserved record and mints a fresh
+       notice_id.  The candidate stays in the intake location until the
+       record is done.  A reservation is undecided, and authorizes
+       nothing.
+
+   2.  *Decide.* The receiver routes, correlates, permits and applies
+       policy (Section 5.6.3), and persists the disposition on the
+       record, which becomes decided.  A refusal or drop also marks its
+       control notice as pending.
+
+   3.  *Effect.* For a placement, the notice is written under the minted
+       notice_id; for a refusal or drop, the Control Notice is durably
+       queued.  Only then is the record done.  Placement is idempotent:
+       a notice that is already present is not written again.
+
+   A copy that arrives while another copy is reserved or decided matches
+   it at check 2, and is dropped.  On restart, the receiver MUST finish
+   every record that is not done, exactly once, by resuming its
+   _recorded_ state, and MUST NOT infer a disposition from the absence
+   of a notice:
+
+   *  a reserved record is decided then, under the configuration in
+      force at recovery (the receiver has no older one it can trust),
+      and then takes effect;
+
+   *  a decided placement is placed if the notice is absent, and is
+      marked done without placing it again if the notice is present;
+
+   *  a decided refusal or drop is not published: its pending control
+      notice is queued, once, and the record is marked done.
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 20]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   An implementation MUST survive a crash at each of these points: after
+   reservation, after the decision, after a notice is placed, after a
+   control notice is queued, and after a terminal refusal is recorded,
+   including when the graph or policy changed while it was down.
+
+   *Retention.* The receiver MUST retain each done record while H ≤ ts +
+   P, and MAY retain it longer.  It MUST NOT prune a record that is not
+   done.  A known statement replayed after its retention has lapsed
+   fails freshness, so it is demoted and never placed.  Duplicate
+   suppression is therefore effective only within retention: this
+   profile does not promise exactly-once delivery, and an implementation
+   MUST NOT claim it.
+
+   *Resending.* A sending Runtime whose hand-off was ambiguous MAY
+   resend the same id, signed again with a new ts.  If the first copy
+   arrived and is retained, the resend is dropped at check 12, and the
+   control notice tells the sender so; if the first copy did not arrive,
+   the resend is placed.  A sending Runtime that resends MUST keep the
+   same id, including across a resend that a person approved.
+
+   This permission is idempotent only within retention.  Once the first
+   copy's record has been pruned, a resend of the same id under a fresh
+   ts finds no record, and is placed a second time.  A deployment that
+   cannot accept that MUST forbid signing again in its own deployment
+   profile, and resend only the original bytes, which check 2 drops or
+   freshness demotes.  The permission is kept for portability, not as a
+   recommendation.
+
+   *Recovery.* The store and H MUST survive a restart.  If the receiver
+   loses the store, or cannot show that a restored store is complete, it
+   MUST restore this barrier: no statement that could already have been
+   accepted under the lost coverage may be admitted again, including at
+   the boundary, under a clock that stepped back, and under the largest
+   F that was ever in effect.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 21]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *  *With H intact*, the receiver sets floor to one second after
+      max(C, H) + Fmax, persisted before admission resumes.  C is the
+      moment from which it again holds complete evidence, H is the high-
+      water clock at the loss, and Fmax is the largest F in effect at
+      any point that could have admitted a statement still within the
+      lost coverage.  Fmax is taken from the retained history of F if
+      that history is provable, and is 900 otherwise.  Fmax MUST NOT be
+      chosen from the wall-clock interval ending at C: after a clock
+      rollback, that interval can miss a larger F that was in effect
+      near H.  Retaining the largest F ever configured is safe.  Any
+      statement accepted before the loss had ts ≤ H + F ≤ max(C, H) +
+      Fmax, so none reaches the floor.  The floor is strictly above that
+      bound: an inclusive floor would re-admit a statement accepted at
+      exactly now + F, and C alone would re-admit one accepted before
+      the clock stepped back.
+
+   *  *With H lost as well*, no trustworthy bound exists, and the
+      receiver MUST close peer admission: candidates reaching check 7
+      are held in intake, and nothing is placed or demoted on a window
+      the receiver cannot define.  Admission reopens only when the
+      operator records a bound B that is at or after the largest
+      receiver time before the loss.  The floor is then one second after
+      B + Fmax, with Fmax determined as above: losing H does not by
+      itself lose the history of F.  The held candidates are then
+      evaluated in arrival order.  The current wall-clock time is not a
+      bound.
+
+   *Window changes.* Narrowing P or F takes effect at once.  Widening P
+   MUST NOT re-admit anything: the receiver sets the floor to the lower
+   bound in effect at the moment of the change, and the window then
+   widens only as records accumulate.
+
+5.6.6.  Correlation and Edges Between Hosts
+
+   *The ledger.* A Runtime keeps a record for every peer message it
+   issued to another host or placed.  Each record holds the id; the
+   local Agent and the remote Agent; the direction (issued or placed);
+   and an expiry, the configured reply window (Section 5.5).  The ledger
+   is scoped to peer messages: a mail notice id never resolves.
+
+   *Resolution.* A verified statement carrying in_reply_to resolves only
+   if a record exists whose id equals in_reply_to, whose local Agent
+   equals to, whose remote Agent equals from, and which has not expired.
+   Possession of an id is not authority: an id presented by another
+   Agent on the same host, or by any Agent on another host, does not
+   resolve.
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 22]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *Permission.* A resolved reply to a record this Runtime issued is a
+   reverse message, and is permitted without an edge (Section 5.5).  A
+   resolved message against a record this Runtime placed is a follow-up
+   in the same direction, and needs the edge from from to to.  A
+   statement without in_reply_to needs the edge.
+
+   *The receiver's own graph.* The edge MUST be checked against the
+   receiver's own graph.  The sending Runtime checked its edge at
+   submission (Section 5.4), but which peers may task an Agent is the
+   receiving Runtime's decision.  If correlation fails, the outcome is
+   "refuse: unresolved reply"; if permission fails, it is "refuse: no
+   edge".  Neither is demoted.
+
+   *At submission.* The sending Runtime MUST apply the same binding: a
+   reply key resolves only if the submitting Agent is the record's local
+   Agent.  It SHOULD also refuse at submission a message it already
+   knows the receiver will refuse, such as one for a pair it knows has
+   no edge or is held by policy, so that the Agent learns of it at once.
+   The receiver remains the authority.
+
+5.6.7.  Keys
+
+   *Configuration.* The operator configures, at every receiver, each
+   peer Runtime's domain set, its Runtime address (amap.router@<domain>
+   or equivalent), and its key set.  Trust anchors are configured, not
+   discovered: there is no DNS publication, directory or certificate
+   chain.  A receiver MUST refuse to load a configuration in which:
+
+   *  a key_id occurs twice, across all peers (the receiver selects a
+      key by k alone);
+
+   *  a not-before time is later than its not-after time;
+
+   *  a public key is not a canonical encoding of a curve point; or
+
+   *  a public key is of small order.
+
+   A sending Runtime SHOULD make its key ids globally unique, for
+   example by deriving them from a fingerprint of the public key.
+
+   These are configuration-time checks, a gate separate from
+   verification.  A bare Ed25519 implementation will construct and
+   verify under a small-order or non-canonical key; the key loader, not
+   the verifier, is what refuses one.  An implementation MUST
+   demonstrate the refusal through its loader, and MUST NOT count
+   passing the vectors marked for rejection at verification as covering
+   it.
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 23]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *Rotation.* A receiver MUST support at least two concurrent keys per
+   peer.  A rotation proceeds as follows:
+
+   1.  Add the new key at every receiver.
+
+   2.  Switch the sender to it.
+
+   3.  If the sender stops using the old key at time T, receivers keep
+       the old key valid until at least T + F + P, because a statement
+       signed at T can carry a ts up to T + F, and arrive up to P after
+       that.
+
+   Validity is inclusive at both ends.  Revocation is removing a key or
+   ending its validity.  Replay records are scoped to the Runtime rather
+   than the key, so neither retiring nor revoking a key erases replay
+   evidence (Section 5.6.5).
+
+   *The signing key* is a Runtime credential (Section 3.1 of [AMMP]).
+   It MUST NOT be readable from any Agent Namespace or by the admitting
+   component.  It MUST NOT be used to sign anything except this
+   profile's statements and Control Notices, which their kind members
+   keep apart.
+
+   *Verification policy.* Verification is Ed25519 as specified in
+   [RFC8032], with the cofactorless equation [S]B = R + [k]A.  A
+   verifier MUST reject a signature whose S is not less than L; a non-
+   canonical encoding of R or A; and a key that failed the configuration
+   checks above.  A point encoding MUST be decoded canonically before
+   any other check is applied to it: the "negative zero" encoding of x =
+   0 (y = p − 1 with the sign bit set) is non-canonical, and is rejected
+   as such before a small-order check is reached.
+
+   This document requires nothing about how Ed25519 is computed.  A
+   vetted library, a system binary or any other implementation conforms
+   if it produces these results.  The conformance suite holds the test
+   vectors of Section 7.1 of [RFC8032] (TEST 1 to 3), and negative
+   vectors marked for rejection either at verification or at
+   configuration (Appendix E).  An implementation MUST pass both kinds
+   through the implementation it ships.
+
+5.6.8.  Control Notices
+
+   A receiving Runtime tells a configured sending Runtime what it did
+   with a statement it did not place, using a signed _Control Notice_.
+   The peer-control schema (Appendix A) pins it: version v 1, closed,
+   with the members v, key_id, kind ("control"), id, from, to, ts,
+   about, outcome, cause, and policy_code (with cause policy).
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 24]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *Form.* A Control Notice is carried in an AMAP-Peer-Control header
+   field with the k, s and b grammar of Section 5.6.2, signed with the
+   same per-Runtime key.  Its kind makes it impossible to read as a peer
+   statement, and the reverse.  It carries no free text: the cause
+   vocabulary is closed, and the receiving Runtime composes any words
+   itself.  It travels as mail between Runtime addresses.
+
+   *When.* A receiver SHOULD send one for every outcome Section 5.6.4
+   marks, and MUST send one only when the eligibility conditions of
+   Section 5.6.4 hold in full: never for a failure before check 5(b),
+   never for a duplicate caught at check 2, never about a Control
+   Notice, and never merely because a key was found.  There is one
+   notice per record: the pending notice is part of the record's
+   disposition (Section 5.6.5), MUST be queued durably before the record
+   is done, and MUST be sent at most once, including across a crash.  A
+   receiver MAY rate-limit Control Notices; any suppression MUST be
+   logged.
+
+   *policy_code* is defined by the deployment.  A receiving Runtime
+   renders a description it defines locally.  An unknown token gets a
+   generic description, and MUST NOT be interpreted.
+
+   *Addressing.* from is the receiver's own Runtime address. to MUST be
+   the Runtime address configured for the peer that owns the verifying
+   key, and MUST NOT be an address taken from the message.  A control
+   notice MUST NOT be sent to a Runtime that is not a configured peer.
+
+   *Receiving one.* A Runtime applies checks 1 to 5 of Section 5.6.3,
+   with AMAP-Peer-Control and the control schema in place of the
+   statement's.  It then requires all of these: from is the Runtime
+   address of the peer that owns the key; to is its own Runtime address;
+   ts is fresh (Section 5.6.5); the notice's pair (Runtime, id) is new;
+   and about names a ledger record that this Runtime issued to an Agent
+   in the signer's domains.
+
+   *What it does.* It SHOULD give the issuing Agent a failure notice
+   authored by the Runtime in inbound/ (the delivery failure notice of
+   Section 5.5), with no text from the Control Notice except the
+   vocabulary values.  Where it does, the failure notice is owed from
+   the moment the record is reserved, and the record is done only once
+   the failure notice is durable; a crash in between is finished by
+   recovery, once.
+
+   *One per message.* An issued record receives at most one failure
+   notice.  A later Control Notice about the same about, under a
+   different id, is dropped.  A "dropped, duplicate" report means that a
+   record for the message exists at the receiver, whose disposition may
+   have been placement; it is not proof that the task failed.
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 25]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *Failures.* A Control Notice that fails any rule is dropped and
+   logged: it MUST NOT be placed, handed to mail admission, or answered.
+   A message carrying both fields is dropped.
+
+5.6.9.  Optional: Sender Age, and Deployment Admission Policy
+
+   A deployment MAY refuse authenticated peer messages for reasons of
+   its own, such as a first-sight quarantine for a new sender, or a
+   requirement that every delegation between hosts carry
+   sender_exposure.  The refusal is "refuse: policy", with a policy_code
+   defined by the deployment.  The policies themselves are the
+   deployment's business, not this profile's.
+
+   Measuring a sender's age at the receiver, from first sight, would
+   make every Agent's first delegation to each host fail.  The optional
+   signed member sender_since exists to avoid that:
+
+   *  It is the time at which the sending Runtime first enrolled the
+      sending Agent's identity, as that Runtime defines identity, taken
+      from its durable registry.
+
+   *  It is a Runtime assertion, covered by the signature, and MUST NOT
+      be taken from text the sender supplied.
+
+   *  It has the format of ts, and is not later than ts.  Skew is
+      absorbed by the age itself: a receiver measures age as its own
+      clock minus sender_since, so a few minutes of skew change nothing
+      under a policy measured in hours.
+
+   *  *Continuity.* The sending Runtime MUST NOT reset it for a
+      continuation of the same identity: a restart, a rebinding, a re-
+      creation or a key rotation keeps the value.  A new enrollment of
+      the identity starts a new value.  The sending Runtime decides
+      which of the two a given event is, and MUST decide it the same way
+      every time for that identity.
+
+   *  *Consistency.* A receiver that enforces a sender-age policy MUST
+      keep the last value it accepted for each pair (Runtime, from).  A
+      later statement that asserts an _earlier_ value claims an older
+      enrollment than the Runtime previously asserted; it is
+      inconsistent, and the receiver refuses it with its own
+      policy_code.  A later value is a new enrollment, and the age
+      starts again.
+
+   A receiver MAY enforce a minimum sender age from it.  Its absence
+   means "not asserted", and a receiver MUST NOT read it as "new" or as
+   "old enough".  A deployment that requires it refuses its absence with
+   its own policy_code.
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 26]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+5.6.10.  The Intake Location
+
+   The intake location is REQUIRED, as a structural property with no
+   prescribed layout.  A message admitted from a shared transport that
+   presents as a peer or control candidate MUST be held, until it is
+   disposed of, in a location that is neither inbound/ nor peer/, that
+   is writable by the admitting component and readable by the verifying
+   component, and that is unreachable from any Agent Namespace.
+   Candidates MUST be held as the candidate of Section 5.6.2: the
+   verifier MUST NOT parse mail.  The verifier MUST apply the read-side
+   discipline of Section 4.1 of [AMMP] to candidates, since the
+   admitting component is less trusted than the verifier.  The verifier
+   disposes of each candidate exactly once: it places it in peer/,
+   minting the notice_id at reservation (Section 5.6.5); or it hands it
+   to mail admission, which, if it delivers, places it in inbound/ under
+   a notice_id minted there; or it drops or refuses it, logging the
+   cause.  A candidate held while peer admission is closed
+   (Section 5.6.5) is not yet disposed of, and stays in the intake
+   location until admission reopens.
+
+   How a Runtime divides its intake (one location or several, for
+   example by candidate kind), and where it keeps the traffic it authors
+   itself, are implementation choices; this section constrains only the
+   properties above.
+
+5.7.  Sender Exposure
+
+   The split between Runtime assertions and sender claims (Section 7.1
+   of [AMMP]) applies: disposition, verdict and sender_standing are
+   Runtime assertions, while subject and body_text (and, on the mail
+   tree, from) are sender claims.  An exposure record belongs on the
+   assertion side.  It records _delivery_, not _reading_: a Runtime can
+   know that it delivered external mail to the sender's Namespace, but
+   cannot know what the sender did with it.
+
+   A Peer Notice asserting exposure, with the stamp in
+   message.sender_exposure:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 27]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   {
+     "contract_version": "2",
+     "notice_id": "7b2a1c0d9e8f47a6b5c4d3e2f1a0b9c8",
+     "ts": "2026-09-03T12:05:00Z",
+     "kind": "peer",
+     "message": {
+       "id": "7b2a1c0d9e8f47a6b5c4d3e2f1a0b9c8",
+       "from": "triage@fleet.example",
+       "subject": "Customer asks for an export",
+       "preview": "A customer mail this morning asks whether",
+       "mailbox": "peer",
+       "sender_exposure": {
+         "asserted_by": "amap.router@fleet.example",
+         "external_mail_delivered": true,
+         "window_start": "2026-09-02T12:05:00Z",
+         "window_end": "2026-09-03T12:05:00Z",
+         "last_external_delivery_ts": "2026-09-03T08:41:10Z",
+         "derived_from": ["1721457600000000001-4242"]
+       }
+     }
+   }
+
+              Figure 2: fixtures/valid/peer-exposure-true.json
+
+   *  *Placement.* It is a member of message, beside sender_standing,
+      provenance and verdict, so that the Runtime's assessments of the
+      message are kept together.  The schema requires asserted_by (a
+      bare addr-spec naming the asserting Runtime; between hosts, the
+      signer), external_mail_delivered, window_start and window_end, and
+      requires last_external_delivery_ts when the boolean is true.  Its
+      absence when the boolean is false is stated here, not in the
+      schema.
+
+   *  *Shape.* A boolean over an explicit window, plus the most recent
+      timestamp.  There is no count, because a count would assert a
+      precision that a measure of delivery lacks. derived_from is
+      optional, and present only where the Runtime observed the
+      derivation itself (the sender's reply key named a notice in its
+      mail tree).
+
+   *  *Absence means "not assessed".* A consumer MUST NOT read the
+      member's absence as "no exposure". false, asserted, is a stronger
+      statement than the member omitted: it says that the Runtime
+      assessed the window and delivered no external mail.  A Runtime
+      that is the only writer of a sender's mail tree, and has written
+      there only same-principal Agent mail and its own delivery failure
+      notices, SHOULD assert false.  Notices the Runtime authors in the
+      mail tree (the delivery failure notices of Section 5.5) are not
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 28]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+      external mail, and MUST NOT make the boolean true.  Moving
+      window_start forward to the moment the Runtime's assessment began
+      (for example, an instance's approval time after a reset) keeps the
+      window on the wire equal to the span assessed.
+
+   *  *Not settable by the sender.* On one host, the Submit Request
+      envelope is closed (Section 12.1 of [AMMP]), so a request carrying
+      the member is rejected, which is stronger than stripping it.
+      Between hosts, it is taken only from the verified statement, and
+      is removed on demotion (Section 5.6.4).  A Runtime MUST NOT accept
+      it from any sender.
+
+   *  *Use.* It MUST NOT drive routing or treatment (Section 5.3).  It
+      is advisory, for audit, and covered by the signature.
+
+   *Lineage declared by the sender is not included.* Such a member would
+   ride on the Submit Request, whose envelope is closed, so adding it
+   would be a major change; it would work only when the sender
+   cooperates, which is the case where it is least needed; and a
+   forgeable member invites readers to trust it.  Most of its value is
+   recovered without one: when a sender's reply key names a notice in
+   its _mail_ tree, the Runtime knows which external message the peer
+   message derives from, and records that as its own observation
+   (derived_from, and the audit log).
+
+5.8.  Delivery Outcomes, Retention, Deletion and Presentation
+
+   *  *Delivery outcomes are not a profile artifact.* A Connector that
+      reports what it did with a notice (delivered, held, refused, and
+      so on) writes the report under outbound/ext/<name>/, in a shape
+      agreed out of band with its Runtime, under the stable Connector id
+      that Section 4.1 of [AMMP] requires.  Section 4.1 of [AMMP]
+      carries the one normative rule: an outcome is a claim by the
+      receiving side, never proof of delivery or of non-delivery, and
+      the Runtime's own delivery record is authoritative over it
+      (Section 13.15 of [AMMP]).  If a second Connector needs outcomes,
+      that is the point at which to define a shape for them in this
+      profile.
+
+   *  *Retention.* The record is the audit log, not the spool.  The
+      Runtime logs every candidate it disposes of (id, from, to, tree,
+      exposure, signature verdict, and any demotion or refusal cause) to
+      the per-Agent audit/log.jsonl it owns, and to its own store of
+      record.  Spool retention for peer/ follows the mail row of the
+      deletion table (Section 4.2 of [AMMP]) unchanged.
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 29]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *  *Deletion rights.* The deletion table (Section 4.2 of [AMMP])
+      applies to peer/ artifacts exactly as to inbound ones: written by
+      the Runtime, and deleted by the Runtime only.
+
+   *  *Presentation.* A Connector presenting a peer body MUST meet the
+      presentation obligations of Section 7.1 of [AMMP], with one
+      prohibition and two additions.  It MUST NOT convey that the sender
+      is unauthenticated: on this tree, message.from is asserted by the
+      Runtime from the restricted write path (Section 5.4), and saying
+      otherwise contradicts the mechanism the tree exists to provide.
+      It SHOULD convey that an authenticated request is still bounded by
+      what the receiving Agent is authorized to do: a verified sender
+      can ask for something the receiver may not perform, and a framing
+      that reads as a grant invites the reader to treat verified
+      identity as having settled that question.  It SHOULD convey that
+      authenticated origin is not a warranty about content: peer content
+      is authored by a peer and unscreened, and may paraphrase external
+      mail (Section 5.7).  Authenticated _who_; unverified _what_.
+
+      None of this is an enforcement mechanism.  Enforcement on this
+      tree is the write-authority partition and the origin-follows-the-
+      tree rule (Section 5.3); presentation is what a Connector states
+      to a reader who can ignore it.  The reason to get it right is that
+      the alternative asserts something false.
+
+6.  Conformance
+
+   This section adds the profile's artifacts to the versioning rules and
+   the conformance classes of Section 12 of [AMMP].
+
+   The profile's artifacts, as rows of the table in Section 12.2 of
+   [AMMP]:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 30]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   +==================+=====================+==========================+
+   | Artifact         | Required            | Optional (specified;     |
+   |                  |                     | may be absent)           |
+   +==================+=====================+==========================+
+   | *peer-notice*    | _(peer-origin       | message.{in_reply_to,    |
+   |                  | profile —           | references, task_id,     |
+   |                  | Section 5.2)_       | thread_id,               |
+   |                  | contract_version,   | sender_standing,         |
+   |                  | notice_id, ts,      | provenance, verdict,     |
+   |                  | kind: "peer",       | sender_exposure,         |
+   |                  | message{id, from,   | attachments};            |
+   |                  | subject, preview,   | in_reply_to is           |
+   |                  | mailbox: "peer"}    | REQUIRED on a reply      |
+   |                  |                     | (Section 5.5).  The      |
+   |                  |                     | body spool and           |
+   |                  |                     | Sidecars are as for      |
+   |                  |                     | deliver-notice.          |
+   +------------------+---------------------+--------------------------+
+   | *peer-statement* | _(between hosts —   | in_reply_to,             |
+   |                  | Section 5.6.1)_ v,  | sender_exposure,         |
+   |                  | key_id, kind, id,   | sender_since             |
+   |                  | from, to, ts,       |                          |
+   |                  | subject,            |                          |
+   |                  | body_sha256,        |                          |
+   |                  | attachments;        |                          |
+   |                  | carried in exactly  |                          |
+   |                  | one AMAP-Peer-      |                          |
+   |                  | Statement field     |                          |
+   |                  | with the tags k, s  |                          |
+   |                  | and b               |                          |
+   +------------------+---------------------+--------------------------+
+   | *peer-control*   | _(between hosts —   | policy_code (REQUIRED    |
+   |                  | Section 5.6.8)_ v,  | with cause policy)       |
+   |                  | key_id, kind, id,   |                          |
+   |                  | from, to, ts,       |                          |
+   |                  | about, outcome,     |                          |
+   |                  | cause; carried in   |                          |
+   |                  | exactly one AMAP-   |                          |
+   |                  | Peer-Control field  |                          |
+   |                  | with the tags k, s  |                          |
+   |                  | and b               |                          |
+   +------------------+---------------------+--------------------------+
+
+                                  Table 3
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 31]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *Peer-origin sub-classes.* The peer-origin profile (Section 5) adds
+   two sub-classes, each requiring the corresponding class above plus
+   the profile's fixtures and operational checks.  Claiming either
+   without both is not conformance.
+
+   An implementation claiming *Runtime + peer-origin* conformance, in
+   addition to the Runtime class:
+
+   *  MUST produce Peer Notices valid against the peer-notice schema
+      (Appendix A), and MUST confirm that its own emitted Peer Notices
+      satisfy the same schema the valid peer-* fixtures satisfy;
+
+   *  MUST refuse to emit into peer/ any document that would fail that
+      schema, and MUST NOT emit a peer document into inbound/
+      (Section 5.2);
+
+   *  MUST uphold the operational obligations of the profile: the write-
+      authority partition, proven by the write probe, and verification
+      placement (Section 5.3); a Runtime-asserted peer from
+      (Section 5.4); in_reply_to only when resolved, and refusal rather
+      than stripping (Section 5.5); the intake location, and hashing of
+      bytes by the verifier itself (Section 5.6); and sender_exposure
+      never settable by a sender (Section 5.7);
+
+   *  if it verifies peer traffic from other hosts, MUST reach every
+      step's expected outcome in the signed cases, and MUST pass the
+      Ed25519 vectors through the implementation it ships (Appendix E).
+
+   An implementation claiming *Connector + peer-origin* conformance, in
+   addition to the Connector class:
+
+   *  MUST accept every valid peer-* fixture and MUST reject every
+      invalid peer-* fixture when read from peer/notices/, and MUST
+      reject invalid/notice-kind-peer.json when read from inbound/
+      notices/;
+
+   *  MUST derive the origin class from the tree alone (Section 5.3),
+      and MUST act on a peer message at most once, holding rather than
+      fanning out when it cannot identify a single target (Section 5.4);
+
+   *  MUST tolerate unknown members on a Peer Notice, whose envelope is
+      open (Section 12.1 of [AMMP]).
+
+7.  Security Considerations
+
+   The profile adds a tree that a consumer may treat as authenticated
+   origin, so its security rests on who can write that tree and on what
+   a verifying Runtime accepts from another host.
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 32]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *Forgery of the peer tree.* A component that parses mail from an open
+   transport is the most exposed component in a Runtime.  If it could
+   write peer/, any sender able to reach it could forge authenticated
+   peer origin.  The write-authority partition and the placement of
+   verification (Section 5.3) exist to prevent that, and are checked by
+   a write probe rather than by configuration review.
+
+   *Key compromise.* A Runtime's signing key speaks for every Agent in
+   that Runtime's domains.  An attacker holding it can place peer
+   messages, as any of those Agents, at every Runtime that configures
+   the key, until the key is revoked; the key-domain check
+   (Section 5.6.3) confines the damage to the compromised Runtime's own
+   domains.  Keeping the key out of every Agent Namespace and out of the
+   admitting component, using it for nothing else, and supporting
+   rotation (Section 5.6.7) are the mitigations.  Because replay records
+   are scoped to the Runtime rather than the key, rotation does not
+   reopen a replay window.
+
+   *Replay and clocks.* A statement is a bearer of authenticated origin
+   for as long as it is fresh.  The replay store, the high-water clock H
+   and the recovery floor (Section 5.6.5) bound how long that is,
+   including across a clock that steps backwards and a store that is
+   lost.  The profile does not promise exactly-once delivery, and says
+   so; a deployment that needs it beyond the retention period has to
+   forbid re-signing.
+
+   *Parsing hostile input.* The verifier reads data an attacker chose.
+   It verifies the signature over the exact bytes received before
+   parsing anything, defines no canonicalization (so there is no second
+   parse to disagree with the first), refuses duplicate JSON member
+   names, and receives the message already reduced to a candidate
+   (Section 5.6.2), so that it never parses MIME itself.  Oversize and
+   invalid fields are carried as markers so that a malformed second
+   field cannot be silently removed.
+
+   *Backscatter and loops.* A Control Notice is sent only after the
+   statement has been authenticated, only to the configured Runtime
+   address of the key's owner, never about another Control Notice, and
+   at most once per record (Section 5.6.8).  An unauthenticated message
+   therefore cannot direct a Runtime to send mail to a third party, and
+   two Runtimes cannot be made to answer each other indefinitely.
+
+   *Authenticated is not trustworthy.* A verified peer is a same-
+   principal Agent, which may itself have read hostile external mail and
+   be relaying it.  The tree authenticates _who_, never _what_
+   (Section 5.8). sender_exposure (Section 5.7) lets a Runtime say
+   whether the sender was exposed to external mail, and absence of the
+   stamp means that nothing was assessed.
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 33]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   *Exposure in transit.* Between hosts, the statement travels in a
+   header field.  Its subject, addresses and attachment names are
+   encoded rather than encrypted, and are visible to every mail system
+   on the path, as the rest of the message is.  The profile provides
+   integrity and origin, not confidentiality; a deployment that needs
+   confidentiality between hosts has to obtain it from the transport.
+
+8.  IANA Considerations
+
+8.1.  Message Header Fields
+
+   The peer-origin profile (Section 5) defines two header fields carried
+   in mail between Runtimes.  IANA is requested to register them in the
+   "Provisional Message Header Field Names" registry, following the
+   procedure of [RFC3864]:
+
+    +=====================+==========+=============+==================+
+    | Header Field Name   | Protocol | Status      | Reference        |
+    +=====================+==========+=============+==================+
+    | AMAP-Peer-Statement | mail     | provisional | Section 5.6.2 of |
+    |                     |          |             | this document    |
+    +---------------------+----------+-------------+------------------+
+    | AMAP-Peer-Control   | mail     | provisional | Section 5.6.8 of |
+    |                     |          |             | this document    |
+    +---------------------+----------+-------------+------------------+
+
+                    Table 4: Header field registrations
+
+   Change controller: IETF.
+
+8.2.  Possible Future Registries
+
+   This document creates no registry.  The closed outcome and cause
+   vocabularies of the Control Notice (Section 5.6.8) are candidates for
+   one, and the authors would welcome the community's view on whether
+   IANA should govern them.
+
+9.  References
+
+9.1.  Normative References
 
    [AMMP]     Rapp, D. and T. Adams, "The Agent Mediated Messaging
               Protocol (AMMP)", Work in Progress, Internet-Draft, draft-
               rapp-ammp-01, 21 October 2026,
               <https://datatracker.ietf.org/doc/draft-rapp-ammp/>.
 
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 34]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   [FIPS180-4]
+              National Institute of Standards and Technology, "Secure
+              Hash Standard (SHS)", FIPS PUB 180-4,
+              DOI 10.6028/NIST.FIPS.180-4, August 2015,
+              <https://doi.org/10.6028/NIST.FIPS.180-4>.
+
+   [JSON-SCHEMA-2020-12]
+              Wright, A., Ed., Andrews, H., Ed., Hutton, B., Ed., and G.
+              Dennis, "JSON Schema: A Media Type for Describing JSON
+              Documents", Work in Progress, Internet-Draft, draft-
+              bhutton-json-schema-01, 10 June 2022,
+              <https://json-schema.org/draft/2020-12/json-schema-core>.
+
+   [RFC2046]  Freed, N. and N. Borenstein, "Multipurpose Internet Mail
+              Extensions (MIME) Part Two: Media Types", RFC 2046,
+              DOI 10.17487/RFC2046, November 1996,
+              <https://www.rfc-editor.org/info/rfc2046>.
+
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
               DOI 10.17487/RFC2119, March 1997,
               <https://www.rfc-editor.org/info/rfc2119>.
 
+   [RFC2183]  Troost, R., Dorner, S., and K. Moore, Ed., "Communicating
+              Presentation Information in Internet Messages: The
+              Content-Disposition Header Field", RFC 2183,
+              DOI 10.17487/RFC2183, August 1997,
+              <https://www.rfc-editor.org/info/rfc2183>.
+
+   [RFC3339]  Klyne, G. and C. Newman, "Date and Time on the Internet:
+              Timestamps", RFC 3339, DOI 10.17487/RFC3339, July 2002,
+              <https://www.rfc-editor.org/info/rfc3339>.
+
+   [RFC4648]  Josefsson, S., "The Base16, Base32, and Base64 Data
+              Encodings", RFC 4648, DOI 10.17487/RFC4648, October 2006,
+              <https://www.rfc-editor.org/info/rfc4648>.
+
+   [RFC5322]  Resnick, P., Ed., "Internet Message Format", RFC 5322,
+              DOI 10.17487/RFC5322, October 2008,
+              <https://www.rfc-editor.org/info/rfc5322>.
+
+   [RFC8032]  Josefsson, S. and I. Liusvaara, "Edwards-Curve Digital
+              Signature Algorithm (EdDSA)", RFC 8032,
+              DOI 10.17487/RFC8032, January 2017,
+              <https://www.rfc-editor.org/info/rfc8032>.
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 35]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/info/rfc8174>.
 
+   [RFC8259]  Bray, T., Ed., "The JavaScript Object Notation (JSON) Data
+              Interchange Format", STD 90, RFC 8259,
+              DOI 10.17487/RFC8259, December 2017,
+              <https://www.rfc-editor.org/info/rfc8259>.
+
+9.2.  Informative References
+
+   [RFC3864]  Klyne, G., Nottingham, M., and J. Mogul, "Registration
+              Procedures for Message Header Fields", BCP 90, RFC 3864,
+              DOI 10.17487/RFC3864, September 2004,
+              <https://www.rfc-editor.org/info/rfc3864>.
+
 Appendix A.  Peer-Origin Profile Schemas
 
-   This section will carry the text of the section of the same name in
-   [AMMP].
+   _(Normative.)_ JSON Schema 2020-12 [JSON-SCHEMA-2020-12].  The first
+   schema governs a Peer Notice, the artifact the peer-origin profile
+   (Section 5) places under <agent-id>/peer/notices/ (Section 5.2).  Its
+   envelope is Runtime-authored and therefore open (Section 12.1 of
+   [AMMP]).  A document with kind: "peer" found under inbound/notices/
+   fails the deliver-notice schema (Appendix C of [AMMP]), and a
+   document with kind: "deliver" found under peer/notices/ fails this
+   one; both are dropped under the rule of Section 7.1 of [AMMP].
+
+   NOTE: '\' line wrapping per RFC 8792
+
+   {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://amap-spec/schemas/peer-notice.schema.json",
+     "title": "peer-notice",
+     "description": "runtime -> connector: one notice per peer message \
+       placed in <agent-id>/peer/notices/. AMMP, section \"The Peer-Ori\
+       gin Profile (Optional)\". Same layout as deliver-notice with kin\
+       d and mailbox pinned to \"peer\", message.from pinned to a bare \
+       addr-spec (the one runtime-asserted `from` in the protocol), mes\
+       sage.id / in_reply_to / references pinned to the notice_id chars\
+       et (the peer message id is bare on the wire; its Message-ID enco\
+       ding exists only inside a mail header, never in an AMMP document\
+       ), plus the optional runtime-asserted message.sender_exposure. R\
+       untime-authored: envelope OPEN at every level per section \"Vers\
+       ioning\" — a consumer MUST ignore members it does not recognize\
+       . A document with kind \"peer\" found under inbound/notices/ fai\
+       ls deliver-notice.schema.json; a document with kind \"deliver\" \
+       found under peer/notices/ fails this schema: both are dropped un\
+       der the drop rule of section \"Field semantics and obligations\\
 
 
 
-
-
-
-Rapp & Adams              Expires 24 April 2027                 [Page 3]
+Rapp & Adams              Expires 24 April 2027                [Page 36]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+       " (the profile's cross-lock, section \"The Peer Tree\").",
+     "type": "object",
+     "required": ["contract_version", "notice_id", "ts", "kind", "messa\
+       ge"],
+     "properties": {
+       "contract_version": { "const": "2" },
+       "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A\
+       -Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+       "ts": { "type": "string", "minLength": 1 },
+       "kind": { "const": "peer" },
+       "message": {
+         "type": "object",
+         "required": ["id", "from", "subject", "preview", "mailbox"],
+         "properties": {
+           "id": {
+             "type": "string", "minLength": 1,
+             "description": "the peer message id: minted by the sendin\
+       g runtime on accepting the submit, returned to the sender as res\
+       ult.message_id, >=128 bits of entropy, globally unique and ungue\
+       ssable. Bare on the wire under the notice_id charset; when carri\
+       ed in a mail header it is encoded as <id@domain> and decoded aga\
+       in before it enters any AMMP document.",
+             "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
+           },
+           "from": {
+             "type": "string", "minLength": 1,
+             "description": "bare addr-spec, runtime-asserted from the \
+       restricted write path or the verified cross-host statement, neve\
+       r copied from sender text. The one `from` in the protocol a cons\
+       umer may treat as authenticated origin.",
+             "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-\
+       ]+(?!\\n)$"
+           },
+           "subject": { "type": "string" },
+           "preview": { "type": "string" },
+           "mailbox": { "const": "peer" },
+           "task_id": { "type": "string", "minLength": 1 },
+           "thread_id": { "type": "string" },
+           "in_reply_to": {
+             "type": "string", "minLength": 1,
+             "description": "present iff the placing runtime resolved i\
+       t from its own ledger (a peer message id it issued or placed). R\
+       EQUIRED on a result by prose; a fresh task omits it. Bare peer i\
+       d, never the Message-ID-encoded form.",
+             "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
+           },
+           "references": {
+             "type": "array",
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 37]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+             "items": { "type": "string", "minLength": 1, "pattern": "^\
+       [A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" }
+           },
+           "sender_standing": {
+             "type": "string",
+             "description": "advisory, open vocabulary; SHOULD be `agen\
+       t-tier` when set on a peer notice."
+           },
+           "provenance": {
+             "type": "string",
+             "description": "advisory, open vocabulary; redundant with \
+       the tree on a peer notice and MAY be omitted. Never grounds to d\
+       erive or override origin class."
+           },
+           "verdict": {
+             "type": "object",
+             "properties": {
+               "auth": { "type": "string" },
+               "screen": { "type": "string" },
+               "entitlement": { "type": "string" }
+             }
+           },
+           "sender_exposure": {
+             "type": "object",
+             "description": "runtime-asserted, never sender-settable (\
+       a submit-request carrying it is `rejected` by the closed envelop\
+       e; cross-host it is taken only from the verified statement). Abs\
+       ence means NOT ASSESSED, never `no exposure`. MUST NOT drive rou\
+       ting or treatment.",
+             "required": ["asserted_by", "external_mail_delivered", "wi\
+       ndow_start", "window_end"],
+             "properties": {
+               "asserted_by": { "type": "string", "minLength": 1, "patt\
+       ern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?!\\n)$\
+       " },
+               "external_mail_delivered": { "type": "boolean" },
+               "window_start": { "type": "string", "minLength": 1 },
+               "window_end": { "type": "string", "minLength": 1 },
+               "last_external_delivery_ts": { "type": "string", "minLen\
+       gth": 1 },
+               "derived_from": {
+                 "type": "array",
+                 "items": { "type": "string", "minLength": 1, "pattern"\
+       : "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" }
+               }
+             },
+             "if": { "required": ["external_mail_delivered"], "properti\
+       es": { "external_mail_delivered": { "const": true } } },
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 38]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+             "then": { "required": ["last_external_delivery_ts"] }
+           },
+           "attachments": {
+             "type": "array",
+             "items": {
+               "type": "object",
+               "required": ["filename", "media_type", "size_bytes", "di\
+       sposition"],
+               "properties": {
+                 "filename":    { "type": "string", "minLength": 1 },
+                 "media_type":  { "type": "string", "minLength": 1 },
+                 "size_bytes":  { "type": "integer", "minimum": 0 },
+                 "sha256":      { "type": "string", "pattern": "^[a-f0-\
+       9]{64}(?!\\n)$" },
+                 "disposition": { "type": "string",
+                                  "enum": ["clean", "stripped", "quaran\
+       tined", "unscanned"] },
+                 "content_ref": { "type": "string",
+                                  "pattern": "^[A-Za-z0-9_.-]+\\.attach\
+       ments/(0|[1-9][0-9]*)(?!\\n)$" }
+               },
+               "allOf": [
+                 { "if": { "required": ["content_ref"] },
+                   "then": { "properties": { "disposition": { "const": \
+       "clean" } } } },
+                 { "if": { "required": ["sha256"] },
+                   "then": { "properties": { "disposition": { "const": \
+       "clean" } } } }
+               ]
+             }
+           }
+         }
+       }
+     }
+   }
+
+                 Figure 3: schemas/peer-notice.schema.json
+
+   Between hosts, a peer message travels as mail carrying a signed Peer
+   Statement in one AMAP-Peer-Statement header field (Section 5.6).  The
+   receiving Runtime verifies the statement's bytes before parsing them,
+   then validates them against the schema below, which is closed at
+   every level: these are signed bytes another Runtime acts on, not a
+   Runtime-authored document a Connector reads.  The statement-*
+   fixtures (Appendix E) exercise the schema, and the signed cases
+   exercise the verification rules.
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 39]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   NOTE: '\' line wrapping per RFC 8792
+
+   {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://amap-spec/schemas/peer-statement.schema.json",
+     "title": "peer-statement",
+     "description": "runtime -> runtime: the signed statement that carr\
+       ies a peer message between hosts. AMMP, section \"Peer Traffic B\
+       etween Hosts\". The sending runtime signs the statement's exact \
+       UTF-8 bytes with Ed25519 and ships both in one AMAP-Peer-Stateme\
+       nt header field (section \"Carriage, and the Candidate the Verif\
+       ier Sees\"); the receiving runtime verifies the signature over t\
+       he received bytes before parsing, then validates against this sc\
+       hema. CLOSED at every level, unlike the runtime-authored notices\
+       : these are signed bytes another runtime acts on, a member the r\
+       eceiver does not know is a member it cannot bind to what it publ\
+       ishes, and the version member `v` is the only evolution path. A \
+       statement that fails this schema fails verification, and the mes\
+       sage is demoted to mail (sections \"Verification\" and \"Outcome\
+       s\"). Numbers are lexical integers (no fraction or exponent) an\
+       d strings contain no unpaired surrogate (section \"The Statement\
+       \", checked at check 5(b) of section \"Verification\"); the sche\
+       ma cannot express either, nor calendar validity, interval order\
+       , the entropy of `id`, or any binding to the message: those are \
+       the verification steps of section \"Verification\".",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+       "v",
+       "key_id",
+       "kind",
+       "id",
+       "from",
+       "to",
+       "ts",
+       "subject",
+       "body_sha256",
+       "attachments"
+     ],
+     "properties": {
+       "v": {
+         "type": "integer",
+         "const": 1
+       },
+       "key_id": {
+         "type": "string",
+         "description": "names one key in the signing peer's configure\
+       d key set; opaque, unique within that set, 1-64 characters.",
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 40]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+         "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(?!\\n)$"
+       },
+       "kind": {
+         "const": "peer"
+       },
+       "id": {
+         "type": "string",
+         "minLength": 1,
+         "description": "the peer message id (section \"Correlation an\
+       d Replies\"), bare. A sending runtime mints it under ^[A-Za-z0-9\
+       _][A-Za-z0-9_-]*$ (hex, or base64url re-minted if it would star\
+       t with '-'): the notice_id charset without '.', so its Message-I\
+       D encoding <id@domain> is a valid msg-id (section \"The Statemen\
+       t\"); the receiver publishes it as message.id.",
+         "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
+       },
+       "in_reply_to": {
+         "type": "string",
+         "minLength": 1,
+         "description": "the peer message id this message answers (sect\
+       ion \"Correlation and Replies\"), bare, minted by the other runt\
+       ime under the same pattern. Absent on a fresh task. Resolved aga\
+       inst the receiver's ledger with the participants bound (section \
+       \"Correlation and Edges Between Hosts\").",
+         "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
+       },
+       "from": {
+         "type": "string",
+         "minLength": 1,
+         "description": "bare addr-spec of the sending agent; its domai\
+       n MUST be one of the signing peer's configured domains.",
+         "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?\
+       !\\n)$"
+       },
+       "to": {
+         "type": "string",
+         "minLength": 1,
+         "description": "bare addr-spec of the one receiving agent (sec\
+       tion \"Addressing\": a peer message is addressed to one agent).",
+         "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?\
+       !\\n)$"
+       },
+       "ts": {
+         "type": "string",
+         "description": "when the sending runtime signed: RFC 3339 UTC\
+       , whole seconds, upper-case T and Z, no offset. MUST be a real c\
+       alendar instant (section \"The Statement\").",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9\
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 41]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+       ]{2}Z(?!\\n)$"
+       },
+       "subject": {
+         "type": "string",
+         "description": "the subject the receiver publishes as message.\
+       subject; no control characters.",
+         "pattern": "^[^\u0000-\u001f]*(?!\\n)$"
+       },
+       "body_sha256": {
+         "type": "string",
+         "description": "SHA-256 of the UTF-8 encoding of the body_tex\
+       t the receiver will publish, lower-case hex.",
+         "pattern": "^[a-f0-9]{64}(?!\\n)$"
+       },
+       "attachments": {
+         "type": "array",
+         "description": "one entry per attachment, in order; empty whe\
+       n there are none.",
+         "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+             "sha256",
+             "size_bytes",
+             "filename",
+             "media_type"
+           ],
+           "properties": {
+             "sha256": {
+               "type": "string",
+               "pattern": "^[a-f0-9]{64}(?!\\n)$"
+             },
+             "size_bytes": {
+               "type": "integer",
+               "minimum": 0
+             },
+             "filename": {
+               "type": "string",
+               "minLength": 1
+             },
+             "media_type": {
+               "type": "string",
+               "minLength": 1
+             }
+           }
+         }
+       },
+       "sender_exposure": {
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 42]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+         "type": "object",
+         "additionalProperties": false,
+         "description": "section \"Sender Exposure\", asserted by the s\
+       ending runtime; omitted when it made no assessment. Timestamps i\
+       n ts's format; window_start <= window_end; last_external_deliver\
+       y_ts present iff external_mail_delivered is true, and then withi\
+       n the window; asserted_by is the signing runtime's configured ru\
+       ntime address (section \"The Statement\"; checks 5(b) and 8 of s\
+       ection \"Verification\").",
+         "required": [
+           "asserted_by",
+           "external_mail_delivered",
+           "window_start",
+           "window_end"
+         ],
+         "properties": {
+           "asserted_by": {
+             "type": "string",
+             "minLength": 1,
+             "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-\
+       ]+(?!\\n)$"
+           },
+           "external_mail_delivered": {
+             "type": "boolean"
+           },
+           "window_start": {
+             "type": "string",
+             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:\
+       [0-9]{2}Z(?!\\n)$"
+           },
+           "window_end": {
+             "type": "string",
+             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:\
+       [0-9]{2}Z(?!\\n)$"
+           },
+           "last_external_delivery_ts": {
+             "type": "string",
+             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:\
+       [0-9]{2}Z(?!\\n)$"
+           },
+           "derived_from": {
+             "type": "array",
+             "items": {
+               "type": "string",
+               "minLength": 1,
+               "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
+             }
+           }
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 43]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+         },
+         "if": {
+           "required": [
+             "external_mail_delivered"
+           ],
+           "properties": {
+             "external_mail_delivered": {
+               "const": true
+             }
+           }
+         },
+         "then": {
+           "required": [
+             "last_external_delivery_ts"
+           ]
+         }
+       },
+       "sender_since": {
+         "type": "string",
+         "description": "OPTIONAL (section \"Optional: Sender Age, and \
+       Deployment Admission Policy\"): when the sending runtime first e\
+       nrolled the sending agent's identity (as that runtime defines id\
+       entity), from its durable registry; same format as ts and not la\
+       ter than ts. A runtime assertion, not a sender claim. Never rese\
+       t for a continuation of the same identity (restart, rebind, re-c\
+       reation, key rotation); a new enrolment starts a new value. A re\
+       ceiver enforcing a sender age keeps the last value per (runtime\
+       , from) and refuses an earlier one as inconsistent. Absence mean\
+       s NOT ASSERTED, never 'new'.",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9\
+       ]{2}Z(?!\\n)$"
+       }
+     }
+   }
+
+                Figure 4: schemas/peer-statement.schema.json
+
+   A receiving Runtime reports what it did with a statement it did not
+   place (refused, dropped or demoted) to the configured sending Runtime
+   in a signed Control Notice, carried in one AMAP-Peer-Control header
+   field with the same grammar and key (Section 5.6.8).  Its kind is
+   "control", so neither document validates as the other; it is closed
+   and carries no free text.
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 44]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   NOTE: '\' line wrapping per RFC 8792
+
+   {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://amap-spec/schemas/peer-control.schema.json",
+     "title": "peer-control",
+     "description": "runtime -> runtime: the signed control notice a re\
+       ceiving runtime sends to a configured sending runtime about wha\
+       t it did with an authenticated peer statement that it did not pl\
+       ace (refused, dropped, or demoted). AMMP, section \"Control Noti\
+       ces\". Carried in an AMAP-Peer-Control header field with the sam\
+       e k/s/b grammar as AMAP-Peer-Statement, signed with the same per\
+       -runtime key; `kind` is \"control\", so a control notice never v\
+       alidates as a peer statement and is never placed for an agent. C\
+       LOSED at every level, and it carries no free text: the receivin\
+       g runtime composes any agent-facing words itself (the delivery f\
+       ailure notice of section \"Correlation and Replies\"). The schem\
+       a cannot check that `about` names a peer message this runtime is\
+       sued to the notice's signer; that is the receiving runtime's che\
+       ck (section \"Control Notices\").",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+       "v",
+       "key_id",
+       "kind",
+       "id",
+       "from",
+       "to",
+       "ts",
+       "about",
+       "outcome",
+       "cause"
+     ],
+     "properties": {
+       "v": {
+         "type": "integer",
+         "const": 1
+       },
+       "key_id": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(?!\\n)$"
+       },
+       "kind": {
+         "const": "control"
+       },
+       "id": {
+         "type": "string",
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 45]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+         "description": "this notice's own id, minted like a peer messa\
+       ge id; replay-checked in the same store, scoped to the signing r\
+       untime.",
+         "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
+       },
+       "from": {
+         "type": "string",
+         "description": "the signing (receiving) runtime's configured r\
+       untime address.",
+         "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?\
+       !\\n)$"
+       },
+       "to": {
+         "type": "string",
+         "description": "the configured runtime address of the runtime \
+       that signed the statement this notice is about.",
+         "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?\
+       !\\n)$"
+       },
+       "ts": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9\
+       ]{2}Z(?!\\n)$"
+       },
+       "about": {
+         "type": "string",
+         "description": "the `id` of the peer statement this notice is \
+       about.",
+         "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
+       },
+       "outcome": {
+         "enum": [
+           "refused",
+           "dropped",
+           "demoted"
+         ]
+       },
+       "cause": {
+         "description": "why, from the outcome table of section \"Outco\
+       mes\". `policy` is a deployment refusal (for example a first-sig\
+       ht quarantine), named further by policy_code.",
+         "enum": [
+           "statement_value",
+           "key_domain",
+           "ts_window",
+           "exposure_signer",
+           "body_charset",
+           "body_digest",
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 46]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+           "attachment_count",
+           "attachment_digest",
+           "message_id",
+           "duplicate",
+           "misrouted",
+           "unresolved_reply",
+           "no_edge",
+           "policy"
+         ]
+       },
+       "policy_code": {
+         "type": "string",
+         "description": "deployment-defined token, only with cause `pol\
+       icy` (e.g. `quarantined`).",
+         "pattern": "^[a-z][a-z0-9_]{0,63}(?!\\n)$"
+       }
+     },
+     "allOf": [
+       {
+         "if": {
+           "required": [
+             "policy_code"
+           ]
+         },
+         "then": {
+           "properties": {
+             "cause": {
+               "const": "policy"
+             }
+           }
+         }
+       },
+       {
+         "if": {
+           "properties": {
+             "cause": {
+               "const": "policy"
+             }
+           },
+           "required": [
+             "cause"
+           ]
+         },
+         "then": {
+           "required": [
+             "policy_code"
+           ]
+         }
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 47]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+       },
+       {
+         "if": {
+           "properties": {
+             "outcome": {
+               "const": "refused"
+             }
+           },
+           "required": [
+             "outcome"
+           ]
+         },
+         "then": {
+           "properties": {
+             "cause": {
+               "enum": [
+                 "unresolved_reply",
+                 "no_edge",
+                 "policy"
+               ]
+             }
+           }
+         }
+       },
+       {
+         "if": {
+           "properties": {
+             "outcome": {
+               "const": "dropped"
+             }
+           },
+           "required": [
+             "outcome"
+           ]
+         },
+         "then": {
+           "properties": {
+             "cause": {
+               "enum": [
+                 "duplicate",
+                 "misrouted"
+               ]
+             }
+           }
+         }
+       },
+       {
+         "if": {
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 48]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+           "properties": {
+             "outcome": {
+               "const": "demoted"
+             }
+           },
+           "required": [
+             "outcome"
+           ]
+         },
+         "then": {
+           "properties": {
+             "cause": {
+               "enum": [
+                 "statement_value",
+                 "key_domain",
+                 "ts_window",
+                 "exposure_signer",
+                 "body_charset",
+                 "body_digest",
+                 "attachment_count",
+                 "attachment_digest",
+                 "message_id"
+               ]
+             }
+           }
+         }
+       }
+     ]
+   }
+
+                 Figure 5: schemas/peer-control.schema.json
 
 Appendix B.  Peer-Directory Schema
 
@@ -179,6 +2731,252 @@ Appendix C.  Fleet-Roster Schema
 
    This section will carry the text of the section of the same name in
    [AMMP].
+
+Appendix D.  Golden Examples
+
+   _(Normative.)_ The document below is reproduced byte-verbatim from
+   the conformance suite (Appendix E).
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 49]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+D.1.  Invalid Peer Notice — a deliver-kind document under the peer tree
+
+   Origin class comes from the tree a notice arrived in, never from a
+   self-declared field: a kind: "deliver" document found under peer/
+   notices/ fails the peer-notice schema, the profile's cross-lock
+   (Section 5.2).
+
+   kind is const "peer" in the peer-notice schema; a document carrying
+   "deliver" fails that const check.
+
+   The conformance gate's own errors for this document:
+
+   $.kind: 'deliver' != const 'peer'
+
+   NOTE: '\' line wrapping per RFC 8792
+
+   { "contract_version": "2", "notice_id": "9f1c2b7e4d3a4f60b8e2c1d5a7f\
+       39e04", "ts": "t", "kind": "deliver",
+     "message": { "id": "9f1c2b7e4d3a4f60b8e2c1d5a7f39e04", "from": "pl\
+       anner@fleet.example", "subject": "s", "preview": "p", "mailbox"\
+       : "peer" } }
+
+             Figure 6: fixtures/invalid/peer-kind-deliver.json
+
+Appendix E.  Conformance Suite
+
+   The profile's fixtures are part of the conformance suite of
+   Appendix I of [AMMP], and the same validator checks them.
+
+   The profile's part of the suite contains *48 fixtures — 14 valid and
+   34 invalid*.
+
+   +========================================+==========================+
+   |fixture                                 |schema                    |
+   +========================================+==========================+
+   |valid/peer-attachment-clean-ref.json    |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |valid/peer-exposure-false.json          |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |valid/peer-exposure-true.json           |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |valid/peer-minimal.json                 |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |valid/peer-result.json                  |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |valid/peer-unknown-member.json          |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |valid/control-demoted-body-digest.json  |peer-control.schema.json  |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 50]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   +----------------------------------------+--------------------------+
+   |valid/control-dropped-duplicate.json    |peer-control.schema.json  |
+   +----------------------------------------+--------------------------+
+   |valid/control-refused-no-edge.json      |peer-control.schema.json  |
+   +----------------------------------------+--------------------------+
+   |valid/control-refused-policy.json       |peer-control.schema.json  |
+   +----------------------------------------+--------------------------+
+   |valid/statement-exposure-true.json      |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |valid/statement-minimal.json            |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |valid/statement-result-attachment.json  |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |valid/statement-sender-since.json       |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/peer-attachment-ref-index-      |peer-notice.schema.json   |
+   |mismatch.json                           |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-exposure-missing-asserted- |peer-notice.schema.json   |
+   |by.json                                 |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-exposure-true-missing-last-|peer-notice.schema.json   |
+   |ts.json                                 |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-from-crlf.json             |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-from-display-name.json     |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-in-reply-to-encoded.json   |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-kind-deliver.json          |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-mailbox-inbox.json         |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-message-id-encoded.json    |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-notice-id-trailing-        |peer-notice.schema.json   |
+   |newline.json                            |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/control-free-text.json          |peer-control.schema.json  |
+   +----------------------------------------+--------------------------+
+   |invalid/control-kind-peer.json          |peer-control.schema.json  |
+   +----------------------------------------+--------------------------+
+   |invalid/control-outcome-cause-          |peer-control.schema.json  |
+   |mismatch.json                           |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/control-policy-code-without-    |peer-control.schema.json  |
+   |policy.json                             |                          |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 51]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+   +----------------------------------------+--------------------------+
+   |invalid/control-policy-without-code.json|peer-control.schema.json  |
+   +----------------------------------------+--------------------------+
+   |invalid/statement-attachment-unknown-   |peer-statement.schema.json|
+   |member.json                             |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/statement-digest-uppercase.json |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-exposure-date-free-   |peer-statement.schema.json|
+   |text.json                               |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/statement-exposure-unknown-     |peer-statement.schema.json|
+   |member.json                             |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/statement-from-display-name.json|peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-id-dotted.json        |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-id-leading-dash.json  |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-in-reply-to-leading-  |peer-statement.schema.json|
+   |dash.json                               |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/statement-id-encoded.json       |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-key-id-empty.json     |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-missing-              |peer-statement.schema.json|
+   |attachments.json                        |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/statement-sender-since-date-    |peer-statement.schema.json|
+   |only.json                               |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/statement-subject-crlf.json     |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-to-array.json         |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-ts-fractional.json    |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-ts-offset.json        |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-unknown-member.json   |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-v-boolean.json        |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+   |invalid/statement-v2.json               |peer-statement.schema.json|
+   +----------------------------------------+--------------------------+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 52]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+                                  Table 5
+
+   *Signed cases for the peer-origin profile.* The validator then runs
+   fixtures/peer-signed/check_cases.py, which checks three further sets,
+   all of which a Runtime + peer-origin implementation that verifies
+   peer traffic from other hosts MUST pass (Section 6):
+
+   *  rfc8032-vectors.json: the test vectors of Section 7.1 of [RFC8032]
+      (TEST 1 to 3), and negative vectors for the verification policy of
+      Section 5.6.7, each marked for rejection either at verification or
+      at configuration, which are two separate gates;
+
+   *  mime/: 10 raw messages, and the candidate the selection rule of
+      Section 5.6.2 makes of each, reduced by a byte-exact splitter;
+
+   *  cases/: 114 sequences of candidates and events (a crash at each
+      point of Section 5.6.5, recovery, loss of the store with and
+      without H, an operator bound, clock and window changes, and edge
+      and key changes), each step with the outcome, cause, published
+      members and Control Notice that the receiver configured in
+      receiver.json or receiver-host-a.json MUST reach.  Single-step
+      cases break exactly one rule; multi- cases pin the precedence of
+      Section 5.6.3; seq- cases pin state across steps; config- cases
+      are configurations a receiver MUST refuse to load.  The receiver
+      files set retention to its minimum, P, and the cases that probe
+      the retention boundary assume it; a receiver that retains records
+      longer, as Section 5.6.5 permits, maps those steps by its own
+      retention.
+
+   check_cases.py models only the state that Section 5.6.5 makes
+   normative.  It is a self-check of the fixtures, not a Runtime, and
+   its Ed25519 implementation, which is slow and not constant-time,
+   exists for the gate alone.
+
+   *What a green run does NOT prove*, in addition to the list in
+   Appendix I of [AMMP]:
+
+   *  The peer-origin profile's operational obligations (Section 5),
+      none of them visible to a document validator: the write-authority
+      partition — no component that admits messages from a transport not
+      restricted to authorised peer senders holds write authority over
+      peer/, and the prescribed check is a write attempt from inside the
+      admitting component that must fail; intake isolation for shared-
+      transport peer candidates, in a location that is neither inbound/
+      nor peer/ and unreachable from any Agent Namespace; verification
+      placement in a component holding peer write authority that hashes
+      body and attachment bytes itself; sender_exposure never sender-
+      settable; a Peer Notice carrying in_reply_to only when the placing
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 53]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
+      Runtime resolved it from its own record, an unresolvable key being
+      refused rather than stripped; and at-most-once action by the
+      Connector, with an ambiguous target held rather than fanned out.
+      Also invisible to the gate: the durability of the replay store, of
+      H, of each record's disposition and of pending Control Notices
+      across restarts; the closing of admission when H is lost; and the
+      protection of the signing key (Section 5.6).
 
 Authors' Addresses
 
@@ -221,4 +3019,6 @@ Authors' Addresses
 
 
 
-Rapp & Adams              Expires 24 April 2027                 [Page 4]
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 54]

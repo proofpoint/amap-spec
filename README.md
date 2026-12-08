@@ -133,8 +133,7 @@ which actions are allowed.
 ```
 draft/draft-amap.xml  the normative prose, as an IETF Internet-Draft - actors,
                       invariant, directory layout, message shapes, correlation,
-                      versioning, and the optional peer-origin profile;
-                      hand-edited, and the source of dist/
+                      versioning; hand-edited, and the source of dist/
 draft/peer/           the companion draft (the peer-origin profile), built and
                       gated with the core
 schemas/              JSON Schema (2020-12) for each message

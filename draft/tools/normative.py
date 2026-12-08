@@ -89,7 +89,9 @@ def in_coverage_scope(anchor: str) -> bool:
     """The sections that render the protocol: 3-10, the peer directory, the
     fleet roster and the peer-origin profile.
     Introduction, Terminology, Security Considerations, IANA and the
-    appendices are the draft's own apparatus and are not held to fixtures."""
+    appendices are the draft's own apparatus and are not held to fixtures.
+    The companion's Security Considerations is the exception: it is anchored
+    sec-peer-security, so the sec-peer rule puts it in scope."""
     m = re.match(r"sec-(\d+)", anchor)
     if m:
         return 3 <= int(m.group(1)) <= 10
