@@ -14,7 +14,7 @@ canonical while it travels, and which tool refuses to let it travel silently.
 **The contract is `draft/draft-amap.xml` + `draft/peer/draft-ammp-peer.xml` +
 `schemas/` + `fixtures/`.** Since 2026-09-24 the Internet-Draft XML is the
 canonical normative prose: the core draft, and the companion draft that
-carries the peer-origin profile. It is
+carries the peer-origin profile, the Peer Directory and the Fleet Roster. It is
 hand-edited, rendered to `dist/`, and generated from nothing. `schemas/` and
 `fixtures/` stay canonical for what a machine can check. `spec/contract.md` is
 **frozen**: kept as the record of the text the draft was reconciled against,
@@ -95,9 +95,9 @@ and a change made there is the change. Do not revert, reword or re-derive it.
 
 **What catches you:**
 - `check_coverage.py`: every RFC 2119 sentence in the protocol sections
-  (Architecture through Versioning and Conformance, including the Peer
-  Directory, the Fleet Roster and the peer-origin profile) needs a class in
-  its draft's `coverage.toml`. A new
+  (Architecture through Versioning and Conformance in the core; the Peer
+  Directory, the Fleet Roster and the peer-origin profile in the companion)
+  needs a class in its draft's `coverage.toml`. A new
   sentence, or a reworded one (rewording changes its key), fails the build
   until someone decides what covers it.
 - `normdiff.py` (`make -C draft normdiff BASE=<ref>`; CI writes it to the job
@@ -186,7 +186,7 @@ editorial one.
 | What must pass and fail | `fixtures/` + `validate.py` | each draft shows the ones in its `fixtures.toml` (`draft/fixtures.toml`, `draft/peer/fixtures.toml`) |
 | Draft prose, section order, RFC conventions, IETF apparatus | the draft, outright | — |
 | Front matter, `ipr`, author, draft name, date | the draft | counsel gates apply — `draft/README.md` |
-| Peer-lane prose (the peer-origin profile) | the companion draft's "The Peer-Origin Profile (Optional)" | `schemas/` + `fixtures/` + `fixtures/peer-signed/` must agree; `spec/peer-origin.md` is frozen history |
+| Peer-lane prose (the peer-origin profile, the Peer Directory, the Fleet Roster) | the companion draft's "The Peer-Origin Profile (Optional)", "The Peer Directory" and "The Fleet Roster" | `schemas/` + `fixtures/` + `fixtures/peer-signed/` must agree; `spec/peer-origin.md` is frozen history |
 | Which normative sentences are covered by what | `draft/coverage.toml` (core), `draft/peer/coverage.toml` (companion) | enforced by `check_coverage.py` |
 
 ## The checks, and what each proves
@@ -211,7 +211,7 @@ make -C draft normdiff BASE=origin/main
   number it gives for the core is the number the core gives that section.
 - `tools/check_coverage.py`: every normative sentence in the protocol sections
   is classified. The 128 sentences present at the switch were recorded as an
-  unclassified baseline; 113 of the 162 now in the core's scope are still
+  unclassified baseline; 101 of the 137 now in the core's scope are still
   unclassified, and working them down is the backlog. The companion has no
   baseline, and the check refuses one there.
 - `tools/normdiff.py`: the normative diff, for the reviewer.

@@ -99,13 +99,181 @@ host (<xref target="sec-peer-stmt"/>).</t>
     </section>
     <section anchor="sec-directory">
       <name>The Peer Directory</name>
-      <t>This section will carry the text of the section of the same name in
-<xref target="AMMP"/>.</t>
+      <t>A Runtime MAY publish, at the Agent's Namespace root
+(<tt>&lt;agent-id&gt;/directory.json</tt>, beside the lanes rather than inside one), a
+per-instance projection of the authorisation graph naming which peers that
+Agent may address.</t>
+      <figure anchor="ex-directory">
+        <name>draft/peer/examples/directory.json (illustrative — not a fixture)</name>
+        <sourcecode type="json" name="directory.json"><![CDATA[
+{
+  "contract_version": "2",
+  "router": "amap.router@fleet.example",
+  "written_at": "2026-09-18T12:00:00Z",
+  "delegate_to": [
+    "bravo@fleet.example",
+    "charlie@fleet.example"
+  ],
+  "mail_to": []
+}
+]]></sourcecode>
+      </figure>
+      <ul spacing="normal">
+        <li>
+          <t><strong>Advisory, not authoritative.</strong> The directory is the Runtime's most recent
+word about the graph, and grants nothing. A Connector MUST NOT treat an
+address's presence as a prediction that a submission to it will be accepted,
+nor its absence as a prediction of refusal: authorisation is evaluated by the
+Runtime at submission time, and the Result (<xref target="AMMP" section="6" relative="#sec-6"/>) is the only thing that
+reports what happened. A consumer that reads the directory as a prediction is
+wrong even when the file is current.</t>
+        </li>
+        <li>
+          <t><strong>A Runtime MUST NOT read <tt>directory.json</tt> back, for any purpose.</strong> It is
+write-only from the Runtime's side: the graph is derived from policy, the
+file is a projection of the graph, and nothing derives the graph from the
+file. Enforcement remains the Runtime's own check against its graph, on every
+message. The prohibition is on the direction rather than the purpose, because
+the ways this decays — as an optimisation, a cache, a recovery source, or a
+cross-check — all have innocent intent, and the last two turn a projection
+into a source. A projection that can be read back becomes a cache; a cache
+becomes a record; a record that disagrees with policy wins by accident.</t>
+        </li>
+        <li>
+          <t><strong>Per-instance projection.</strong> Each Agent's directory carries only the edges
+that Agent is party to. It MUST NOT carry the set of peers who may address
+that Agent, which is an allowlist in all but name, and MUST NOT carry the
+Agent's own address — attribution is the Namespace a file arrived in
+(<xref target="AMMP" section="4" relative="#sec-4"/>), so an address an Agent reads is a claim rather than an identity.</t>
+        </li>
+        <li>
+          <t><tt>router</tt> is the publishing Runtime's own address and MUST NOT appear in
+either list. Every address is one bare addr-spec (<xref target="AMMP" section="5" relative="#sec-5"/>).</t>
+        </li>
+        <li>
+          <t><strong>Both lists are always present</strong>, and empty when that lane is closed for this
+Agent; <tt>mail_to</tt> is empty in a delegation-only deployment. Absent and empty
+MUST NOT be conflated.</t>
+        </li>
+        <li>
+          <t><strong>Written whole and atomically.</strong> A Runtime MUST NOT publish a newly adopted
+instance's address to others before it has adopted that instance itself.</t>
+        </li>
+        <li>
+          <t><strong>A Runtime that publishes the directory MUST ensure the Agent can read it</strong>,
+and SHOULD expose it read-only. Publishing to a path the Agent's Namespace
+does not expose is not conformant: the write succeeds, the file is correct,
+and no Agent can read it — a failure that reports nothing on either side.
+Publishing is optional, so a Runtime that cannot make the file readable MUST
+NOT publish it; an unreadable directory is indistinguishable from an absent
+one to a consumer, and worse than an absent one to an operator, who has a
+file on disk that looks like it is working. The trap follows from the
+location: the file deliberately belongs to no lane, which is what keeps a
+delegation-only deployment from materialising a mail tree, and is exactly
+what places it outside an exposure built lane by lane.</t>
+        </li>
+        <li>
+          <t><strong><tt>written_at</tt></strong> is the only staleness signal a consumer gets: an honest
+marker, not a freshness guarantee.</t>
+        </li>
+        <li>
+          <t><strong>Where the consumer is an Agent rather than a parser, these become
+obligations to convey.</strong> A Connector that surfaces the directory to its Agent
+instead of interpreting it satisfies the obligations above by stating them,
+under the presentation rule in <xref target="AMMP" section="7" relative="#sec-7"/>: the Agent is the party forming a
+belief, so the Connector MUST convey that an address's presence is not a
+prediction of acceptance, that the file may be absent, that an empty list and
+an absent list differ, and that <tt>written_at</tt> is the only staleness signal
+there is. A Connector with no directory parser does not thereby satisfy them
+vacuously.</t>
+        </li>
+        <li>
+          <t><strong>The file MAY be absent</strong> — before first adoption, on a Runtime that does
+not implement this section, or after a failed write — and a consumer MUST
+tolerate absence exactly as it tolerates a missing Binding Record
+(<xref target="AMMP" section="9" relative="#sec-9"/>).</t>
+        </li>
+        <li>
+          <t><strong>A Runtime that cannot write it keeps routing.</strong> The directory is advisory,
+so a failed write loses a convenience, not the ability to enforce; failing
+closed would convert an advisory artifact into a dependency. The Runtime MUST
+log the failure. The Agent's only signal remains <tt>written_at</tt> going stale.</t>
+        </li>
+      </ul>
     </section>
     <section anchor="sec-roster">
       <name>The Fleet Roster</name>
-      <t>This section will carry the text of the section of the same name in
-<xref target="AMMP"/>.</t>
+      <t>A Runtime MAY publish a fleet roster: a single file, written for the
+whole fleet rather than per instance, naming the instances the Runtime has admitted. The Peer Directory
+(<xref target="sec-directory"/>) answers which peers an Agent may address; the
+roster answers only which instances exist. It is a separate artifact, and no
+obligation of <xref target="sec-directory"/> applies to it except where this
+section states one.</t>
+      <ul spacing="normal">
+        <li>
+          <t><strong>Existence is not authorisation.</strong> A member's presence says
+the instance exists. It does not say this Agent may address it, and it is not a
+prediction that a submission to it will be accepted: authorisation is evaluated
+by the Runtime at submission time, and the Result (<xref target="AMMP" section="6" relative="#sec-6"/>) is
+the only thing that reports what happened. A Connector MUST NOT treat membership
+as authorisation or as a prediction of acceptance.</t>
+        </li>
+        <li>
+          <t><strong>Not a source of identity.</strong> The roster is fleet-wide, so the
+reader's own address MAY appear in it. A consumer MUST NOT derive its own
+identity from the roster and MUST NOT treat its own entry as a peer:
+attribution is the Namespace a file arrived in (<xref target="AMMP" section="4" relative="#sec-4"/>), and an
+address read from a file is a claim rather than an identity.</t>
+        </li>
+        <li>
+          <t><strong>Write-only from the Runtime's side.</strong> A Runtime MUST NOT read
+the roster back, for any purpose, for the reasons given for the directory in
+<xref target="sec-directory"/>.</t>
+        </li>
+        <li>
+          <t><strong>Written whole and atomically.</strong> A Runtime MUST NOT list a newly
+admitted instance before it has adopted that instance itself.
+<tt>router</tt> is the publishing Runtime's own address and MUST NOT appear in
+<tt>members</tt>. Every address is one bare addr-spec.</t>
+        </li>
+        <li>
+          <t><strong>Unknown is not empty.</strong> <tt>members</tt> is always present.
+When the Runtime cannot determine membership, it MUST NOT write an empty
+<tt>members</tt> list; it leaves the previous file in place to age.
+<tt>written_at</tt> is the only staleness signal a consumer gets, and
+<tt>interval_s</tt>, when present, is the Runtime's nominal rewrite interval to
+judge it against. A consumer MUST treat an absent roster, or one it judges
+stale, as unknown, and MUST NOT treat it as an empty fleet. Unknown is not unusable: an Agent
+may still address a member of a stale roster, and the Runtime decides; what it
+must not do is conclude that an instance is absent from the fleet. This
+section fixes no freshness bound; how stale is stale is the consumer's
+judgement, made against <tt>interval_s</tt> where it is present.</t>
+        </li>
+        <li>
+          <t><strong>Readability is split between the parties that can observe it.</strong>
+A Runtime cannot observe a mount. It MUST publish the roster only into a
+location the deployment designates for it, and MUST NOT create that location.
+The deployment MUST expose that location read-only to each Agent it points at
+the roster, and SHOULD stop pointing Agents at the roster before, or together
+with, ceasing to expose it. A roster written where nothing is exposed is inert,
+not a violation: an Agent is only ever pointed at a roster its deployment
+exposes.</t>
+        </li>
+        <li>
+          <t><strong>Conveyed, where the consumer is an Agent.</strong> Whatever points an
+Agent at the roster, whether a Connector that surfaces it or a deployment that
+tells the Agent where to read it, MUST convey that membership is neither
+authorisation nor a prediction of acceptance, that the roster is not the
+Agent's identity and its own entry is not a peer, and that an absent or stale
+roster means unknown. Stating these in text the Agent receives whenever it is
+pointed at the roster satisfies this; no tool is required.</t>
+        </li>
+      </ul>
+      <t>The roster's shape is pinned by its schema (<xref target="app-roster"/>)
+and by the <tt>roster-*</tt> fixtures (<xref target="app-h"/>). The envelope is
+Runtime-authored and therefore open (<xref target="AMMP" section="10.1" relative="#sec-10-1"/>): a consumer
+ignores members it does not recognize, and emitting one remains producer
+non-conformance.</t>
     </section>
     <section anchor="sec-peer">
       <name>The Peer-Origin Profile (Optional)</name>
@@ -461,7 +629,7 @@ will publish), <tt>attachments</tt> (each with <tt>sha256</tt>,
 <tt>size_bytes</tt>, <tt>filename</tt> and <tt>media_type</tt>, in leaf order),
 <tt>sender_exposure</tt> (optional, <xref target="sec-peer-exposure"/>) and
 <tt>sender_since</tt> (optional, <xref target="sec-peer-policy"/>).</t>
-          <t>Unlike the Runtime-authored notices (<xref target="AMMP" section="12.1" relative="#sec-10-1"/>), the
+          <t>Unlike the Runtime-authored notices (<xref target="AMMP" section="10.1" relative="#sec-10-1"/>), the
 statement is closed, because it is signed bytes that another Runtime acts on.
 A member the receiver does not know is a member it cannot bind to what it
 publishes, and <tt>v</tt> is the path for evolution. The schema states the
@@ -1280,7 +1448,7 @@ after a reset) keeps the window on the wire equal to the span assessed.</t>
           </li>
           <li>
             <t><strong>Not settable by the sender.</strong> On one host, the Submit Request
-envelope is closed (<xref target="AMMP" section="12.1" relative="#sec-10-1"/>), so a request carrying the
+envelope is closed (<xref target="AMMP" section="10.1" relative="#sec-10-1"/>), so a request carrying the
 member is <tt>rejected</tt>, which is stronger than stripping it. Between hosts,
 it is taken only from the verified statement, and is removed on demotion
 (<xref target="sec-peer-outcomes"/>). A Runtime MUST NOT accept it from any
@@ -1313,7 +1481,7 @@ Runtime, under the stable Connector id that <xref target="AMMP" section="4.1" re
 <xref target="AMMP" section="4.1" relative="#sec-4-1"/> carries the one normative rule: an outcome is a claim by
 the receiving side, never proof of delivery or of non-delivery, and the
 Runtime's own delivery record is authoritative over it
-(<xref target="AMMP" section="13.15" relative="#sec-11-15"/>). If a second Connector needs outcomes, that is the
+(<xref target="AMMP" section="11.15" relative="#sec-11-15"/>). If a second Connector needs outcomes, that is the
 point at which to define a shape for them in this profile.</t>
           </li>
           <li>
@@ -1354,10 +1522,13 @@ asserts something false.</t>
     </section>
     <section anchor="sec-peer-conformance">
       <name>Conformance</name>
-      <t>This section adds the profile's artifacts to the versioning rules and the
-conformance classes of <xref target="AMMP" section="12" relative="#sec-10"/>.</t>
-      <t>The profile's artifacts, as rows of the table in
-<xref target="AMMP" section="12.2" relative="#sec-10-2"/>:</t>
+      <t>This section adds this document's artifacts to the versioning rules and the
+conformance classes of <xref target="AMMP" section="10" relative="#sec-10"/>.</t>
+      <t><tt>contract_version</tt> is REQUIRED on the Peer Notice and the Fleet Roster.
+It is OPTIONAL on the Peer Directory, and the signed Peer Statement and Control
+Notice carry their own version member, <tt>v</tt>, instead.</t>
+      <t>This document's artifacts, as rows of the table in
+<xref target="AMMP" section="10.2" relative="#sec-10-2"/>:</t>
       <table>
         <thead>
           <tr>
@@ -1367,6 +1538,14 @@ conformance classes of <xref target="AMMP" section="12" relative="#sec-10"/>.</t
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td align="left">
+              <strong>directory</strong></td>
+            <td align="left">
+              <em>(the artifact itself is OPTIONAL — <xref target="sec-directory"/>)</em>; if present: <tt>router, written_at, delegate_to, mail_to</tt></td>
+            <td align="left">
+              <tt>contract_version</tt> (if present, pinned to <tt>"2"</tt>)</td>
+          </tr>
           <tr>
             <td align="left">
               <strong>peer-notice</strong></td>
@@ -1390,6 +1569,14 @@ conformance classes of <xref target="AMMP" section="12" relative="#sec-10"/>.</t
               <em>(between hosts — <xref target="sec-peer-control"/>)</em> <tt>v, key_id, kind, id, from, to, ts, about, outcome, cause</tt>; carried in exactly one <tt>AMAP-Peer-Control</tt> field with the tags <tt>k</tt>, <tt>s</tt> and <tt>b</tt></td>
             <td align="left">
               <tt>policy_code</tt> (REQUIRED with cause <tt>policy</tt>)</td>
+          </tr>
+          <tr>
+            <td align="left">
+              <strong>roster</strong></td>
+            <td align="left">
+              <em>(the artifact itself is OPTIONAL — <xref target="sec-roster"/>)</em>; if present: <tt>contract_version, router, written_at, members[]</tt> (items require <tt>address, state</tt>)</td>
+            <td align="left">
+              <tt>interval_s</tt></td>
           </tr>
         </tbody>
       </table>
@@ -1443,7 +1630,7 @@ holding rather than fanning out when it cannot identify a single target
         </li>
         <li>
           <t>MUST tolerate unknown members on a Peer Notice, whose envelope is open
-(<xref target="AMMP" section="12.1" relative="#sec-10-1"/>).</t>
+(<xref target="AMMP" section="10.1" relative="#sec-10-1"/>).</t>
         </li>
       </ul>
     </section>
@@ -1696,7 +1883,7 @@ whether IANA should govern them.</t>
 The first schema governs a Peer Notice, the artifact the peer-origin profile
 (<xref target="sec-peer"/>) places under <tt>&lt;agent-id&gt;/peer/notices/</tt>
 (<xref target="sec-peer-tree"/>). Its envelope is Runtime-authored and therefore open
-(<xref target="AMMP" section="12.1" relative="#sec-10-1"/>). A document
+(<xref target="AMMP" section="10.1" relative="#sec-10-1"/>). A document
 with <tt>kind: "peer"</tt> found under <tt>inbound/notices/</tt> fails the deliver-notice
 schema (<xref target="AMMP" section="C" relative="#app-c"/>), and a document with <tt>kind: "deliver"</tt> found under
 <tt>peer/notices/</tt> fails this one; both are dropped under the rule of
@@ -2331,13 +2518,188 @@ NOTE: '\' line wrapping per RFC 8792
     </section>
     <section anchor="app-directory">
       <name>Peer-Directory Schema</name>
-      <t>This section will carry the text of the section of the same name in
-<xref target="AMMP"/>.</t>
+      <t><em>(Normative.)</em> JSON Schema 2020-12 <xref target="JSON-SCHEMA-2020-12"/>; governs the optional peer
+directory defined in <xref target="sec-directory"/>, which a Runtime MAY publish at
+<tt>&lt;agent-id&gt;/directory.json</tt>. The document is Runtime-authored and therefore
+open (<xref target="AMMP" section="10.1" relative="#sec-10-1"/>), and it is advisory: the schema pins its shape, never
+what it predicts.</t>
+      <figure anchor="schema-directory">
+        <name>schemas/directory.schema.json</name>
+        <sourcecode type="json" name="directory.schema.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/directory.schema.json",
+  "title": "directory",
+  "description": "runtime -> connector: the router's most recent wor\
+    d about which peers this agent may address, published per instan\
+    ce at <agent-id>/directory.json. AMMP, section \"The Peer Direct\
+    ory\". ADVISORY, NEVER AUTHORITATIVE: an address's presence is n\
+    ot a prediction that a submit to it will be accepted, nor its ab\
+    sence a prediction of refusal — authorisation is evaluated by th\
+    e runtime at submit time and only the result (section \"Outbound\
+    : Result\") reports what happened. A runtime MUST NOT read this \
+    file back as authorisation; enforcement stays the runtime's own \
+    graph check on every message. The file MAY be absent. Runtime-au\
+    thored: envelope is OPEN at every level per the tolerance rule o\
+    f section \"Versioning\" — a consumer MUST ignore members it doe\
+    s not recognize; emitting an unrecognized member remains produce\
+    r non-conformance.",
+  "type": "object",
+  "required": [
+    "router",
+    "written_at",
+    "delegate_to",
+    "mail_to"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "2"
+    },
+    "router": {
+      "type": "string",
+      "description": "the publishing runtime's own address, one bar\
+    e addr-spec. Never appears in delegate_to or mail_to.",
+      "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?\
+    !\\n)$"
+    },
+    "written_at": {
+      "type": "string",
+      "minLength": 1,
+      "description": "RFC 3339, the publishing runtime's clock. The \
+    only staleness signal a consumer gets; an honest marker, not a f\
+    reshness guarantee.",
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*(?!\\n)$"
+    },
+    "delegate_to": {
+      "type": "array",
+      "description": "sorted addresses this agent may task — the aut\
+    horisation graph transposed for this instance. Always present; e\
+    mpty when the lane is closed. Never this agent's own address, an\
+    d never who may task THIS agent (an allowlist, withheld by const\
+    ruction).",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+\
+    (?!\\n)$"
+      }
+    },
+    "mail_to": {
+      "type": "array",
+      "description": "sorted addresses on the mutual mail lane. Alwa\
+    ys present; empty when the lane is closed, which is the normal c\
+    ase for a delegation-only deployment.",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+\
+    (?!\\n)$"
+      }
+    }
+  }
+}
+]]></sourcecode>
+      </figure>
     </section>
     <section anchor="app-roster">
       <name>Fleet-Roster Schema</name>
-      <t>This section will carry the text of the section of the same name in
-<xref target="AMMP"/>.</t>
+      <t><em>(Normative.)</em> JSON Schema 2020-12; governs the fleet roster defined in
+<xref target="sec-roster"/>. The document is Runtime-authored and therefore open
+(<xref target="AMMP" section="10.1" relative="#sec-10-1"/>), and it pins shape only: whether a member exists
+says nothing about whether it may be addressed.</t>
+      <figure anchor="schema-roster">
+        <name>schemas/roster.schema.json</name>
+        <sourcecode type="json" name="roster.schema.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/roster.schema.json",
+  "title": "roster",
+  "description": "runtime -> every agent: the fleet roster, the runt\
+    ime's most recent word about which instances it has admitted, wr\
+    itten once for the whole fleet to a location the deployment desi\
+    gnates and exposes read-only to each agent it points at the rost\
+    er. AMMP, section \"The Fleet Roster\". EXISTENCE IS NOT AUTHORI\
+    SATION: a member's presence says the instance exists, never tha\
+    t this agent may address it or that a submission to it will be a\
+    ccepted; authorisation is evaluated by the runtime at submit tim\
+    e and only the result reports what happened. NOT A SOURCE OF TH\
+    E READER'S IDENTITY: the reader's own address may appear, and at\
+    tribution stays the namespace a file arrived in. A runtime MUST \
+    NOT read this file back. The file MAY be absent; absent or stal\
+    e means unknown, never an empty fleet. Runtime-authored: envelop\
+    e is OPEN at every level — a consumer MUST ignore members it doe\
+    s not recognize; emitting an unrecognized member remains produce\
+    r non-conformance.",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "router",
+    "written_at",
+    "members"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "2"
+    },
+    "router": {
+      "type": "string",
+      "description": "the publishing runtime's own address, one bar\
+    e addr-spec. Never appears in members.",
+      "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?\
+    !\\n)$"
+    },
+    "written_at": {
+      "type": "string",
+      "minLength": 1,
+      "description": "RFC 3339, the publishing runtime's clock. The \
+    only staleness signal a consumer gets; an honest marker, not a f\
+    reshness guarantee.",
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*(?!\\n)$"
+    },
+    "interval_s": {
+      "type": "number",
+      "minimum": 0,
+      "description": "OPTIONAL: the runtime's nominal rewrite interv\
+    al in seconds, so a consumer can judge written_at against it. Om\
+    itted when the runtime does not know it."
+    },
+    "members": {
+      "type": "array",
+      "description": "the instances the runtime has admitted, sorte\
+    d by address. Always present; never written as empty when member\
+    ship is unknown (the previous file is left to age instead). The \
+    router is never a member.",
+      "items": {
+        "type": "object",
+        "required": [
+          "address",
+          "state"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "the member's address, one bare addr-spec\
+    .",
+            "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9\
+    .-]+(?!\\n)$"
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1,
+            "description": "OPEN advisory vocabulary; \"admitted\" i\
+    s the only value defined at this version. A consumer MUST tolera\
+    te an unknown value as opaque.",
+            "pattern": "^[^\\u0000-\\u001f\\u007f]*(?!\\n)$"
+          }
+        }
+      }
+    }
+  }
+}
+]]></sourcecode>
+      </figure>
     </section>
     <section anchor="app-g">
       <name>Golden Examples</name>
@@ -2367,10 +2729,10 @@ NOTE: '\' line wrapping per RFC 8792
     </section>
     <section anchor="app-h">
       <name>Conformance Suite</name>
-      <t>The profile's fixtures are part of the conformance suite of
-<xref target="AMMP" section="I" relative="#app-h"/>, and the same validator checks them.</t>
-      <t>The profile's part of the suite contains
-<strong>48 fixtures — 14 valid and 34 invalid</strong>.</t>
+      <t>This document's fixtures are part of the conformance suite of
+<xref target="AMMP" section="G" relative="#app-h"/>, and the same validator checks them.</t>
+      <t>This document's part of the suite contains
+<strong>62 fixtures — 21 valid and 41 invalid</strong>.</t>
       <table>
         <thead>
           <tr>
@@ -2379,6 +2741,30 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td align="left">
+              <tt>valid/directory-both-lanes.json</tt></td>
+            <td align="left">
+              <tt>directory.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>valid/directory-delegation-only.json</tt></td>
+            <td align="left">
+              <tt>directory.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>valid/directory-minimal.json</tt></td>
+            <td align="left">
+              <tt>directory.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>valid/directory-unknown-member.json</tt></td>
+            <td align="left">
+              <tt>directory.schema.json</tt></td>
+          </tr>
           <tr>
             <td align="left">
               <tt>valid/peer-attachment-clean-ref.json</tt></td>
@@ -2414,6 +2800,24 @@ NOTE: '\' line wrapping per RFC 8792
               <tt>valid/peer-unknown-member.json</tt></td>
             <td align="left">
               <tt>peer-notice.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>valid/roster-basic.json</tt></td>
+            <td align="left">
+              <tt>roster.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>valid/roster-empty.json</tt></td>
+            <td align="left">
+              <tt>roster.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>valid/roster-unknown-member.json</tt></td>
+            <td align="left">
+              <tt>roster.schema.json</tt></td>
           </tr>
           <tr>
             <td align="left">
@@ -2462,6 +2866,24 @@ NOTE: '\' line wrapping per RFC 8792
               <tt>valid/statement-sender-since.json</tt></td>
             <td align="left">
               <tt>peer-statement.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/directory-display-name-address.json</tt></td>
+            <td align="left">
+              <tt>directory.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/directory-missing-mail-to.json</tt></td>
+            <td align="left">
+              <tt>directory.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/directory-version-1.json</tt></td>
+            <td align="left">
+              <tt>directory.schema.json</tt></td>
           </tr>
           <tr>
             <td align="left">
@@ -2522,6 +2944,30 @@ NOTE: '\' line wrapping per RFC 8792
               <tt>invalid/peer-notice-id-trailing-newline.json</tt></td>
             <td align="left">
               <tt>peer-notice.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/roster-display-name-address.json</tt></td>
+            <td align="left">
+              <tt>roster.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/roster-member-missing-state.json</tt></td>
+            <td align="left">
+              <tt>roster.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/roster-missing-members.json</tt></td>
+            <td align="left">
+              <tt>roster.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/roster-version-1.json</tt></td>
+            <td align="left">
+              <tt>roster.schema.json</tt></td>
           </tr>
           <tr>
             <td align="left">
@@ -2706,7 +3152,7 @@ retention.</t>
 fixtures, not a Runtime, and its Ed25519 implementation, which is slow and not
 constant-time, exists for the gate alone.</t>
       <t><strong>What a green run does NOT prove</strong>, in addition to the list in
-<xref target="AMMP" section="I" relative="#app-h"/>:</t>
+<xref target="AMMP" section="G" relative="#app-h"/>:</t>
       <ul spacing="normal">
         <li>
           <t>The peer-origin profile's operational obligations (<xref target="sec-peer"/>),

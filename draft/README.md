@@ -7,8 +7,9 @@ draft-amap.xml          THE SOURCE of the core draft: xml2rfc v3 XML, hand-edite
 coverage.toml           the class of every normative sentence in the core's protocol sections
 fixtures.toml           which fixtures the core shows inline, and why (data)
 examples/               the core's illustrative JSON shapes (hand-written)
-peer/                   the companion draft (the peer-origin profile): draft-ammp-peer.xml,
-                        its own coverage.toml and fixtures.toml, and later examples/
+peer/                   the companion draft (the peer-origin profile, the Peer Directory and
+                        the Fleet Roster): draft-ammp-peer.xml, its own coverage.toml,
+                        fixtures.toml and examples/
 bib/                    RFC <reference> entries, for adding a citation offline
 Makefile                the entry point: `make -C draft`
 tools/                  the build and gate machinery; nothing here is content
@@ -18,7 +19,7 @@ tools/                  the build and gate machinery; nothing here is content
 
 `draft-amap.xml` is the canonical normative prose of AMAP (since 2026-09-24),
 and `peer/draft-ammp-peer.xml`, the companion, is the canonical prose of the
-peer-origin profile. Together with `schemas/` and `fixtures/`, they *are* the
+peer-origin profile, the Peer Directory and the Fleet Roster. Together with `schemas/` and `fixtures/`, they *are* the
 contract. They are not
 generated from anything. The standards editor edits them directly, and a
 change made there is the change (`WORKFLOWS.md`, "Editor-first").
@@ -97,14 +98,15 @@ make -C draft reproducible    # two text renders, byte-compared
   companion it also checks every section number it gives for the core against
   the core's own numbering.
 - `tools/check_coverage.py`: every RFC 2119 sentence in the protocol sections
-  (Architecture through Versioning and Conformance, including the Peer
-  Directory, the Fleet Roster and the peer-origin profile) has a class in
-  `coverage.toml` (fixture, operational, informative). The 128 sentences
-  present at the switch were an unclassified **baseline**; 113 of the 162 now
+  (Architecture through Versioning and Conformance in the core; the Peer
+  Directory, the Fleet Roster and the peer-origin profile in the companion)
+  has a class in its draft's `coverage.toml` (fixture, operational, informative). The 128 sentences
+  present at the switch were an unclassified **baseline**; 101 of the 137 now
   in the core's scope are still unclassified. Classify them as you review
   them, and never add a new unclassified entry. `--emit` prints stubs for new
   sentences. The companion has its own `peer/coverage.toml`, which holds the
-  peer-origin profile's sentences; the check refuses a baseline entry there.
+  sentences of the Peer Directory, the Fleet Roster and the peer-origin
+  profile; the check refuses a baseline entry there.
 - `fixtures/validate.py`: the conformance suite.
 
 `tools/normdiff.py` is not a gate. It lists the normative sentences added,

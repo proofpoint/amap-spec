@@ -10,7 +10,8 @@ conformance against the fixtures here rather than against each other.
 are about to write code that *does* something with mail, you are in the wrong
 repo. What lives here is the Internet-Drafts (`draft/draft-amap.xml`, the
 core, and `draft/peer/draft-ammp-peer.xml`, the companion carrying the
-peer-origin profile; both canonical prose), `schemas/`, `fixtures/`,
+peer-origin profile, the Peer Directory and the Fleet Roster; both canonical
+prose), `schemas/`, `fixtures/`,
 the `dist/` renderings, the frozen `spec/contract.md` and
 `spec/peer-origin.md`, and the
 explainer website: source in `site/`, generated into `docs/` (GitHub Pages
@@ -56,7 +57,7 @@ language** — README's "What AMAP is not" says this normatively; keep it true.
 | | |
 |---|---|
 | Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml`, the `amap-*` names and the `AMAP-Peer-*` header fields are not renamed yet |
-| Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion, `draft/peer/draft-ammp-peer.xml`, now carrying the peer-origin profile); neither is posted |
+| Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion, `draft/peer/draft-ammp-peer.xml`, now carrying the peer-origin profile, the Peer Directory and the Fleet Roster); neither is posted |
 | Wire `contract_version` | **`"2"`** — the draft's Versioning section says why it is not reset to `"1"` |
 | `README.md` claims | **121 fixtures** — matches the gate |
 | Actual gate result | **121 fixtures (42 valid, 79 invalid), 0 unexpected**, then **114 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
@@ -90,11 +91,11 @@ file. Gates in `make -C draft`:
 - `sync_sources.py`: blocks equal disk, and no schema or listed fixture lacks a block;
 - `check_render.py`: the same, plus per-draft roster counts, docName, no host
   paths, and the companion's section numbers for the core;
-- `check_coverage.py`: every RFC 2119 sentence in the protocol sections
-  (Architecture through Versioning and Conformance, including the Peer
-  Directory and the Fleet Roster) is classified in `draft/coverage.toml`; the
-  peer-origin profile's sentences (anchors `sec-peer*`) are classified in
-  `draft/peer/coverage.toml`, which may not carry a baseline;
+- `check_coverage.py`: every RFC 2119 sentence in the core's protocol
+  sections (Architecture through Versioning and Conformance) is classified in
+  `draft/coverage.toml`; those of the Peer Directory, the Fleet Roster and the
+  peer-origin profile (anchors `sec-directory`, `sec-roster`, `sec-peer*`) are
+  classified in `draft/peer/coverage.toml`, which may not carry a baseline;
 - the fixture gate.
 
 `normdiff.py` (`make -C draft normdiff BASE=<ref>`) lists the normative
@@ -116,6 +117,12 @@ keeps the tree rules and the `outbound/ext/<name>/` convention in Volume
 Layout, and cites the companion informatively. The schema descriptions
 cite the draft's section **names**; they and the draft must agree — a
 disagreement is a finding, report it.
+
+**The Peer Directory and the Fleet Roster are in the companion too**: its
+sections "The Peer Directory" and "The Fleet Roster", its appendices
+"Peer-Directory Schema" and "Fleet-Roster Schema", its example
+`draft/peer/examples/directory.json`, and the `directory-*` and `roster-*`
+fixtures in its part of the suite.
 
 ## The -01 revision loop
 
@@ -288,7 +295,7 @@ Changes enter this repo from both ends and the rules are not symmetric.
 **`draft/coverage.toml` is the guard, and its baseline is not an allowlist.**
 Every normative sentence in the protocol sections needs a class: fixture,
 operational or informative. The 128 sentences present at the switch were
-marked `baseline = true` and unclassified; 113 remain. Rewording a baseline
+marked `baseline = true` and unclassified; 101 remain. Rewording a baseline
 sentence changes its hash, so the reworded sentence gets its real class. Working that list down is real
 progress. **Never add an unclassified entry** to silence a new-sentence
 failure: give the sentence its real class, which is the point of the gate.
@@ -344,17 +351,19 @@ for that class's behavioral obligations is not conformance.**
 Nothing is currently known-wrong. Known-open items — deliberate, tracked, and
 not defects:
 
-- **`draft/coverage.toml` has a 113-sentence unclassified baseline.**
+- **`draft/coverage.toml` has a 101-sentence unclassified baseline.**
   Classifying each (fixture, operational, informative) is real progress.
 - **`fixtures/validate.py` and `fixtures/peer-signed/` code comments still cite
   `spec/contract.md` / `spec/peer-origin.md` section numbers.** They resolve,
   because the frozen files stay. (The schema descriptions were remapped to the
   draft's section names for draft-rapp-ammp-00, then named AMAP.)
-- **The peer schemas' descriptions cite the core for sections that are now in
+- **Five schemas' descriptions cite the core for sections that are now in
   the companion.** `peer-notice`, `peer-statement` and `peer-control` cite
   `AMMP, section "..."` for sections such as "The Peer-Origin Profile
   (Optional)", "Peer Traffic Between Hosts" and "Control Notices", which moved
-  to the companion draft in step 02 of the -01 revision. Fixing it changes the
+  to the companion draft in step 02 of the -01 revision. `directory` and
+  `roster` cite `AMMP, section "The Peer Directory"` and `"The Fleet Roster"`,
+  which moved in step 03. Fixing it changes the
   descriptions (not their validation) and their synced blocks; it is a schema
   change, scheduled separately.
 - **CI changes are proposed, not applied.** `.github/workflows/` is read-only
