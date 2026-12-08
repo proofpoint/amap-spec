@@ -4,7 +4,10 @@ __pycache__/
 dist/*.pdf
 draft/build/
 dist/*.html
-.claude/
+.claude/*
+!.claude/skills/
+!.claude/agents/
+decisions/
 .sandy/
 
 # sandy writes its selection record into the feature directory, which is this
