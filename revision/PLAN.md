@@ -15,7 +15,7 @@ Stage 2 and Stage 3 (issue #49) are planned after Stage 1 is promoted to `main`.
 | 03 | Move the Peer Directory and Fleet Roster to the companion | 02 | auto | done |
 | 04 | Cut Historical Background to "Changes since -00" | 01 | auto | done |
 | 05 | Create IMPLEMENTING.md and point CONFORMANCE.md at it | 01 | auto | done |
-| 06 | Framing: a trust boundary, not a queue (#44) | 03 | operator | todo |
+| 06 | Framing: a trust boundary, not a queue (#44) | 03 | operator | done |
 | 07 | Interop rewrite: Volume Layout | 05, 06 | operator | todo |
 | 08 | Interop rewrite: Submit Request, Result, Notice, Correlation, Binding Record | 07 | operator | todo |
 | 09 | Interop rewrite: Versioning and Conformance, Security Considerations | 08 | operator | todo |
