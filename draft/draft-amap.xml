@@ -163,7 +163,11 @@ no callee, no session, and no side effect until a separate, trusted process
 chooses to read it — at a time of that process's choosing, into memory of its
 own, under validation of its own. The runtime is free to ignore the file, to
 refuse it, to hold it for human review, or to consume it and answer with a
-verdict. <xref target="sec-3-3"/> develops this point, along with the obligations it puts
+verdict. The Volume is therefore a trust boundary, not a transport or a message
+queue: it is where a trusted Runtime meets a hostile writer, and throughput is
+not among its goals. Each Agent has its own Namespace with a single reader on
+the trusted side, and a deployment grows by adding Agents, not by pushing more
+traffic through one Namespace. <xref target="sec-3-3"/> develops this point, along with the obligations it puts
 on the runtime in exchange.</t>
       </section>
       <section anchor="sec-design-goals">
@@ -572,9 +576,17 @@ run does not prove.</t>
       </section>
       <section anchor="sec-3-3">
         <name>Why a filesystem namespace</name>
-        <t>The Runtime mounts each Agent's Namespace into that Agent's sandbox, and the
-Agent's entire protocol surface is that directory. This is a deliberate
-choice of medium, with three consequences.</t>
+        <t>The Runtime mounts each Agent's Namespace into that Agent's sandbox, and
+the Agent's entire protocol surface is that directory.
+The Volume is a trust boundary, where a trusted party meets a hostile writer
+(<xref target="sec-11"/>). The filesystem is used chiefly for two things it
+enforces: the mount confines each Agent to its own Namespace, and an atomic
+rename decides when a document becomes visible. It is not a transport or a
+message queue, and throughput is not a goal. Each Agent has its own Namespace,
+with a single writer and a single drainer (<xref target="sec-4-1"/>); a
+deployment grows by adding Agents, not by pushing more traffic through one
+Namespace or adding readers to it. This is a deliberate choice of medium, with
+three consequences.</t>
         <t><strong>Writing a file carries no capability.</strong> It invokes nothing. There
 is no callee to authenticate, no session to hijack, no method whose mere
 reachability is a grant. The request exists as bytes until a trusted process
@@ -590,24 +602,15 @@ rather than lying in a JSON member.</t>
 between a trusted and an untrusted party is itself an attack surface:
 symlinks, directory swaps, special files, hard links, and unbounded sizes are
 all available to the untrusted side, and every path-based check the trusted
-side performs is racy against a concurrent rename. This document therefore
+side performs is racy against a concurrent rename. The Agent can still write
+to a file it created after the Runtime has checked it, through a descriptor it
+kept open or a second link it made beforehand. Moving or hard-linking the file
+changes its name, not the Agent's access to its bytes, so at ingest the Runtime
+acts only on a private copy. This document therefore
 does not treat "it is just a directory" as a simplification. <xref target="sec-4-1"/>
 states the path, open, copy, and concurrency discipline a Runtime observes
 in exchange for the medium's advantages, and <xref target="sec-11"/> revisits each as a
 threat.</t>
-        <t><strong>A trust boundary, not a queue.</strong> The Volume is where a
-trusted party meets a hostile writer (<xref target="sec-11"/>). The filesystem
-is used for two things it enforces: the mount confines each Agent to its own
-Namespace, and an atomic rename decides when a document becomes visible. It is
-not a transport or a message queue, and throughput is not a goal. The design
-serves one Namespace per Agent, at about the rate at which a person sends and
-receives mail; a deployment grows by adding Agents, not by deepening a
-Namespace or adding readers to it. Ingest shows the difference. The Agent can
-still write to a file it created after the Runtime has checked it, through a
-descriptor it kept open or a second link it made beforehand. Moving or
-hard-linking the file changes its name, not the Agent's access to its bytes, so
-the Runtime acts only on a private copy (<xref target="sec-4-1"/>). At this
-scale one drainer per Namespace is enough, and a copy costs little.</t>
       </section>
       <section anchor="sec-3-4">
         <name>Relationship to Other Agent Protocols (Informative)</name>
@@ -3842,8 +3845,9 @@ implementation that does not support the profile is unaffected.</t>
         </li>
         <li>
           <t><strong>The Volume is framed as a trust boundary.</strong>
-<xref target="sec-3-3"/> now says that the Volume is not a queue, what scale
-the design serves, and why ingest is by copy. No requirement changes.</t>
+<xref target="sec-3-3"/> and the Introduction now say that the Volume is a
+trust boundary and not a queue, that each Namespace has one writer and one
+drainer, and why ingest is by copy. No requirement changes.</t>
         </li>
       </ul>
     </section>

@@ -32,6 +32,11 @@ Together they add 205 words to `dist/draft-rapp-ammp-01.txt`, which goes from
 25593 to 25798 words. The companion does not change. `normdiff.py` reports no
 normative change in either draft. The gate is green.
 
+*Superseded by the operator answers at the end of this plan:* the framing now
+opens `sec-3-3` with no bold lead, the Introduction gains two sentences, the
+ingest argument sits in `sec-3-3`'s third consequence, and the core goes from
+25593 to 25848 words (budget 275). Section 6 and 7 carry the current checks.
+
 Later steps can then cut repeated rationale and point to this paragraph
 instead. The passages are listed in 4.3.
 
@@ -276,11 +281,11 @@ edited.
 
 | # | Criterion | Check |
 |---|---|---|
-| A1 (brief) | Near the top (Introduction or Architecture and Trust Model), one short passage states that the Volume is a trust boundary with a hostile writer on one side, not a queue, and the scale it is designed for. | `grep -n 'A trust boundary, not a queue' draft/draft-amap.xml` gives one line, inside `sec-3-3` (it lies between `<section anchor="sec-3-3">` and `<section anchor="sec-3-4">`). Read the paragraph: it names the hostile writer, "not a transport or a message queue", the scale (one Namespace per Agent, human rate, grow by adding Agents), and copy versus move or hard link. |
-| A2 (brief) | Under 250 words added. | `wc -w dist/draft-rapp-ammp-01.txt` is under 25843 (baseline 25593 + 250). The expected value is 25798. |
+| A1 (brief) | Near the top (Introduction or Architecture and Trust Model), one short passage states that the Volume is a trust boundary with a hostile writer on one side, not a queue, and the scale it is designed for. | `grep -n 'trust boundary, where a trusted party' draft/draft-amap.xml` gives one line, inside `sec-3-3` (it lies between `<section anchor="sec-3-3">` and `<section anchor="sec-3-4">`), in the section's opening paragraph, which has no bold lead. The Introduction's "Why a filesystem namespace rather than an API, RPC, or queue" contains "trust boundary, not a transport or a message queue" before its closing pointer to `sec-3-3`. Read both: sec-3-3's opening names the hostile writer, "not a transport or a message queue", one writer and one drainer per Namespace (`sec-4-1`), and growth by adding Agents; it states no human-rate scale and does not say "the design". sec-3-3's third consequence ("The medium's costs are real ...") gives copy versus move or hard link. |
+| A2 (brief) | Under 275 words added (budget waived from 250 by the operator, second round). | `wc -w dist/draft-rapp-ammp-01.txt` is under 25868 (baseline 25593 + 275). The expected value is 25848. |
 | A3 (brief) | Ledger rows for any normative sentence touched. | `python3 draft/tools/normdiff.py rev-01` reports no normative change in either draft, so no rows are needed. `git diff rev-01 -- revision/ledger.md` is empty. |
 | A4 | The changes appendix has an entry for this change. | `grep -n 'The Volume is framed as a trust boundary' draft/draft-amap.xml` gives one line, inside `app-history`. |
-| A5 | The gate passes with nothing loosened. | `python3 fixtures/validate.py && make -C draft` exits 0. `git diff rev-01 --stat` lists only `draft/draft-amap.xml`, `dist/draft-rapp-ammp-01.xml`, `dist/draft-rapp-ammp-01.txt` and this plan. The coverage line for the core is unchanged: `137 normative sentences in scope: 8 fixture, 0 informative, 28 operational, 101 unclassified`. |
+| A5 | The gate passes with nothing loosened. | `python3 fixtures/validate.py && make -C draft` exits 0. `git diff rev-01 --stat` lists only `draft/draft-amap.xml`, `dist/draft-rapp-ammp-01.xml`, `dist/draft-rapp-ammp-01.txt`, this plan, and the orchestrator's `revision/PLAN.md` and `revision/COUNT.jsonl`. The coverage line for the core is unchanged: `137 normative sentences in scope: 8 fixture, 0 informative, 28 operational, 101 unclassified`. |
 | A6 | `dist/` is generated. | After `make -C draft`, `git status --short` shows nothing beyond the committed change, and `cmp draft/draft-amap.xml dist/draft-rapp-ammp-01.xml` succeeds. `make -C draft reproducible` passes. |
 | A7 | The companion is untouched. | `git diff rev-01 -- draft/peer dist/draft-rapp-ammp-peer-00.txt dist/draft-rapp-ammp-peer-00.xml` is empty. `wc -w dist/draft-rapp-ammp-peer-00.txt` gives 19171. |
 | A8 | The copy argument is consistent with the rest of the draft. | The paragraph does not say the Runtime never moves an Agent's file (`sec-4-2` makes consumption a move to `processed/`). It says the Runtime *acts* only on a private copy. It says the mount confines each Agent to its Namespace, not that the mount or permissions decide every write. |
@@ -298,14 +303,17 @@ make -C draft reproducible
 python3 draft/tools/normdiff.py rev-01
 git status --short                                   # clean after make
 cmp draft/draft-amap.xml dist/draft-rapp-ammp-01.xml
-wc -w dist/draft-rapp-ammp-01.txt dist/draft-rapp-ammp-peer-00.txt   # 25798 (< 25843), 19171
-grep -n 'A trust boundary, not a queue' draft/draft-amap.xml
+wc -w dist/draft-rapp-ammp-01.txt dist/draft-rapp-ammp-peer-00.txt   # 25848 (< 25868), 19171
+grep -n 'trust boundary, where a trusted party' draft/draft-amap.xml
+awk '/<section anchor="sec-why-a-filesystem-namespace-rather-than-an-api-rpc-or-queue">/,/<\/section>/' draft/draft-amap.xml | grep -c 'trust boundary, not a transport or a message'   # 1
 grep -n 'The Volume is framed as a trust boundary' draft/draft-amap.xml
-awk '/<section anchor="sec-3-3">/,/<section anchor="sec-3-4">/' draft/draft-amap.xml | grep -c 'A trust boundary, not a queue'   # 1
+awk '/<section anchor="sec-3-3">/,/<section anchor="sec-3-4">/' draft/draft-amap.xml | grep -c 'trust boundary, where a trusted party'   # 1
+grep -c 'A trust boundary, not a queue' draft/draft-amap.xml   # 0 (bold lead removed)
 awk '/<section anchor="app-history"/,/<\/section>/' draft/draft-amap.xml | grep -c 'framed as a trust boundary'                 # 1
 git diff rev-01 -- draft/peer revision/ledger.md draft/coverage.toml   # empty
 grep -c '<section' draft/draft-amap.xml; git show rev-01:draft/draft-amap.xml | grep -c '<section'   # equal
-sed -n '/A trust boundary, not a queue/,/copy costs little/p' dist/draft-rapp-ammp-01.txt   # read it
+sed -n '/^3\.3\.  Why a filesystem namespace/,/^3\.4\./p' dist/draft-rapp-ammp-01.txt   # read it
+sed -n '/^1\.[0-9]*\.  Why a filesystem namespace rather/,/obligations it puts/p' dist/draft-rapp-ammp-01.txt   # read it
 ```
 
 The verifier should also read the rendered paragraph against `sec-4-1`
@@ -363,3 +371,70 @@ definition and cut restatements of it.
   remove the repetitions it makes redundant.
 - The changes appendix's final wording. Later steps may rewrite the entry
   until the -01 is posted.
+
+## Operator answers (2026-12-08)
+
+The editor reviewed PR #57 and asked for these changes, as a second commit on
+the same branch. They are the operator's decisions; take the wording as given.
+
+1. **Placement.** The full paragraph moves to the start of sec-3-3, ahead of
+   the "three consequences" sentence. Merge it with the section's current
+   opening ("The Runtime mounts each Agent's Namespace into that Agent's
+   sandbox, and the Agent's entire protocol surface is that directory.") so
+   the section reads: framing first, then "This is a deliberate choice of
+   medium, with three consequences.", then the three bold consequence
+   paragraphs. "three" stays correct. The Ingest example ("Ingest shows the
+   difference. ... so the Runtime acts only on a private copy (sec-4-1).") is
+   mechanism and leaves the opening paragraph: fold it into the third
+   consequence, "The medium's costs are real and are paid explicitly.",
+   which already describes that race.
+2. **Introduction.** Append two sentences to the end of the Introduction's
+   section "Why a filesystem namespace rather than an API, RPC, or queue",
+   before its existing closing pointer to sec-3-3 (keep the pointer last):
+
+   > The Volume is therefore a trust boundary, not a transport or a message
+   > queue: it is where a trusted Runtime meets a hostile writer, and
+   > throughput is not among its goals. Each Agent has its own Namespace with
+   > a single reader on the trusted side, and a deployment grows by adding
+   > Agents, not by pushing more traffic through one Namespace.
+
+3. **Scale claim.** Drop "at about the rate at which a person sends and
+   receives mail" and "The design serves ...". The sentence becomes:
+
+   > Each Agent has its own Namespace, with a single writer and a single
+   > drainer (sec-4-1); a deployment grows by adding Agents, not by pushing
+   > more traffic through one Namespace or adding readers to it.
+
+   (sec-4-1 as an xref.) The draft calls itself "this document", never "the
+   design".
+4. **Wording.** "is used for two things it enforces" becomes "is used chiefly
+   for two things it enforces". Delete the final sentence "At this scale one
+   drainer per Namespace is enough, and a copy costs little." entirely.
+5. **Changes entry.** Reword the "The Volume is framed as a trust boundary."
+   entry in app-history to: "<xref target="sec-3-3"/> and the Introduction
+   now say that the Volume is a trust boundary and not a queue, that each
+   Namespace has one writer and one drainer, and why ingest is by copy. No
+   requirement changes."
+
+Acceptance is unchanged: no normative sentence added, removed or changed
+(normdiff against rev-01 is empty), the gate passes, and the word count is
+reported before and after.
+
+## Operator answers, second round (2026-12-08)
+
+1. **Word budget waived to 275.** A2 now reads: under 275 words added, so
+   `wc -w dist/draft-rapp-ammp-01.txt` is under 25868 (baseline 25593 + 275).
+   The Introduction sentences are the operator's choice; step 10 carries the
+   24,000-word target.
+2. **No bold lead on the sec-3-3 opening.** Remove
+   `<strong>A trust boundary, not a queue.</strong>` from the start of the
+   merged opening paragraph, so it reads as the section's plain introduction
+   and the three bold paragraphs read as its consequences. Keep the idea in
+   the text: "The Volume is where a trusted party meets a hostile writer"
+   becomes "The Volume is a trust boundary, where a trusted party meets a
+   hostile writer". A1's check is then: `grep -n 'trust boundary, where a
+   trusted party' draft/draft-amap.xml` gives one line, inside sec-3-3, and
+   the Introduction's "Why a filesystem namespace rather than an API, RPC, or
+   queue" contains "trust boundary, not a transport or a message queue". Where
+   this plan's other checks or commands look for 'A trust boundary, not a
+   queue', they use these strings instead.
