@@ -2,7 +2,8 @@
 #
 # Two drafts, each a CANONICAL source: xml2rfc v3 XML, hand-edited by the
 # standards editor and generated from nothing. draft/draft-amap.xml is the core;
-# draft/peer/draft-ammp-peer.xml is the companion (the peer-origin profile).
+# draft/peer/draft-ammp-peer.xml is the companion (the peer-origin profile, the
+# Peer Directory and the Fleet Roster).
 # The only part of either a tool writes is the body of each JSON <sourcecode>
 # block, which draft/tools/sync_sources.py keeps byte-identical to schemas/,
 # fixtures/ and the draft's own examples/ (`make sync`). Every other byte is

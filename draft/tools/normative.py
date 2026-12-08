@@ -86,8 +86,8 @@ def extract(xml_text: str) -> list[tuple[str, str]]:
 
 
 def in_coverage_scope(anchor: str) -> bool:
-    """The sections that render the protocol: 3-10, the peer directory, the
-    fleet roster and the peer-origin profile.
+    """The sections that render the protocol: 3-10 (the core), and the peer
+    directory, the fleet roster and the peer-origin profile (the companion).
     Introduction, Terminology, Security Considerations, IANA and the
     appendices are the draft's own apparatus and are not held to fixtures.
     The companion's Security Considerations is the exception: it is anchored

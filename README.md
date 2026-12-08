@@ -134,8 +134,9 @@ which actions are allowed.
 draft/draft-amap.xml  the normative prose, as an IETF Internet-Draft - actors,
                       invariant, directory layout, message shapes, correlation,
                       versioning; hand-edited, and the source of dist/
-draft/peer/           the companion draft (the peer-origin profile), built and
-                      gated with the core
+draft/peer/           the companion draft (the peer-origin profile, the Peer
+                      Directory and the Fleet Roster), built and gated with
+                      the core
 schemas/              JSON Schema (2020-12) for each message
 fixtures/             golden valid + invalid artifacts, and the validator
 dist/                 the drafts rendered: draft-rapp-ammp-01.txt and

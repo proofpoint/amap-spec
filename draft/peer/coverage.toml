@@ -940,3 +940,196 @@ section = "sec-peer-control"
 class = "operational"
 note = "Whether a Runtime gives the issuing Agent a failure notice is runtime behaviour on the inbound tree. Check: issue a statement that the receiver refuses, confirm a deliver Notice from the Runtime's own address appears in the sender's inbound/ carrying only vocabulary values, and that the record reaches done only after it is durable. Stated as SHOULD for draft-rapp-ammp-00, matching the delivery failure notice rule it cites."
 text = "It SHOULD give the issuing Agent a failure notice authored by the Runtime in inbound/ (the delivery failure notice of ), with no text from the Control Notice except the vocabulary values."
+
+[[sentence]]
+id = "30f9a4fbbb8b"
+section = "sec-directory"
+class = "operational"
+note = "Publishing is optional; whether and where a directory is written is runtime behaviour, not a document property."
+text = "A Runtime MAY publish, at the Agent's Namespace root (<agent-id>/directory.json, beside the lanes rather than inside one), a per-instance projection of the authorisation graph naming which peers that Agent may address."
+
+[[sentence]]
+id = "9891538cdb74"
+section = "sec-directory"
+class = "operational"
+note = "Consumer behaviour: how a connector interprets an address's presence or absence is invisible to a document validator."
+text = "A Connector MUST NOT treat an address's presence as a prediction that a submission to it will be accepted, nor its absence as a prediction of refusal: authorisation is evaluated by the Runtime at submission time, and the Result () is the only thing that reports what happened."
+
+[[sentence]]
+id = "970b3e64054d"
+section = "sec-directory"
+class = "operational"
+note = "The direction rule: runtime behaviour no document validator can see."
+text = "A Runtime MUST NOT read directory.json back, for any purpose."
+
+[[sentence]]
+id = "1ae2082be5f2"
+section = "sec-directory"
+class = "operational"
+note = "Whose edges a list carries is not visible in a document: an address is a string either way, and the open envelope tolerates an extra member."
+text = "It MUST NOT carry the set of peers who may address that Agent, which is an allowlist in all but name, and MUST NOT carry the Agent's own address — attribution is the Namespace a file arrived in (), so an address an Agent reads is a claim rather than an identity."
+
+[[sentence]]
+id = "cdbff6a90edf"
+section = "sec-directory"
+class = "operational"
+note = "Not expressible in JSON Schema, and validate.py has no post-check for it; the bare addr-spec shape in the next sentence is pinned by invalid/directory-display-name-address.json."
+text = "router is the publishing Runtime's own address and MUST NOT appear in either list."
+
+[[sentence]]
+id = "f5695450b190"
+section = "sec-directory"
+class = "fixture"
+fixtures = ["invalid/directory-missing-mail-to.json", "valid/directory-delegation-only.json"]
+note = "Both lists are required by the schema, so absent fails and empty passes; how a consumer reads the difference is operational."
+text = "Absent and empty MUST NOT be conflated."
+
+[[sentence]]
+id = "6586e6a85b8d"
+section = "sec-directory"
+class = "operational"
+note = "Write ordering against adoption is runtime state, not a document property."
+text = "A Runtime MUST NOT publish a newly adopted instance's address to others before it has adopted that instance itself."
+
+[[sentence]]
+id = "311b00bcd4e6"
+section = "sec-directory"
+class = "operational"
+note = "Readability and a read-only exposure are filesystem and deployment properties, checked operationally."
+text = "A Runtime that publishes the directory MUST ensure the Agent can read it, and SHOULD expose it read-only."
+
+[[sentence]]
+id = "db3868253045"
+section = "sec-directory"
+class = "operational"
+note = "Whether a runtime publishes into a location the agent cannot read is filesystem behaviour no document validator can see."
+text = "Publishing is optional, so a Runtime that cannot make the file readable MUST NOT publish it; an unreadable directory is indistinguishable from an absent one to a consumer, and worse than an absent one to an operator, who has a file on disk that looks like it is working."
+
+[[sentence]]
+id = "70fc4b1be132"
+section = "sec-directory"
+class = "operational"
+note = "What an agent is told is presentation behaviour of the connector, checked operationally."
+text = "A Connector that surfaces the directory to its Agent instead of interpreting it satisfies the obligations above by stating them, under the presentation rule in : the Agent is the party forming a belief, so the Connector MUST convey that an address's presence is not a prediction of acceptance, that the file may be absent, that an empty list and an absent list differ, and that written_at is the only staleness signal there is."
+
+[[sentence]]
+id = "342a52ea101a"
+section = "sec-directory"
+class = "operational"
+note = "An absent file is not a document; a consumer's tolerance of absence is checked operationally, as for the Binding Record."
+text = "The file MAY be absent — before first adoption, on a Runtime that does not implement this section, or after a failed write — and a consumer MUST tolerate absence exactly as it tolerates a missing Binding Record ()."
+
+[[sentence]]
+id = "6f51357d02c7"
+section = "sec-directory"
+class = "operational"
+note = "Logging a failed write is runtime behaviour."
+text = "The Runtime MUST log the failure."
+
+[[sentence]]
+id = "1afbcbd0ec0d"
+section = "sec-roster"
+class = "operational"
+note = "Publishing is optional; whether and where a roster is written is runtime and deployment behaviour, not a document property."
+text = "A Runtime MAY publish a fleet roster: a single file, written for the whole fleet rather than per instance, naming the instances the Runtime has admitted."
+
+[[sentence]]
+id = "bd1aa7a6ef01"
+section = "sec-roster"
+class = "operational"
+note = "Consumer behaviour: how a connector interprets membership is invisible to a document validator."
+text = "A Connector MUST NOT treat membership as authorisation or as a prediction of acceptance."
+
+[[sentence]]
+id = "8104c31b264b"
+section = "sec-roster"
+class = "informative"
+note = "A permission clarifying what the file may contain; it asks nothing checkable of an implementer."
+text = "The roster is fleet-wide, so the reader's own address MAY appear in it."
+
+[[sentence]]
+id = "cceb08df0ebd"
+section = "sec-roster"
+class = "operational"
+note = "Consumer behaviour: identity derivation happens outside any document."
+text = "A consumer MUST NOT derive its own identity from the roster and MUST NOT treat its own entry as a peer: attribution is the Namespace a file arrived in (), and an address read from a file is a claim rather than an identity."
+
+[[sentence]]
+id = "e08006a70ca1"
+section = "sec-roster"
+class = "operational"
+note = "The direction rule: runtime behaviour no document validator can see."
+text = "A Runtime MUST NOT read the roster back, for any purpose, for the reasons given for the directory in ."
+
+[[sentence]]
+id = "dd0bd74c212f"
+section = "sec-roster"
+class = "operational"
+note = "Write ordering and the router-not-a-member rule are runtime behaviour (the latter is not expressible in JSON Schema); the bare addr-spec shape in the same sentence is pinned by invalid/roster-display-name-address.json."
+text = "A Runtime MUST NOT list a newly admitted instance before it has adopted that instance itself. router is the publishing Runtime's own address and MUST NOT appear in members."
+
+[[sentence]]
+id = "8adf69be791d"
+section = "sec-roster"
+class = "operational"
+note = "Whether an empty list was written for an unknown membership is a runtime decision no document can reveal."
+text = "When the Runtime cannot determine membership, it MUST NOT write an empty members list; it leaves the previous file in place to age. written_at is the only staleness signal a consumer gets, and interval_s, when present, is the Runtime's nominal rewrite interval to judge it against."
+
+[[sentence]]
+id = "81510efad097"
+section = "sec-roster"
+class = "operational"
+note = "Consumer behaviour on absence and staleness."
+text = "A consumer MUST treat an absent roster, or one it judges stale, as unknown, and MUST NOT treat it as an empty fleet."
+
+[[sentence]]
+id = "7267ff5ab634"
+section = "sec-roster"
+class = "operational"
+note = "Filesystem placement: which location is written, and that it is never created, is invisible to a document validator."
+text = "It MUST publish the roster only into a location the deployment designates for it, and MUST NOT create that location."
+
+[[sentence]]
+id = "cbdca96264c7"
+section = "sec-roster"
+class = "operational"
+note = "A deployment obligation (mounts and exposure), checked operationally."
+text = "The deployment MUST expose that location read-only to each Agent it points at the roster, and SHOULD stop pointing Agents at the roster before, or together with, ceasing to expose it."
+
+[[sentence]]
+id = "6e9aa8a5b268"
+section = "sec-roster"
+class = "operational"
+note = "What an agent is told, and by whom, is presentation behaviour of the connector or deployment, checked operationally. Reworded 2026-09-24 so the duty falls on whatever points the agent at the roster, not only a connector tool."
+text = "Whatever points an Agent at the roster, whether a Connector that surfaces it or a deployment that tells the Agent where to read it, MUST convey that membership is neither authorisation nor a prediction of acceptance, that the roster is not the Agent's identity and its own entry is not a peer, and that an absent or stale roster means unknown."
+
+[[sentence]]
+id = "c71c1487ada2"
+section = "sec-peer-conformance"
+class = "fixture"
+fixtures = ["valid/directory-minimal.json", "invalid/directory-missing-mail-to.json", "invalid/directory-version-1.json"]
+note = "Restored 2026-09-24: this row was in the frozen spec/contract.md section 8 table and was lost when the draft was reconciled, because the prose check saw only RFC 2119 sentences and a table row carries none."
+text = "(the artifact itself is OPTIONAL — ); if present: router, written_at, delegate_to, mail_to"
+
+[[sentence]]
+id = "3d204103674f"
+section = "sec-peer-conformance"
+class = "fixture"
+fixtures = ["valid/roster-basic.json", "invalid/roster-missing-members.json", "invalid/roster-member-missing-state.json"]
+text = "(the artifact itself is OPTIONAL — ); if present: contract_version, router, written_at, members[] (items require address, state)"
+
+[[sentence]]
+id = "886a1cb31145"
+section = "sec-peer-conformance"
+class = "fixture"
+fixtures = ["invalid/roster-version-1.json"]
+note = "Split in the -01 revision (step 03) from the core's 715f9f1eca20; the core keeps the Submit Request, Deliver Notice, Inbound Message and Result."
+text = "contract_version is REQUIRED on the Peer Notice and the Fleet Roster."
+
+[[sentence]]
+id = "07d4bc058dc6"
+section = "sec-peer-conformance"
+class = "fixture"
+fixtures = ["valid/directory-minimal.json", "valid/statement-minimal.json"]
+note = "Split in the -01 revision (step 03) from the core's 696dd4a58b5a; the core keeps the Binding Record."
+text = "It is OPTIONAL on the Peer Directory, and the signed Peer Statement and Control Notice carry their own version member, v, instead."
