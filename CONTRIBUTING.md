@@ -7,6 +7,10 @@ canonical prose), `schemas/`, `fixtures/`, and the
 connector, not a runtime, not a transport. If you are about to write code that
 *does* something with mail, the change belongs in an implementation.
 
+`IMPLEMENTING.md` describes, non-normatively, ways to meet the drafts'
+requirements. It is not part of the contract, and a change to it never changes
+what an implementation must do.
+
 That makes contributing here different from contributing to a library, in one
 way that costs people real work if nobody says it first:
 
