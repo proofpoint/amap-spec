@@ -193,9 +193,10 @@ make -C draft          # build dist/ and run every gate
 make -C draft normdiff BASE=origin/main
 ```
 
-- The dist copy: `dist/draft-rapp-ammp-00.xml` must equal `draft/draft-amap.xml`
-  byte for byte. It looks identical to the source and is easy to edit by
-  mistake; an edit there fails the check instead of being silently overwritten.
+- The dist copies: `dist/draft-rapp-ammp-01.xml` and
+  `dist/draft-rapp-ammp-peer-00.xml` must equal their sources byte for byte.
+  Each looks identical to its source and is easy to edit by mistake; an edit
+  there fails the check instead of being silently overwritten.
 - `tools/sync_sources.py`: every JSON block in the draft equals its file on
   disk, every block maps to a file, and every schema and listed fixture has a
   block. The last check matters because a missing block is the omission a

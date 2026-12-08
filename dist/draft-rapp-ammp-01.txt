@@ -9,7 +9,7 @@ Expires: 24 April 2027                                   21 October 2026
 
 
               The Agent Mediated Messaging Protocol (AMMP)
-                           draft-rapp-ammp-00
+                           draft-rapp-ammp-01
 
 Abstract
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""check_coverage.py — every normative sentence in the protocol sections of the
-draft must be classified in draft/coverage.toml.
+"""check_coverage.py — every normative sentence in the protocol sections of a
+draft must be classified in that draft's coverage.toml (the file beside its
+XML: draft/coverage.toml for the core, draft/peer/coverage.toml for the
+companion).
 
 Why: the draft XML is hand-edited and canonical. An editor can add a MUST in
 one keystroke, and nothing about the XML says whether any implementation or
@@ -30,8 +32,10 @@ The gate fails on:
   - an unclassified entry added after the baseline (unclassified entries must
     carry baseline = true).
 
-    check_coverage.py            run the gate
-    check_coverage.py --emit     print TOML stubs for sentences with no entry
+    check_coverage.py [XML]            run the gate
+    check_coverage.py [XML] --emit     print TOML stubs for sentences with no entry
+
+XML defaults to the core, draft/draft-amap.xml.
 
 Stdlib only.
 """
@@ -42,11 +46,10 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import drafts  # noqa: E402
 import normative  # noqa: E402
 
-REPO = Path(__file__).resolve().parent.parent.parent
-SRC = REPO / "draft" / "draft-amap.xml"
-COVERAGE = REPO / "draft" / "coverage.toml"
+REPO = drafts.REPO
 CLASSES = {"fixture", "operational", "informative", "unclassified"}
 
 
@@ -68,11 +71,15 @@ def stub(section: str, sentence: str, baseline: bool = False) -> str:
 
 
 def main(argv: list[str]) -> int:
-    sentences = [(a, s) for a, s in normative.extract(SRC.read_text(encoding="utf-8"))
+    paths = [a for a in argv[1:] if not a.startswith("--")]
+    src = Path(paths[0]) if paths else drafts.CORE
+    coverage = drafts.coverage_toml(src)
+    name = drafts.rel(src)
+    sentences = [(a, s) for a, s in normative.extract(src.read_text(encoding="utf-8"))
                  if normative.in_coverage_scope(a)]
     current = {normative.sentence_id(s): (a, s) for a, s in sentences}
-    entries = tomllib.loads(COVERAGE.read_text(encoding="utf-8")).get("sentence", []) \
-        if COVERAGE.exists() else []
+    entries = tomllib.loads(coverage.read_text(encoding="utf-8")).get("sentence", []) \
+        if coverage.exists() else []
     by_id = {e["id"]: e for e in entries}
 
     if "--emit" in argv:
@@ -109,10 +116,10 @@ def main(argv: list[str]) -> int:
     for msg in errors:
         print("  FAIL:", msg)
     summary = ", ".join(f"{n} {c}" for c, n in counts.items())
-    print(f"check_coverage: {len(current)} normative sentences in scope: {summary}")
+    print(f"check_coverage ({name}): {len(current)} normative sentences in scope: {summary}")
     if errors:
-        print("check_coverage: FAILED. Classify new sentences in draft/coverage.toml "
-              "(`python3 draft/tools/check_coverage.py --emit` prints stubs).")
+        print(f"check_coverage: FAILED. Classify new sentences in {drafts.rel(coverage)} "
+              f"(`python3 draft/tools/check_coverage.py {name} --emit` prints stubs).")
         return 1
     print("check_coverage: OK")
     return 0

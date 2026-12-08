@@ -1,0 +1,12 @@
+# coverage.toml — the classification of every normative sentence in the
+# protocol sections of draft/peer/draft-ammp-peer.xml, the companion draft:
+# the Peer Directory, the Fleet Roster and the peer-origin profile (anchors
+# sec-directory, sec-roster and sec-peer*, as normative.in_coverage_scope
+# defines them).
+# Enforced by `draft/tools/check_coverage.py draft/peer/draft-ammp-peer.xml`,
+# which documents the classes.
+#
+# This file has no baseline: every entry is classified (fixture, operational
+# or informative). A sentence that moves here from the core draft brings its
+# entry from draft/coverage.toml with it, keyed by the same id. Never add an
+# unclassified entry.
