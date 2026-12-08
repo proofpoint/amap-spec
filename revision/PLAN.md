@@ -20,6 +20,7 @@ Stage 2 and Stage 3 (issue #49) are planned after Stage 1 is promoted to `main`.
 | 08 | Interop rewrite: Submit Request, Result, Notice, Correlation, Binding Record | 07 | operator | todo |
 | 09 | Interop rewrite: Versioning and Conformance, Security Considerations | 08 | operator | todo |
 | 10 | Non-goals (#48), #31, references (#30), editorial pass (#36) | 09, 04 | operator | todo |
+| 11 | Schema descriptions cite the right draft, and a gate keeps them right | 10 | auto | todo |
 
 Status is `todo` or `done`. A step inserted later takes a letter suffix (`07a`) so
 existing numbers never move. Only the operator adds a row or changes a Merge value.
@@ -62,6 +63,10 @@ after the step. A token count the runtime does not report is `null`.
 - **Documentation moves with the text.** A step that changes a file name, a version
   or a count updates README, CLAUDE.md's version table, `draft/README.md` and
   `CONFORMANCE.md` in the same change.
+- **Each step writes its own changes entry.** A step that changes a requirement,
+  or what a section means, adds or updates its entry in the draft's changes
+  appendix ("Changes since draft-rapp-ammp-00" in the core, "Changes" in the
+  companion), saying what changed and why. Step 10 consolidates the entries.
 - **Stay inside the step.**
 
 ---
@@ -203,3 +208,37 @@ and the editorial pass of #36 across both drafts.
 
 **Acceptance.** The core rendering is at most 24,000 words (D1). The gate passes.
 The open-questions section is consistent with what moved to the companion.
+The changes appendices are consolidated into one voice, without overlap: the
+core's is at most 600 words. Each entry still says what changed and why.
+
+---
+
+## Step 11: Schema descriptions cite the right draft, and a gate keeps them right
+
+**Goal.** Each schema's `description` cites a section that exists in the draft
+it names. The five peer-lane schemas (`peer-notice`, `peer-statement`,
+`peer-control`, `directory`, `roster`) cite `AMMP-PEER, section "..."`. The
+five core schemas cite the core's section names as they stand after step 10.
+`draft/tools/check_render.py` fails when an `AMMP, section "X"` citation names
+no section of the core, or an `AMMP-PEER, section "X"` citation names no
+section of the companion.
+
+**Acceptance.** Only `description` text changes: no schema keyword, fixture or
+validation result changes, and the fixture gate's counts are unchanged. The
+synced blocks match (`make -C draft sync`). The new check fails on a deliberately
+wrong citation and passes on the tree. CLAUDE.md's known-open bullet about the
+five schema descriptions is removed.
+
+---
+
+## At promotion to `main`
+
+Not a step. When the operator promotes `rev-01` to `main`, one PR, merged by the
+operator, also:
+
+- mounts `IMPLEMENTING.md` read-only in `feature.json` (`{ "name":
+  "IMPLEMENTING.md", "from": "IMPLEMENTING.md", "mode": "ro" }`), and
+- changes CONFORMANCE.md's "it is not mounted here" to say where it is mounted,
+  keeping the rule that it is never cited as a requirement.
+
+Sandboxes pick up a new mount at their next launch.
