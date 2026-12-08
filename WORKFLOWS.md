@@ -193,6 +193,7 @@ editorial one.
 | Front matter, `ipr`, author, draft name, date | the draft | counsel gates apply — `draft/README.md` |
 | Peer-lane prose (the peer-origin profile, the Peer Directory, the Fleet Roster) | the companion draft's "The Peer-Origin Profile (Optional)", "The Peer Directory" and "The Fleet Roster" | `schemas/` + `fixtures/` + `fixtures/peer-signed/` must agree; `spec/peer-origin.md` is frozen history |
 | Which normative sentences are covered by what | `draft/coverage.toml` (core), `draft/peer/coverage.toml` (companion) | enforced by `check_coverage.py` |
+| Implementation mechanism: how a Runtime or Connector meets a requirement | `IMPLEMENTING.md`, non-normative | the drafts are the authority; a disagreement is a defect in the guide |
 
 ## The checks, and what each proves
 

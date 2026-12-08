@@ -7,6 +7,8 @@ specification is mounted read-only in this container at:
 ~/.amap-spec/
   dist/draft-rapp-ammp-01.txt  THE NORMATIVE PROSE: the AMAP Internet-Draft, rendered.
                           Cite it by section number.
+  dist/draft-rapp-ammp-peer-00.txt  the companion draft: the peer-origin profile,
+                          the Peer Directory and the Fleet Roster. Normative too.
   schemas/                JSON Schema documents the spec's artifacts must validate against
   fixtures/               canonical example artifacts, valid and invalid
   spec/peer-origin.md     FROZEN history: the peer-origin profile's prose before the
@@ -25,6 +27,12 @@ Peer-Origin Profile (Optional)", "The Peer Directory" and "The Fleet Roster"
 (`dist/draft-rapp-ammp-peer-00.txt`) are canonical,
 and `spec/peer-origin.md` is frozen.
 
+**Implementation guidance is not part of the spec.** `IMPLEMENTING.md`, at the
+root of the amap-spec repository, describes ways to meet the drafts'
+requirements (path handling, ingest and staging, single-instance operation, and
+similar mechanism). It is not normative, and it is not mounted here. Never cite it
+as a requirement: where it and a draft differ, the draft is right.
+
 These are **live bind mounts of the amap-spec checkout on the host**, read-only.
 They are not a snapshot: a change the operator renders appears here immediately,
 with no relaunch. You cannot edit them, and you should not try to — spec changes
@@ -39,9 +47,10 @@ rather than inventing one.
 
 **Read the spec before changing behaviour that the spec governs.** Do not work
 from memory of what amap "usually" does, and do not infer a rule from other
-code in this workspace — other code may itself be non-conformant. The draft at
-`~/.amap-spec/dist/draft-rapp-ammp-01.txt`, with `schemas/` and `fixtures/`, is the
-only authority here, for the peer lane as well as the mail lane.
+code in this workspace — other code may itself be non-conformant. The drafts (the
+core, `~/.amap-spec/dist/draft-rapp-ammp-01.txt`, and, for the peer lane, the
+companion, `~/.amap-spec/dist/draft-rapp-ammp-peer-00.txt`), with `schemas/` and
+`fixtures/`, are the only authority here.
 
 **When you touch a spec-governed surface, verify conformance rather than
 asserting it.** In order of strength:

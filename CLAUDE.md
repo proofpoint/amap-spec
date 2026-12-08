@@ -12,7 +12,8 @@ repo. What lives here is the Internet-Drafts (`draft/draft-amap.xml`, the
 core, and `draft/peer/draft-ammp-peer.xml`, the companion carrying the
 peer-origin profile, the Peer Directory and the Fleet Roster; both canonical
 prose), `schemas/`, `fixtures/`,
-the `dist/` renderings, the frozen `spec/contract.md` and
+the `dist/` renderings, the non-normative implementation guide
+`IMPLEMENTING.md`, the frozen `spec/contract.md` and
 `spec/peer-origin.md`, and the
 explainer website: source in `site/`, generated into `docs/` (GitHub Pages
 serves `docs/` from `main`). **Never edit `docs/` by hand**; run
@@ -134,6 +135,9 @@ operator's decisions and the interop test), `revision/PLAN.md` (the steps) and
 `revision/ledger.md` (one row per changed normative sentence). Steps merge into
 `rev-01`, never `main`. The loop does not edit `.claude/`; a change to the loop
 goes through an ordinary reviewed PR.
+Mechanism a step demotes from the draft goes to `IMPLEMENTING.md`
+(non-normative, public): its section numbers are fixed so ledger rows can cite
+them, a new section goes at the end, and it carries no uppercase BCP 14 keyword.
 
 ## Running the gate
 

@@ -23,6 +23,8 @@ peer-origin profile, the Peer Directory and the Fleet Roster. Together with `sch
 contract. They are not
 generated from anything. The standards editor edits them directly, and a
 change made there is the change (`WORKFLOWS.md`, "Editor-first").
+Mechanism the drafts leave to the implementer is described, non-normatively, in
+`../IMPLEMENTING.md`; it is not part of the contract.
 
 `spec/contract.md` is frozen: the record of the text this draft was reconciled
 against. Its header maps its old sections to the draft's. The peer-origin

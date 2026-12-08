@@ -141,6 +141,8 @@ schemas/              JSON Schema (2020-12) for each message
 fixtures/             golden valid + invalid artifacts, and the validator
 dist/                 the drafts rendered: draft-rapp-ammp-01.txt and
                       draft-rapp-ammp-peer-00.txt to read, .xml to submit
+IMPLEMENTING.md       non-normative implementation guidance; the drafts are
+                      the authority
 spec/contract.md      FROZEN - the prose the draft was reconciled against
 spec/peer-origin.md   FROZEN - the peer-origin profile's prose before it moved
                       into the draft
@@ -186,6 +188,8 @@ Some obligations are behavioral rather than wire-shaped - for example, that a
 connector must not require write access to the inbound tree. Those sit outside
 the fixture gate by construction, and the draft's Conformance section
 names the operational check for each. `fixtures/validate.py`'s docstring lists what a green run does *not* prove.
+[IMPLEMENTING.md](IMPLEMENTING.md) collects non-normative ways to meet such
+obligations; it is guidance, and the drafts are the authority.
 
 ## Status
 
