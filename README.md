@@ -200,8 +200,10 @@ The contract remains a draft. Review and implementation experience are welcome,
 particularly on the trust boundary, independently enforced obligations, and
 interoperability between separately developed runtimes and connectors.
 
-The version history is the draft's Historical Background appendix; the
-history before 2026-09-24 is in the frozen `spec/contract.md`, section 7.
+Each draft lists what changed since its last posted revision in its final
+appendix. The history before the IETF is in the frozen `spec/contract.md`,
+section 7, and in the Historical Background appendix of the posted
+draft-rapp-ammp-00.
 
 ## Reference implementations
 

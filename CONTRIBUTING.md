@@ -68,11 +68,13 @@ output of `make -C draft`, it is wrong. The canonical sources are
 `draft/draft-amap.xml` and `draft/peer/draft-ammp-peer.xml`. `spec/contract.md` and `spec/peer-origin.md` are frozen,
 kept only as the record the draft was reconciled against.
 
-**Version history is recorded, not rewritten.** The draft's Historical Background
-appendix (and the
-frozen `spec/contract.md` §7 before it) leaves a wrong bullet standing and
-attaches a *Correction*, because what shipped is a fact.
-Please follow it rather than editing history into agreement with the present.
+**Posted text is recorded, not rewritten.** Each draft's changes appendix
+says what changed since its last posted revision. A correction to a posted
+revision is a new entry there that names what was wrong, never a quiet edit.
+The history before the -00, in the frozen `spec/contract.md` §7, leaves a
+wrong bullet standing and attaches a *Correction*, because what shipped is
+a fact. Please follow it rather than editing history into agreement with the
+present.
 
 ## Changes that travel the other way
 

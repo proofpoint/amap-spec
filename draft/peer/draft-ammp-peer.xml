@@ -3175,5 +3175,17 @@ the signing key (<xref target="sec-peer-xhost"/>).</t>
         </li>
       </ul>
     </section>
+    <section anchor="app-history" removeInRFC="true">
+      <name>Changes</name>
+      <t><em>(Informative.)</em></t>
+      <t>This is the first revision of this document, but not of its content.
+The peer-origin profile, the Peer Directory and the Fleet Roster, with their
+schemas, conformance requirements and conformance cases, were part of
+draft-rapp-ammp-00, the revision of <xref target="AMMP"/> before this one.
+They are carried here without change to their requirements; what changed is
+that they cite the core document instead of being part of it. Their history
+before draft-rapp-ammp-00 is recorded where the core's is (see the appendix
+"Changes since draft-rapp-ammp-00" of <xref target="AMMP"/>).</t>
+    </section>
   </back>
 </rfc>

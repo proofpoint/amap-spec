@@ -65,8 +65,10 @@ language** — README's "What AMAP is not" says this normatively; keep it true.
 
 The draft's body no longer carries the contract's own version number: before
 the IETF the contract had its own SemVer (1.0.0 to 3.1.0), separate from the
-wire major, and that history is now the draft's "Historical Background"
-appendix. Revisions are draft revisions (-00, -01, ...). Do not collapse the
+wire major. That history is in the frozen `spec/contract.md` §7, in the
+posted -00's "Historical Background" appendix, and in git; the working draft's
+last appendix, "Changes since draft-rapp-ammp-00", lists only what the -01
+changes. Revisions are draft revisions (-00, -01, ...). Do not collapse the
 two axes: a draft revision is not a wire version, and `"2"` is what goes on
 the wire and what a consumer version-checks.
 
@@ -312,11 +314,15 @@ failure: give the sentence its real class, which is the point of the gate.
    mis-parses.
 3. Add the fixtures in the same change. The fixtures *are* the other side — a
    field with no fixture is a field no implementer can prove they handle.
-4. Record it in the draft's "Historical Background" appendix (the frozen
-   `spec/contract.md` §7 holds the history before the switch). The appendix is
-   marked for removal before RFC publication. The house style is to **leave a wrong
-   bullet standing and attach a Correction**, because what shipped is a fact;
-   see the v2.1.0 bullet.
+4. Add an entry to its draft's changes appendix ("Changes since
+   draft-rapp-ammp-00" in the core, "Changes" in the companion). Both are
+   marked for removal before RFC publication. The history before the -00 is in
+   the frozen `spec/contract.md` §7 and in git, and each posted revision is on
+   the Datatracker. That history's house style, a wrong bullet left standing
+   with a **Correction** attached (see the v2.1.0 bullet in §7), is never
+   edited. In the changes lists, an entry may be rewritten until its revision
+   is posted. Once posted, the revision's text is fixed, and a correction to
+   it is a new entry in the next revision's list, saying what was wrong.
 5. `dist/` is **generated, never patched**: `make -C draft` copies the source
    XML and renders the text.
 
