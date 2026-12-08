@@ -122,6 +122,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
      D.1.  Invalid Peer Notice — a deliver-kind document under the
            peer tree . . . . . . . . . . . . . . . . . . . . . . . .  56
    Appendix E.  Conformance Suite  . . . . . . . . . . . . . . . . .  57
+   Appendix F.  Changes  . . . . . . . . . . . . . . . . . . . . . .  61
    Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  61
 
 1.  Introduction
@@ -160,7 +161,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *  *Peer Statement* — the signed JSON object a sending Runtime
       attaches, in an AMAP-Peer-Statement header field, to peer traffic
       it sends to another host (Section 5.6.1).
-
 
 
 
@@ -3384,6 +3384,22 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       across restarts; the closing of admission when H is lost; and the
       protection of the signing key (Section 5.6).
 
+Appendix F.  Changes
+
+   This section is to be removed before publishing as an RFC.
+
+   _(Informative.)_
+
+   This is the first revision of this document, but not of its content.
+   The peer-origin profile, the Peer Directory and the Fleet Roster,
+   with their schemas, conformance requirements and conformance cases,
+   were part of draft-rapp-ammp-00, the revision of [AMMP] before this
+   one.  They are carried here without change to their requirements;
+   what changed is that they cite the core document instead of being
+   part of it.  Their history before draft-rapp-ammp-00 is recorded
+   where the core's is (see the appendix "Changes since draft-rapp-ammp-
+   00" of [AMMP]).
+
 Authors' Addresses
 
    Daniel Rapp
@@ -3394,22 +3410,6 @@ Authors' Addresses
    J. Trent Adams
    Proofpoint, Inc.
    Email: tadams@proofpoint.com
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

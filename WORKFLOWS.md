@@ -58,7 +58,8 @@ vocabulary value, or a tightened rule.
    and `dist/` together.
 5. **Classify each new normative sentence** in its draft's `coverage.toml`: which
    fixtures exercise it, or why none can (operational, informative).
-6. **Record it in the draft's Historical Background appendix.**
+6. **Add an entry to its draft's changes appendix** ("Changes since
+   draft-rapp-ammp-00" in the core, "Changes" in the companion).
 
 **What catches you:**
 - `sync_sources.py`: a schema or listed fixture changed and the draft's copy of
@@ -89,8 +90,8 @@ and a change made there is the change. Do not revert, reword or re-derive it.
 4. **Classify the new or reworded sentences** in its draft's `coverage.toml`.
 5. **Ripple it to the implementations.** This is the expensive step and the
    easy one to skip: a tightened obligation can make a conforming runtime
-   non-conforming. Note it in the Historical Background appendix so both sides upgrade
-   deliberately.
+   non-conforming. Note it in its draft's changes appendix so both sides
+   upgrade deliberately.
 6. **Re-render and commit** `dist/`.
 
 **What catches you:**
@@ -138,13 +139,17 @@ record and several commits here are the only place a decision is written
 down. Keep the subject under ~72 characters and lowercase after the prefix
 (`draft:`, `dist:`, `spec:`) where one applies.
 
-**Record a correction rather than rewriting history.** The version history's
-house style (the draft's Historical Background appendix, and the frozen `spec/contract.md` §7
-before it) is to leave a wrong bullet standing and attach a **Correction** to
-it. What shipped is a fact, and a version history that
-quietly edits itself is worth less than one that admits a mistake. This
-applies to commit messages too: a follow-up commit that says "the previous
-commit's reasoning was wrong, here is why" beats an amend.
+**Record a correction rather than rewriting history.** What was posted is a
+fact. Each draft's changes appendix lists what changed since its last posted
+revision. Its entries describe work in progress, so they may be rewritten
+until the revision is posted. Once posted, the revision is fixed on the
+Datatracker, and a correction to it is a new entry in the next revision's
+list, saying what was wrong. The history before the -00 (the frozen
+`spec/contract.md` §7, and the posted -00's Historical Background appendix)
+keeps its own house style, a wrong bullet left standing with a
+**Correction** attached, and is never edited. This applies to commit
+messages too: a follow-up commit that says "the previous commit's reasoning
+was wrong, here is why" beats an amend.
 
 **Run the gates before you ask anyone to look.** `make -C draft` is the
 whole set: the JSON-block sync check, the render check, the coverage check and
