@@ -109,6 +109,15 @@ Peer-Origin Profile (Optional)"; its shapes are `schemas/peer-notice`,
 cite the draft's section **names**; they and the draft must agree — a
 disagreement is a finding, report it.
 
+## The -01 revision loop
+
+The -01 revision (issue #49) is run by the `/step` loop: `.claude/skills/step/`
+and the three agents in `.claude/agents/`, reading `revision/DESIGN.md` (the
+operator's decisions and the interop test), `revision/PLAN.md` (the steps) and
+`revision/ledger.md` (one row per changed normative sentence). Steps merge into
+`rev-01`, never `main`. The loop does not edit `.claude/`; a change to the loop
+goes through an ordinary reviewed PR.
+
 ## Running the gate
 
 ```
