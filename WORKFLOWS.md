@@ -11,15 +11,18 @@ canonical while it travels, and which tool refuses to let it travel silently.
                                                                     standards editor
 ```
 
-**The contract is `draft/draft-amap.xml` + `schemas/` + `fixtures/`.** Since
-2026-09-24 the Internet-Draft XML is the canonical normative prose. It is
+**The contract is `draft/draft-amap.xml` + `draft/peer/draft-ammp-peer.xml` +
+`schemas/` + `fixtures/`.** Since 2026-09-24 the Internet-Draft XML is the
+canonical normative prose: the core draft, and the companion draft that
+carries the peer-origin profile. It is
 hand-edited, rendered to `dist/`, and generated from nothing. `schemas/` and
 `fixtures/` stay canonical for what a machine can check. `spec/contract.md` is
 **frozen**: kept as the record of the text the draft was reconciled against,
 never edited (its header maps its sections to the draft's). The peer-origin
-profile's prose now lives in the draft too, as "The Peer-Origin Profile
-(Optional)", which is canonical for the peer lane; `spec/peer-origin.md` is
-**frozen** as of the text the draft took in, and never edited.
+profile's prose now lives in the companion draft
+(`draft/peer/draft-ammp-peer.xml`), as "The Peer-Origin Profile (Optional)",
+which is canonical for the peer lane; `spec/peer-origin.md` is **frozen** as of
+the text the draft took in, and never edited.
 
 The draft never contains hand-copied JSON. Every schema, listed fixture and
 illustrative example it shows is written into it from the file on disk by
@@ -53,7 +56,7 @@ vocabulary value, or a tightened rule.
 4. **Sync and re-render.** `make -C draft sync` if a schema, listed fixture or
    example changed, then `make -C draft`; commit the source, the rewritten XML
    and `dist/` together.
-5. **Classify each new normative sentence** in `draft/coverage.toml`: which
+5. **Classify each new normative sentence** in its draft's `coverage.toml`: which
    fixtures exercise it, or why none can (operational, informative).
 6. **Record it in the draft's Historical Background appendix.**
 
@@ -83,7 +86,7 @@ and a change made there is the change. Do not revert, reword or re-derive it.
    continues below.
 3. **Follow it into `schemas/` and `fixtures/`** if the shape or the
    acceptance rules moved. A normative change with no fixture is not done.
-4. **Classify the new or reworded sentences** in `draft/coverage.toml`.
+4. **Classify the new or reworded sentences** in its draft's `coverage.toml`.
 5. **Ripple it to the implementations.** This is the expensive step and the
    easy one to skip: a tightened obligation can make a conforming runtime
    non-conforming. Note it in the Historical Background appendix so both sides upgrade
@@ -94,7 +97,7 @@ and a change made there is the change. Do not revert, reword or re-derive it.
 - `check_coverage.py`: every RFC 2119 sentence in the protocol sections
   (Architecture through Versioning and Conformance, including the Peer
   Directory, the Fleet Roster and the peer-origin profile) needs a class in
-  `draft/coverage.toml`. A new
+  its draft's `coverage.toml`. A new
   sentence, or a reworded one (rewording changes its key), fails the build
   until someone decides what covers it.
 - `normdiff.py` (`make -C draft normdiff BASE=<ref>`; CI writes it to the job
@@ -178,13 +181,13 @@ editorial one.
 
 | | owner | the other side |
 |---|---|---|
-| Normative prose: obligations, conformance classes, semantics | `draft/draft-amap.xml` (the editor) | `schemas/` + `fixtures/` must agree |
+| Normative prose: obligations, conformance classes, semantics | `draft/draft-amap.xml` and `draft/peer/draft-ammp-peer.xml` (the editor) | `schemas/` + `fixtures/` must agree |
 | Wire shapes, open/closed, patterns | `schemas/` | the draft shows them, synced from disk |
-| What must pass and fail | `fixtures/` + `validate.py` | the draft shows the ones in `draft/fixtures.toml` |
+| What must pass and fail | `fixtures/` + `validate.py` | each draft shows the ones in its `fixtures.toml` (`draft/fixtures.toml`, `draft/peer/fixtures.toml`) |
 | Draft prose, section order, RFC conventions, IETF apparatus | the draft, outright | — |
 | Front matter, `ipr`, author, draft name, date | the draft | counsel gates apply — `draft/README.md` |
-| Peer-lane prose (the peer-origin profile) | the draft's "The Peer-Origin Profile (Optional)" | `schemas/` + `fixtures/` + `fixtures/peer-signed/` must agree; `spec/peer-origin.md` is frozen history |
-| Which normative sentences are covered by what | `draft/coverage.toml` | enforced by `check_coverage.py` |
+| Peer-lane prose (the peer-origin profile) | the companion draft's "The Peer-Origin Profile (Optional)" | `schemas/` + `fixtures/` + `fixtures/peer-signed/` must agree; `spec/peer-origin.md` is frozen history |
+| Which normative sentences are covered by what | `draft/coverage.toml` (core), `draft/peer/coverage.toml` (companion) | enforced by `check_coverage.py` |
 
 ## The checks, and what each proves
 
@@ -202,12 +205,15 @@ make -C draft normdiff BASE=origin/main
   block. The last check matters because a missing block is the omission a
   comparison can't see: it is how the missing directory schema was found.
 - `tools/check_render.py`: the same equality re-derived from the XML, plus the
-  roster counts, the pinned draft name, and no host paths or personal
-  identifiers.
+  roster counts (each draft counts the fixtures whose prefix it owns, and
+  every fixture belongs to exactly one draft), the pinned draft name, no host
+  paths or personal identifiers, and, for the companion, that every section
+  number it gives for the core is the number the core gives that section.
 - `tools/check_coverage.py`: every normative sentence in the protocol sections
   is classified. The 128 sentences present at the switch were recorded as an
-  unclassified baseline; 115 of the 294 now in scope are still unclassified,
-  and working them down is the backlog.
+  unclassified baseline; 113 of the 162 now in the core's scope are still
+  unclassified, and working them down is the backlog. The companion has no
+  baseline, and the check refuses one there.
 - `tools/normdiff.py`: the normative diff, for the reviewer.
 - `fixtures/validate.py`: the conformance gate itself.
 

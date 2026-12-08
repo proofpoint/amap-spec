@@ -1,4 +1,4 @@
-# draft/ — the Internet-Draft, the canonical source of AMAP's prose
+# draft/ — the Internet-Drafts, the canonical source of AMAP's prose
 
 ## 0. Layout
 
@@ -16,16 +16,18 @@ tools/                  the build and gate machinery; nothing here is content
 
 ## 1. What this is
 
-`draft-amap.xml` is the canonical normative prose of AMAP (since 2026-09-24).
-Together with `schemas/` and `fixtures/`, it *is* the contract. It is not
-generated from anything. The standards editor edits it directly, and a change
-made there is the change (`WORKFLOWS.md`, "Editor-first").
+`draft-amap.xml` is the canonical normative prose of AMAP (since 2026-09-24),
+and `peer/draft-ammp-peer.xml`, the companion, is the canonical prose of the
+peer-origin profile. Together with `schemas/` and `fixtures/`, they *are* the
+contract. They are not
+generated from anything. The standards editor edits them directly, and a
+change made there is the change (`WORKFLOWS.md`, "Editor-first").
 
 `spec/contract.md` is frozen: the record of the text this draft was reconciled
 against. Its header maps its old sections to the draft's. The peer-origin
-profile's prose is now in this draft, as "The Peer-Origin Profile (Optional)",
-and `spec/peer-origin.md` is frozen in the same way, as of the text the draft
-took in.
+profile's prose is now in the companion draft, `peer/draft-ammp-peer.xml`, as
+"The Peer-Origin Profile (Optional)", and `spec/peer-origin.md` is frozen in
+the same way, as of the text the draft took in.
 
 The draft no longer carries the contract's own version number in its body:
 its revisions are draft revisions, and `-00` corresponds to contract 3.1.0.
@@ -89,16 +91,20 @@ make -C draft reproducible    # two text renders, byte-compared
 - `tools/sync_sources.py`: JSON blocks equal disk; every block maps to a
   file; every schema and listed fixture has a block.
 - `tools/check_render.py`: the same equality re-derived from the XML, plus the
-  fixture roster counts, the pinned `docName`, and no host paths or personal
-  identifiers.
+  fixture roster counts (each draft counts the fixtures whose prefix it owns,
+  per `tools/drafts.py`, and every fixture belongs to exactly one draft), the
+  pinned `docName`, and no host paths or personal identifiers. For the
+  companion it also checks every section number it gives for the core against
+  the core's own numbering.
 - `tools/check_coverage.py`: every RFC 2119 sentence in the protocol sections
   (Architecture through Versioning and Conformance, including the Peer
   Directory, the Fleet Roster and the peer-origin profile) has a class in
   `coverage.toml` (fixture, operational, informative). The 128 sentences
-  present at the switch were an unclassified **baseline**; 113 of the 295 now
-  in scope are still unclassified. Classify them as you review them, and never
-  add a new unclassified entry. `--emit` prints stubs for new sentences. The
-  companion has its own `peer/coverage.toml`, with no baseline.
+  present at the switch were an unclassified **baseline**; 113 of the 162 now
+  in the core's scope are still unclassified. Classify them as you review
+  them, and never add a new unclassified entry. `--emit` prints stubs for new
+  sentences. The companion has its own `peer/coverage.toml`, which holds the
+  peer-origin profile's sentences; the check refuses a baseline entry there.
 - `fixtures/validate.py`: the conformance suite.
 
 `tools/normdiff.py` is not a gate. It lists the normative sentences added,

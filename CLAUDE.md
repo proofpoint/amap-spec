@@ -8,8 +8,9 @@ conformance against the fixtures here rather than against each other.
 
 **It is not an implementation.** No connector, no runtime, no transport. If you
 are about to write code that *does* something with mail, you are in the wrong
-repo. What lives here is the Internet-Draft (`draft/draft-amap.xml`, the
-canonical prose, including the peer-origin profile), `schemas/`, `fixtures/`,
+repo. What lives here is the Internet-Drafts (`draft/draft-amap.xml`, the
+core, and `draft/peer/draft-ammp-peer.xml`, the companion carrying the
+peer-origin profile; both canonical prose), `schemas/`, `fixtures/`,
 the `dist/` renderings, the frozen `spec/contract.md` and
 `spec/peer-origin.md`, and the
 explainer website: source in `site/`, generated into `docs/` (GitHub Pages
@@ -55,11 +56,11 @@ language** — README's "What AMAP is not" says this normatively; keep it true.
 | | |
 |---|---|
 | Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml`, the `amap-*` names and the `AMAP-Peer-*` header fields are not renamed yet |
-| Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion skeleton, `draft/peer/draft-ammp-peer.xml`); neither is posted |
+| Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion, `draft/peer/draft-ammp-peer.xml`, now carrying the peer-origin profile); neither is posted |
 | Wire `contract_version` | **`"2"`** — the draft's Versioning section says why it is not reset to `"1"` |
 | `README.md` claims | **121 fixtures** — matches the gate |
 | Actual gate result | **121 fixtures (42 valid, 79 invalid), 0 unexpected**, then **114 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
-| Canonical prose | `draft/draft-amap.xml`, hand-edited; `make -C draft` renders and gates |
+| Canonical prose | `draft/draft-amap.xml` (core) and `draft/peer/draft-ammp-peer.xml` (companion), hand-edited; `make -C draft` renders and gates both |
 
 The draft's body no longer carries the contract's own version number: before
 the IETF the contract had its own SemVer (1.0.0 to 3.1.0), separate from the
@@ -72,12 +73,13 @@ the wire and what a consumer version-checks.
 `draft/draft-amap.xml` is xml2rfc v3, hand-edited by the standards editor, and
 generated from nothing. It was converted from the last kramdown-rfc rendering
 with a byte-identical text rendering, so nothing a reader sees changed. The
-contract is now **`draft/draft-amap.xml` + `schemas/` + `fixtures/`**.
+contract is now **`draft/draft-amap.xml` + `draft/peer/draft-ammp-peer.xml` +
+`schemas/` + `fixtures/`**; the companion is hand-edited the same way.
 `spec/contract.md` is **FROZEN**: never edit it; its header maps its sections
 to the draft's. `spec/peer-origin.md` is **FROZEN too** (2026-10-18, at §5
-revision s5-r4): its prose is now the draft's section "The Peer-Origin Profile
-(Optional)", and its header maps its sections and lists what the draft changed
-since. Never edit either file.
+revision s5-r4): its prose is now the companion draft's section "The
+Peer-Origin Profile (Optional)", and its header maps its sections and lists
+what the draft changed since. Never edit either file.
 
 The draft's JSON is never hand-copied. `draft/tools/sync_sources.py`
 (`make -C draft sync`) writes each schema, listed fixture and example into its
@@ -86,12 +88,13 @@ xml2rfc's own `src=` can't do it: 3.34.1 crashes on non-ASCII UTF-8 in a src
 file. Gates in `make -C draft`:
 - a byte comparison: `dist/draft-rapp-ammp-01.xml` and `dist/draft-rapp-ammp-peer-00.xml` must equal their sources (never edit `dist/`);
 - `sync_sources.py`: blocks equal disk, and no schema or listed fixture lacks a block;
-- `check_render.py`: the same, plus roster counts, docName, no host paths;
+- `check_render.py`: the same, plus per-draft roster counts, docName, no host
+  paths, and the companion's section numbers for the core;
 - `check_coverage.py`: every RFC 2119 sentence in the protocol sections
   (Architecture through Versioning and Conformance, including the Peer
-  Directory, the Fleet Roster and the peer-origin profile, anchors `sec-peer*`)
-  is classified in `draft/coverage.toml`, and the same for the companion
-  against `draft/peer/coverage.toml`;
+  Directory and the Fleet Roster) is classified in `draft/coverage.toml`; the
+  peer-origin profile's sentences (anchors `sec-peer*`) are classified in
+  `draft/peer/coverage.toml`, which may not carry a baseline;
 - the fixture gate.
 
 `normdiff.py` (`make -C draft normdiff BASE=<ref>`) lists the normative
@@ -101,13 +104,16 @@ kramdown-rfc and Ruby are gone. `draft/tools/preflight.sh` checks the artifact,
 never the mechanism. **Never invoke `kdrfc`**: it POSTs the XML to
 author-tools.ietf.org when it cannot exec a local xml2rfc.
 
-**The peer-origin profile is part of the draft.** Its prose (tree,
+**The peer-origin profile is in the companion draft.** Its prose (tree,
 origin-class rule, addressing, correlation, signed traffic between hosts,
-`sender_exposure`, conformance sub-classes) is the draft's section "The
-Peer-Origin Profile (Optional)"; its shapes are `schemas/peer-notice`,
-`peer-statement` and `peer-control`, the `peer-*`, `statement-*` and
-`control-*` fixtures, and `fixtures/peer-signed/`. The core tree rules and the
-`outbound/ext/<name>/` convention are in Volume Layout. The schema descriptions
+`sender_exposure`) is the companion's section "The Peer-Origin Profile
+(Optional)"; its conformance sub-classes are in the companion's
+"Conformance", its schemas in its "Peer-Origin Profile Schemas" appendix, and
+its part of the suite in its "Conformance Suite" appendix. Its shapes are
+`schemas/peer-notice`, `peer-statement` and `peer-control`, the `peer-*`,
+`statement-*` and `control-*` fixtures, and `fixtures/peer-signed/`. The core
+keeps the tree rules and the `outbound/ext/<name>/` convention in Volume
+Layout, and cites the companion informatively. The schema descriptions
 cite the draft's section **names**; they and the draft must agree — a
 disagreement is a finding, report it.
 
@@ -233,7 +239,7 @@ The two schemas **cross-lock**, and this is the profile's second lock: a
 `peer-kind-deliver.json` and `peer-mailbox-inbox.json` pin all three legs.
 
 The draft's Volume Layout block shows the `peer/` tree beside `inbound/`,
-marked OPTIONAL; the profile's "The Peer Tree" section carries the same block
+marked OPTIONAL; the companion's "The Peer Tree" section carries the same block
 with the sidecar paths spelled out.
 
 What the peer profile pins that mail does not:
@@ -344,6 +350,13 @@ not defects:
   `spec/contract.md` / `spec/peer-origin.md` section numbers.** They resolve,
   because the frozen files stay. (The schema descriptions were remapped to the
   draft's section names for draft-rapp-ammp-00, then named AMAP.)
+- **The peer schemas' descriptions cite the core for sections that are now in
+  the companion.** `peer-notice`, `peer-statement` and `peer-control` cite
+  `AMMP, section "..."` for sections such as "The Peer-Origin Profile
+  (Optional)", "Peer Traffic Between Hosts" and "Control Notices", which moved
+  to the companion draft in step 02 of the -01 revision. Fixing it changes the
+  descriptions (not their validation) and their synced blocks; it is a schema
+  change, scheduled separately.
 - **CI changes are proposed, not applied.** `.github/workflows/` is read-only
   from agent sessions, so a workflow change is handed to the operator to apply.
 - **The `attestation` field name collides with IETF RATS usage** (RFC 9334):

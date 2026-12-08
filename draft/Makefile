@@ -87,7 +87,8 @@ $(REPO)/dist/%.html: $(REPO)/dist/%.xml
 #                    has no block in either draft (a missing block is the
 #                    omission a comparison can't see)
 #   check_render.py  the same equality re-derived from the XML, plus roster
-#                    counts (core), the docName, and no host paths or
+#                    counts (each draft, by prefix), the companion's section
+#                    numbers for the core, the docName, and no host paths or
 #                    personal identifiers
 #   check_coverage.py every normative sentence is classified in the draft's
 #                    own coverage.toml: covered by a fixture,
@@ -107,7 +108,7 @@ check: $(CORE_OUT).xml $(PEER_OUT).xml
 	done
 	cd $(REPO) && python3 draft/tools/sync_sources.py $(CORE_SRC) $(PEER_SRC)
 	cd $(REPO) && python3 draft/tools/check_render.py $(CORE_SRC) --docname $(CORE_NAME) --roster
-	cd $(REPO) && python3 draft/tools/check_render.py $(PEER_SRC) --docname $(PEER_NAME)
+	cd $(REPO) && python3 draft/tools/check_render.py $(PEER_SRC) --docname $(PEER_NAME) --roster --core $(CORE_SRC)
 	cd $(REPO) && python3 draft/tools/check_coverage.py $(CORE_SRC)
 	cd $(REPO) && python3 draft/tools/check_coverage.py $(PEER_SRC)
 	cd $(REPO) && out=$$(python3 fixtures/validate.py) || { echo "$$out"; exit 1; }; echo "$$out" | grep ' checked'

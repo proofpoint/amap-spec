@@ -16,6 +16,16 @@ CORE = REPO / "draft" / "draft-amap.xml"
 PEER = REPO / "draft" / "peer" / "draft-ammp-peer.xml"
 DRAFTS = (CORE, PEER)
 
+# Which fixtures each draft's Conformance Suite roster counts, by filename
+# prefix (the part before the first "-"). Each prefix belongs to exactly one
+# draft's roster, and every fixture on disk must carry one of them;
+# check_render.py enforces both. Step 03 of the -01 revision moves
+# "directory" and "roster" to the companion.
+ROSTER_PREFIXES = {
+    CORE: ("directory", "identity", "message", "notice", "request", "result", "roster"),
+    PEER: ("control", "peer", "statement"),
+}
+
 
 def coverage_toml(xml) -> Path:
     return Path(xml).resolve().parent / "coverage.toml"
@@ -27,6 +37,11 @@ def fixtures_toml(xml) -> Path:
 
 def examples_dir(xml) -> Path:
     return Path(xml).resolve().parent / "examples"
+
+
+def roster_prefixes(xml) -> tuple[str, ...]:
+    """The fixture prefixes the draft's roster counts (empty if none)."""
+    return ROSTER_PREFIXES.get(Path(xml).resolve(), ())
 
 
 def rel(xml) -> str:

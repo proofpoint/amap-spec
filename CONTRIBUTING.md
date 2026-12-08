@@ -1,7 +1,8 @@
 # Contributing to amap-spec
 
-This repository is a **wire contract** and nothing else: the Internet-Draft
-(`draft/draft-amap.xml`, the canonical prose), `schemas/`, `fixtures/`, and the
+This repository is a **wire contract** and nothing else: the Internet-Drafts
+(`draft/draft-amap.xml` and its companion `draft/peer/draft-ammp-peer.xml`, the
+canonical prose), `schemas/`, `fixtures/`, and the
 `dist/` renderings. It is not a
 connector, not a runtime, not a transport. If you are about to write code that
 *does* something with mail, the change belongs in an implementation.
@@ -63,8 +64,8 @@ If you add a keyword, extend the validator in the same change. The subset is
 listed at the top of `fixtures/validate.py`.
 
 **`dist/` is generated, never hand-edited.** If a diff to `dist/` is not the
-output of `make -C draft`, it is wrong. The canonical source is
-`draft/draft-amap.xml`. `spec/contract.md` and `spec/peer-origin.md` are frozen,
+output of `make -C draft`, it is wrong. The canonical sources are
+`draft/draft-amap.xml` and `draft/peer/draft-ammp-peer.xml`. `spec/contract.md` and `spec/peer-origin.md` are frozen,
 kept only as the record the draft was reconciled against.
 
 **Version history is recorded, not rewritten.** The draft's Historical Background

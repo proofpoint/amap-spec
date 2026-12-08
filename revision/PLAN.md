@@ -11,7 +11,7 @@ Stage 2 and Stage 3 (issue #49) are planned after Stage 1 is promoted to `main`.
 | Step | Title | Depends on | Merge | Status |
 |---|---|---|---|---|
 | 01 | Build and gate two drafts | — | auto | done |
-| 02 | Move the peer-origin profile to the companion | 01 | auto | todo |
+| 02 | Move the peer-origin profile to the companion | 01 | auto | done |
 | 03 | Move the Peer Directory and Fleet Roster to the companion | 02 | auto | todo |
 | 04 | Cut Historical Background to "Changes since -00" | 01 | auto | todo |
 | 05 | Create IMPLEMENTING.md and point CONFORMANCE.md at it | 01 | auto | todo |
