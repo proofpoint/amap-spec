@@ -118,14 +118,14 @@ Internet-Draft                    AMMP                      October 2026
      3.2.  The load-bearing invariant  . . . . . . . . . . . . . . .  13
      3.3.  Why a filesystem namespace  . . . . . . . . . . . . . . .  13
      3.4.  Relationship to Other Agent Protocols (Informative) . . .  14
-     3.5.  Runtimes Built from Several Components (Informative)  . .  15
+     3.5.  Runtimes Built from Several Components (Informative)  . .  16
    4.  Volume Layout . . . . . . . . . . . . . . . . . . . . . . . .  16
      4.1.  Obligations . . . . . . . . . . . . . . . . . . . . . . .  17
      4.2.  Deletion rights . . . . . . . . . . . . . . . . . . . . .  23
-   5.  Outbound: Submit Request  . . . . . . . . . . . . . . . . . .  25
-     5.1.  Field semantics and obligations . . . . . . . . . . . . .  26
-   6.  Outbound: Result  . . . . . . . . . . . . . . . . . . . . . .  28
-     6.1.  Field semantics and obligations . . . . . . . . . . . . .  29
+   5.  Outbound: Submit Request  . . . . . . . . . . . . . . . . . .  26
+     5.1.  Field semantics and obligations . . . . . . . . . . . . .  27
+   6.  Outbound: Result  . . . . . . . . . . . . . . . . . . . . . .  29
+     6.1.  Field semantics and obligations . . . . . . . . . . . . .  30
    7.  Inbound: Deliver Notice and Inbound Message . . . . . . . . .  31
      7.1.  Field semantics and obligations . . . . . . . . . . . . .  32
      7.2.  Inbound attachment Descriptors  . . . . . . . . . . . . .  36
@@ -755,12 +755,36 @@ Internet-Draft                    AMMP                      October 2026
    for the medium's advantages, and Section 11 revisits each as a
    threat.
 
+   *A trust boundary, not a queue.* The Volume is where a trusted party
+   meets a hostile writer (Section 11).  The filesystem is used for two
+   things it enforces: the mount confines each Agent to its own
+   Namespace, and an atomic rename decides when a document becomes
+   visible.  It is not a transport or a message queue, and throughput is
+   not a goal.  The design serves one Namespace per Agent, at about the
+   rate at which a person sends and receives mail; a deployment grows by
+   adding Agents, not by deepening a Namespace or adding readers to it.
+   Ingest shows the difference.  The Agent can still write to a file it
+   created after the Runtime has checked it, through a descriptor it
+   kept open or a second link it made beforehand.  Moving or hard-
+   linking the file changes its name, not the Agent's access to its
+   bytes, so the Runtime acts only on a private copy (Section 4.1).  At
+   this scale one drainer per Namespace is enough, and a copy costs
+   little.
+
 3.4.  Relationship to Other Agent Protocols (Informative)
 
    _This subsection is informative.  It contains no requirements and
    creates no dependency on any external protocol.  Nothing here claims
    that AMMP replaces, subsumes, or competes with any protocol named
    below._
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 14]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    AMMP occupies a narrow position: it is the local seam at a single
    trust boundary, where one side holds every credential and the other
@@ -778,14 +802,6 @@ Internet-Draft                    AMMP                      October 2026
    surface.  The contrast worth stating is exactly the one that
    motivates the two coexisting: an MCP-style interface grants live
    capability across the boundary it spans, while AMMP's channel
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 14]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    deliberately grants none — the Agent-side surface can be as rich as
    the harness likes, because what crosses the trust boundary underneath
    it is an inert file.  MCP originated at Anthropic.
@@ -817,6 +833,15 @@ Internet-Draft                    AMMP                      October 2026
       Industries.  It is unrelated to the merged Agent Communication
       Protocol and unrelated to AMMP.
 
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 15]
+
+Internet-Draft                    AMMP                      October 2026
+
+
 3.5.  Runtimes Built from Several Components (Informative)
 
    _This subsection is informative.  It contains no requirements._
@@ -833,14 +858,6 @@ Internet-Draft                    AMMP                      October 2026
    Agent boundary.
 
    Some existing obligations are easy to lose when the work is divided:
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 15]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    *  exactly one Result per consumed request, including when an inner
       component fails or never answers (Section 6.1);
@@ -871,23 +888,6 @@ Internet-Draft                    AMMP                      October 2026
    write access may be narrower still: the inbound/ subtree is Runtime-
    owned and MAY be mounted read-only.
 
-   The Volume root's own name is a *deployment choice and is not part of
-   this protocol* — nothing derives from it, and no implementation may
-   depend on it. <volume-root>/ below stands for whatever a deployment
-   calls it.
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -897,6 +897,11 @@ Rapp & Adams              Expires 24 April 2027                [Page 16]
 
 Internet-Draft                    AMMP                      October 2026
 
+
+   The Volume root's own name is a *deployment choice and is not part of
+   this protocol* — nothing derives from it, and no implementation may
+   depend on it. <volume-root>/ below stands for whatever a deployment
+   calls it.
 
    <volume-root>/
      identity.json           # runtime/provisioner: Binding Record (S9)
@@ -941,11 +946,6 @@ Internet-Draft                    AMMP                      October 2026
    present, does not match the Namespace it was found in, and MUST NOT
    use that member to attribute the request.  A Runtime MUST know the
    <agent-id> of every Namespace it serves: from its own configuration
-   or, where its own layout carries it, from the Namespace's path, and
-   MUST NOT take it from anything the Agent writes.  A Runtime that
-   cannot name the Namespace in which it found a Submit Request MUST
-   reject that request rather than accept its agent_id unchecked.
-
 
 
 
@@ -953,6 +953,11 @@ Rapp & Adams              Expires 24 April 2027                [Page 17]
 
 Internet-Draft                    AMMP                      October 2026
 
+
+   or, where its own layout carries it, from the Namespace's path, and
+   MUST NOT take it from anything the Agent writes.  A Runtime that
+   cannot name the Namespace in which it found a Submit Request MUST
+   reject that request rather than accept its agent_id unchecked.
 
    *Isolation is structural.* A Connector scoped to <agent-id>/ cannot
    read another Agent's drafts or Notices.
@@ -997,11 +1002,6 @@ Internet-Draft                    AMMP                      October 2026
       Agent can swap a parent directory for a symlink in between.
       Applying a no-follow flag to the _final_ path component alone does
       not close this gap — it constrains only the last component, not a
-      swapped parent — and rename and directory-creation calls have no
-      no-follow equivalent at all, so a bare "writes do not follow
-      symlinks" requirement is not sufficient on its own.
-
-
 
 
 
@@ -1009,6 +1009,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 18]
 
 Internet-Draft                    AMMP                      October 2026
 
+
+      swapped parent — and rename and directory-creation calls have no
+      no-follow equivalent at all, so a bare "writes do not follow
+      symlinks" requirement is not sufficient on its own.
 
    *  *(b) No-follow while building the chain.* Each directory component
       that goes into that parent chain MUST itself have been opened with
@@ -1036,6 +1040,32 @@ Internet-Draft                    AMMP                      October 2026
          additionally be created with O_EXCL (O_WRONLY|O_CREAT|O_EXCL,
          never O_TRUNC in place of O_EXCL), failing closed on EEXIST.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 19]
+
+Internet-Draft                    AMMP                      October 2026
+
+
       -  *An append-mode or directory-creating write that has no .tmp
          sibling* — audit/log.jsonl is the case this document names —
          cannot use O_EXCL, because the target legitimately already
@@ -1056,15 +1086,6 @@ Internet-Draft                    AMMP                      October 2026
          an existing log at all; requiring nothing there would leave the
          one write this document names that has no .tmp sibling
          unprotected.
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 19]
-
-Internet-Draft                    AMMP                      October 2026
-
 
       Requirement (c) is needed in both of its branches because an Agent
       can pre-plant a symlink at a filename the Runtime is about to
@@ -1093,6 +1114,14 @@ Internet-Draft                    AMMP                      October 2026
    opened object is a regular file through the open descriptor (fstat
    and an S_ISREG test — never a pre-open stat, which is a race), SHOULD
    refuse a file whose link count exceeds 1, and MUST enforce a
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 20]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    deployment-configured per-file size cap (a bounded read) and a per-
    request Sidecar count cap.  The too_large value in the Result
    vocabulary (Section 6.1) presumes that cap: enforcing one is an
@@ -1109,18 +1138,6 @@ Internet-Draft                    AMMP                      October 2026
    which is the sole binding authority.  Nothing else names a blob; a
    Descriptor's filename is display-only, and MUST NOT be used as a
    path.
-
-
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 20]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    *Commit sentinel.* All Sidecar bytes are written — .tmp sibling, then
    rename — *before* req-<id>.json; the JSON file's presence is the only
@@ -1153,6 +1170,14 @@ Internet-Draft                    AMMP                      October 2026
    that depends on its content.  Verify-then-use against a live Agent-
    writable path is a race, not a check.
 
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 21]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    This obligation is what makes the Connector's "MUST NOT delete or
    rewrite a published request" (Section 4.2) a pure well-formedness
    rule: a Runtime MAY treat an observed post-publish change as
@@ -1167,16 +1192,6 @@ Internet-Draft                    AMMP                      October 2026
    bytes in an Agent's Namespace. content_ref is the Runtime's access
    grant, present only for bytes it has published as clean
    (Section 7.2).
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 21]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    *Tree rules.* Every Runtime-owned inbound-class tree is an *origin
    class*: a consumer MUST derive the class of a document from the tree
@@ -1211,6 +1226,14 @@ Internet-Draft                    AMMP                      October 2026
    private state, outside this protocol.  Such state lives in the
    Connector's own storage outside the Volume, or in Connector-owned
    paths under outbound/ not enumerated in the layout tree — which MUST
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 22]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    NOT use the req- prefix, reserved for Submit Requests and their
    Sidecars, so that a Runtime's scan of outbound/ never encounters
    Connector-private state.  Either way, the Runtime neither reads nor
@@ -1226,14 +1249,6 @@ Internet-Draft                    AMMP                      October 2026
    is an identifier, never a name to be parsed, resolved, or matched
    against a repository or path.* Because it is also a path segment in
    an Agent-writable tree, <name> MUST be a single path segment of 1 to
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 22]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    64 characters drawn from lowercase ASCII letters, digits, hyphen and
    underscore, beginning with a letter or digit, so that it names the
    same directory on case-sensitive and case-insensitive filesystems
@@ -1267,6 +1282,14 @@ Internet-Draft                    AMMP                      October 2026
    |                       |           |           |Result is written. |
    |                       |           |           |The Connector MUST |
    |                       |           |           |NOT delete or      |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 23]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    |                       |           |           |rewrite a          |
    |                       |           |           |published request; |
    |                       |           |           |the JSON file's    |
@@ -1282,14 +1305,6 @@ Internet-Draft                    AMMP                      October 2026
    |                       |           |reading the|from max(pending,  |
    |                       |           |matching   |processed,         |
    |                       |           |Result     |results) + 1, so a |
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 23]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    |                       |           |           |Connector that     |
    |                       |           |           |deletes here (or   |
    |                       |           |           |in results/) MUST  |
@@ -1323,6 +1338,14 @@ Internet-Draft                    AMMP                      October 2026
    |                       |           |           |generous: a Result |
    |                       |           |           |deleted before it  |
    |                       |           |           |is read is a lost  |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 24]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    |                       |           |           |verdict.           |
    +-----------------------+-----------+-----------+-------------------+
    | inbound/notices/      |Runtime    |Runtime    |Runtime retention  |
@@ -1338,14 +1361,6 @@ Internet-Draft                    AMMP                      October 2026
    |                       |           |delete per |disappearance of   |
    |                       |           |the        |these artifacts: a |
    |                       |           |optional   |read against a     |
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 24]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    |                       |           |processed/ |missing one        |
    |                       |           |convention,|returns "not       |
    |                       |           |but MUST   |resolved"          |
@@ -1379,6 +1394,14 @@ Internet-Draft                    AMMP                      October 2026
    +-----------------------+-----------+-----------+-------------------+
    | directory.json        |Runtime    |Runtime    |Advisory and       |
    |                       |           |           |Runtime-published  |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 25]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    |                       |           |           |([AMMP-PEER]).  It |
    |                       |           |           |is not read back   |
    |                       |           |           |as authorisation,  |
@@ -1394,13 +1417,6 @@ Internet-Draft                    AMMP                      October 2026
    An Agent's only outbound action is writing an inert request file into
    its Namespace.  The file carries no send capability; the Runtime
    enforces policy before anything leaves.
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 25]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    A Submit Request is written to <volume-root>/<agent-id>/outbound/
    req-<id>.json as a JSON text [RFC8259].  Its Sidecar bytes, if any,
@@ -1434,6 +1450,14 @@ Internet-Draft                    AMMP                      October 2026
      }
    }
 
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 26]
+
+Internet-Draft                    AMMP                      October 2026
+
+
       Figure 2: draft/examples/submit-request.json (illustrative — not
                                  a fixture)
 
@@ -1449,14 +1473,6 @@ Internet-Draft                    AMMP                      October 2026
       string "2".  A Runtime MUST check it before schema validation and
       MUST fail closed on an absent, lower, or higher major
       (Section 10.1).
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 26]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    *  *req_id* (REQUIRED) is *monotonic per Namespace* and MUST NOT be
       reused for the life of the Namespace's outbound/ tree; derive it
@@ -1489,6 +1505,15 @@ Internet-Draft                    AMMP                      October 2026
       is *plain text*; this document defines no alternative body
       representation.
 
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 27]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    *  *draft.reply_to_message_id* (OPTIONAL, nullable) names the message
       this draft replies to, as an [RFC5322] message identifier.  It is
       composed directly into an In-Reply-To: header, which is why it
@@ -1506,14 +1531,6 @@ Internet-Draft                    AMMP                      October 2026
       name, address list, quoted local part, comment, IP literal, or
       folding whitespace.  The schema pins the pattern.  This profile is
       deliberately narrower than [RFC5322], because those excluded forms
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 27]
-
-Internet-Draft                    AMMP                      October 2026
-
-
       are exactly what makes allowlist evaluation non-mechanical;
       internationalized (EAI/SMTPUTF8) addresses are out of scope for
       now and may be added later.  A Runtime MUST reject — with a top-
@@ -1543,6 +1560,16 @@ Internet-Draft                    AMMP                      October 2026
       Connector over the *decoded* bytes it wrote, with sha256 in
       lowercase hexadecimal.
 
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 28]
+
+Internet-Draft                    AMMP                      October 2026
+
+
       There is *no outbound content_ref*. The Runtime re-derives each
       Sidecar's path from req-<id> plus the Descriptor's array index,
       which is the sole binding authority; an Agent-supplied path string
@@ -1561,14 +1588,6 @@ Internet-Draft                    AMMP                      October 2026
 
    A Result is the Runtime's verdict for one consumed Submit Request,
    written to <volume-root>/<agent-id>/outbound/results/<id>.json.
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 28]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    {
      "contract_version": "2",
@@ -1600,6 +1619,13 @@ Internet-Draft                    AMMP                      October 2026
    consumer MUST tolerate members it does not recognize, at every level
    (Section 10.1).
 
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 29]
+
+Internet-Draft                    AMMP                      October 2026
+
+
 6.1.  Field semantics and obligations
 
    *  *The Runtime writes exactly one Result per Submit Request it
@@ -1616,15 +1642,6 @@ Internet-Draft                    AMMP                      October 2026
    *  *Any policy miss — allowlist, rate limit, DLP hold, halt — MUST
       produce queued_for_human.* A Runtime MUST NOT send such a request,
       and MUST NOT drop it without a Result.
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 29]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    *  *accepted* means the provider accepted the message for relay.
       Downstream delivery or quarantine is out of the Runtime's hands
@@ -1656,6 +1673,15 @@ Internet-Draft                    AMMP                      October 2026
    *  *recipients* (OPTIONAL) records the recipient set the Runtime
       actually transmitted to.
 
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 30]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    *  *message_id* (OPTIONAL, nullable) is the [RFC5322] message
       identifier the Runtime assigned to the composed message.
 
@@ -1674,14 +1700,6 @@ Internet-Draft                    AMMP                      October 2026
       equal the entry's own position in the array* — contiguous, unique,
       and covering 0 through n-1 exactly once.  Array position is the
       binding authority for attachments in both directions
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 30]
-
-Internet-Draft                    AMMP                      October 2026
-
-
       (Section 4.1).  This constraint is not expressible in JSON Schema
       and is enforced by the conformance gate as a named post-check
       rather than by the schema (Appendix G).
@@ -1702,24 +1720,6 @@ Internet-Draft                    AMMP                      October 2026
    NOT write a Notice for it, and logs it on its own side instead.  The
    Notice is a _pointer and summary_; the body is fetched on demand from
    a separate spooled artifact (Section 7.3) and is *untrusted content*.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -4435,6 +4435,10 @@ Internet-Draft                    AMMP                      October 2026
       builds on.  An implementation that does not support the profile is
       unaffected.
 
+   *  *The Volume is framed as a trust boundary.* Section 3.3 now says
+      that the Volume is not a queue, what scale the design serves, and
+      why ingest is by copy.  No requirement changes.
+
 Authors' Addresses
 
    Daniel Rapp
@@ -4445,10 +4449,6 @@ Authors' Addresses
    J. Trent Adams
    Proofpoint, Inc.
    Email: tadams@proofpoint.com
-
-
-
-
 
 
 

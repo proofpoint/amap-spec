@@ -595,6 +595,19 @@ does not treat "it is just a directory" as a simplification. <xref target="sec-4
 states the path, open, copy, and concurrency discipline a Runtime observes
 in exchange for the medium's advantages, and <xref target="sec-11"/> revisits each as a
 threat.</t>
+        <t><strong>A trust boundary, not a queue.</strong> The Volume is where a
+trusted party meets a hostile writer (<xref target="sec-11"/>). The filesystem
+is used for two things it enforces: the mount confines each Agent to its own
+Namespace, and an atomic rename decides when a document becomes visible. It is
+not a transport or a message queue, and throughput is not a goal. The design
+serves one Namespace per Agent, at about the rate at which a person sends and
+receives mail; a deployment grows by adding Agents, not by deepening a
+Namespace or adding readers to it. Ingest shows the difference. The Agent can
+still write to a file it created after the Runtime has checked it, through a
+descriptor it kept open or a second link it made beforehand. Moving or
+hard-linking the file changes its name, not the Agent's access to its bytes, so
+the Runtime acts only on a private copy (<xref target="sec-4-1"/>). At this
+scale one drainer per Namespace is enough, and a copy costs little.</t>
       </section>
       <section anchor="sec-3-4">
         <name>Relationship to Other Agent Protocols (Informative)</name>
@@ -3826,6 +3839,11 @@ considerations and the registration of the two header fields the profile
 defines, moved to <xref target="AMMP-PEER"/> without change to their
 requirements. This document keeps the Volume rules a profile builds on. An
 implementation that does not support the profile is unaffected.</t>
+        </li>
+        <li>
+          <t><strong>The Volume is framed as a trust boundary.</strong>
+<xref target="sec-3-3"/> now says that the Volume is not a queue, what scale
+the design serves, and why ingest is by copy. No requirement changes.</t>
         </li>
       </ul>
     </section>
