@@ -9,17 +9,11 @@
 # (2026-09-24), recorded but not yet reasoned about (115 remain at
 # draft-rapp-ammp-00, where every sentence the revision reworded was given its
 # real class; 101 remain after the -01 revision moved the Peer Directory's 12
-# to the companion, classified). Classify them — fixture,
+# to the companion, classified; 78 after the -01 rewrite of Volume Layout gave
+# each sentence it reworded its real class). Classify them — fixture,
 # operational or informative — as they are reviewed; that is how this file
 # earns its keep. Never add an unclassified entry: a new sentence gets its real
 # class when it lands.
-[[sentence]]
-id = "085f5ab1ac02"
-section = "sec-4"
-class = "unclassified"
-baseline = true
-text = "Within that Namespace, write access may be narrower still: the inbound/ subtree is Runtime-owned and MAY be mounted read-only."
-
 [[sentence]]
 id = "1984d7dfd72d"
 section = "sec-4-1"
@@ -35,13 +29,6 @@ baseline = true
 text = "Readers MUST ignore *.tmp entries."
 
 [[sentence]]
-id = "d7abb5420b0f"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "Each side MUST ensure single-instance operation over a Namespace by a mechanism outside this protocol, such as an OS-level lock held for the process lifetime."
-
-[[sentence]]
 id = "147b9121c88b"
 section = "sec-4-1"
 class = "unclassified"
@@ -49,151 +36,11 @@ baseline = true
 text = "A Runtime MUST NOT run two concurrent drains of one Namespace, and a Connector MUST NOT run two concurrent writers into one."
 
 [[sentence]]
-id = "14862fff42dc"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "An identifier taken from a file's contents — a req_id member in a request body, for instance — MUST NOT determine a write path."
-
-[[sentence]]
-id = "7c543ab207dd"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "Every write, rename, directory creation, or archive move into or within a Namespace MUST satisfy all three of the following conjunctively."
-
-[[sentence]]
-id = "37a939cdf8d5"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "Each directory component that goes into that parent chain MUST itself have been opened with O_NOFOLLOW|O_DIRECTORY at the moment it was added to the pinned chain."
-
-[[sentence]]
-id = "7dc23866d0ba"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "The final path component MUST NOT be followed if a symlink exists at that name: the open MUST carry O_NOFOLLOW and MUST fail closed on ELOOP rather than writing through whatever the name currently resolves to."
-
-[[sentence]]
-id = "54842e29e635"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "A newly created file — the .tmp sibling the atomicity rule above already requires, and any Sidecar blob — MUST additionally be created with O_EXCL (O_WRONLY|O_CREAT|O_EXCL, never O_TRUNC in place of O_EXCL), failing closed on EEXIST."
-
-[[sentence]]
-id = "6e819deb910e"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "It MUST instead open with O_NOFOLLOW|O_APPEND|O_NONBLOCK (or use mkdirat with the parent pinned per (b)), MUST NOT block on a special file, and MUST verify through the resulting descriptor (fstat, never a pre-open stat) that the object is a regular file it may append to; it SHOULD refuse a target whose link count exceeds 1."
-
-[[sentence]]
-id = "675e4a50d944"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "When the Runtime opens any path the Agent can influence — every req-<id>.json, every Sidecar ordinal, and, in a deployment that leaves inbound/ writable, anything it later reads back from there — it MUST open without following symbolic links at any component (per-component O_NOFOLLOW, or an equivalently pinned directory-descriptor walk from the Namespace root, matching the write-side rule above), MUST NOT block on a special file (a non-blocking open), MUST verify that the opened object is a regular file through the open descriptor (fstat and an S_ISREG test — never a pre-open stat, which is a race), SHOULD refuse a file whose link count exceeds 1, and MUST enforce a deployment-configured per-file size cap (a bounded read) and a per-request Sidecar count cap."
-
-[[sentence]]
-id = "78b1f9c5e8b2"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "A Connector's one Agent-influenceable read path — resolving a notice_id to inbound/messages/notice-<id>.json — MUST be built only from a pattern-validated notice_id (the schemas pin the pattern) and MUST confine resolution to the Connector's own inbound/ tree ()."
-
-[[sentence]]
-id = "3567af1c1446"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "The Runtime MUST verify that every referenced ordinal exists and MUST re-verify size and digest before acting on the request, against the snapshot it took at ingest (below), never against the live path."
-
-[[sentence]]
-id = "24f7a56c4dfb"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "Before validating, evaluating policy on, or composing from any Agent-authored artifact — req-<id>.json and every Sidecar ordinal — the Runtime MUST copy the bytes into Runtime-private Staging and MUST act only on that private copy."
-
-[[sentence]]
-id = "26e19e7fc058"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "All checks — schema validation, recipient policy, size and sha256 verification — and all message composition MUST run over that snapshot, and the Runtime MUST NOT re-read any Agent-writable path after a decision that depends on its content."
-
-[[sentence]]
-id = "a180a0381222"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "This obligation is what makes the Connector's \"MUST NOT delete or rewrite a published request\" () a pure well-formedness rule: a Runtime MAY treat an observed post-publish change as malformed, but no safety property depends on the Connector honoring immutability — which is what the invariant of requires."
-
-[[sentence]]
 id = "3f9ea9bb8815"
 section = "sec-4-1"
 class = "unclassified"
 baseline = true
 text = "The Runtime MUST NOT place non-clean bytes in an Agent's Namespace. content_ref is the Runtime's access grant, present only for bytes it has published as clean ()."
-
-[[sentence]]
-id = "553979be8d2e"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "A Runtime MAY expose it to the sandbox read-only — for instance as a read-only mount, which is the mechanism that actually makes a delivered Notice unforgeable, since file permission bits do not bind a same-uid Agent, which can change a mode it owns."
-
-[[sentence]]
-id = "6e0e18a01716"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "A Connector MUST NOT require write access anywhere under inbound/: it MUST start, relay Notices, and resolve bodies when every write, rename, and directory creation under inbound/ fails. inbound/notices/processed/ is OPTIONAL — a conventional archive location a Connector MAY use only where a deployment leaves inbound writable; nothing on either side may depend on its existence or its contents."
-
-[[sentence]]
-id = "acaa46cdf4f4"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "A Runtime that reads the directory MUST treat <name> as opaque — it is an identifier, never a name to be parsed, resolved, or matched against a repository or path."
-
-[[sentence]]
-id = "9a63a8047234"
-section = "sec-4-1"
-class = "unclassified"
-baseline = true
-text = "An outcome is a statement by the receiving side about what it did with a Notice; a party MUST NOT treat an outcome as proof of delivery or of non-delivery, and the Runtime's own delivery record is authoritative over it ()."
-
-[[sentence]]
-id = "99797338f56a"
-section = "sec-4-2"
-class = "unclassified"
-baseline = true
-text = "The Connector MUST NOT delete or rewrite a published request; the JSON file's presence is the commit signal, and un-publishing is unspecified."
-
-[[sentence]]
-id = "8f118c15e3e5"
-section = "sec-4-2"
-class = "unclassified"
-baseline = true
-text = "Caveat: derives req_id from max(pending, processed, results) + 1, so a Connector that deletes here (or in results/) MUST preserve req_id monotonicity by other durable means, such as its own counter."
-
-[[sentence]]
-id = "7557f2d40ac6"
-section = "sec-4-2"
-class = "unclassified"
-baseline = true
-text = "Correspondingly, a Runtime MUST NOT rely on processed/ contents as durable state (for deduplication, say) — the Connector may delete there, and the Runtime's own record lives outside this protocol."
-
-[[sentence]]
-id = "37c57ea1f54e"
-section = "sec-4-2"
-class = "unclassified"
-baseline = true
-text = "No signal in this protocol tells the Runtime that a Connector has read a verdict, so Runtime-side deletion SHOULD be age-based and generous: a Result deleted before it is read is a lost verdict."
 
 [[sentence]]
 id = "151ad7e8ac0c"
@@ -687,13 +534,6 @@ baseline = true
 text = "It MUST also confirm that any Binding Record it writes satisfies the valid identity-* shape."
 
 [[sentence]]
-id = "810e7f6e77ee"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "MUST uphold the filesystem and policy obligations of Sections through that no document validator can observe. lists them explicitly as what a green fixture run does not prove, and they are obligations of the class regardless — write-side path discipline (the conjunctive parent-chain-pinning, no-follow-while-building, and non-following-final-component rule), ingest by copy, read-side open discipline, and single-writer/single-drainer chief among them."
-
-[[sentence]]
 id = "9cb9945556a1"
 section = "sec-10-3"
 class = "unclassified"
@@ -736,81 +576,11 @@ baseline = true
 text = "MUST demonstrate its producing side by confirming that its own emitted requests satisfy the same schema the suite's valid request-* fixtures satisfy, and MUST uphold the write-ordering, atomicity, and read-discipline obligations of , which the fixtures cannot check."
 
 [[sentence]]
-id = "ace0041a313e"
-section = "sec-4-1"
-class = "operational"
-note = "Proposed 2026-10-07. Runtime behaviour on a request it cannot attribute: no document shows it. Check: place a request carrying agent_id where the Runtime has no name for the Namespace and confirm a rejected Result."
-text = "A Runtime that cannot name the Namespace in which it found a Submit Request MUST reject that request rather than accept its agent_id unchecked."
-
-[[sentence]]
-id = "9eda82711925"
-section = "sec-4-1"
-class = "operational"
-note = "Proposed 2026-10-07. A directory name, not a document member, so no schema or fixture can pin it. Check: the Connector's chosen id matches ^[a-z0-9][a-z0-9_-]{0,63}$."
-text = "Because it is also a path segment in an Agent-writable tree, <name> MUST be a single path segment of 1 to 64 characters drawn from lowercase ASCII letters, digits, hyphen and underscore, beginning with a letter or digit, so that it names the same directory on case-sensitive and case-insensitive filesystems alike."
-
-[[sentence]]
 id = "fb781db6c125"
 section = "sec-4-1"
 class = "operational"
 note = "Where a Runtime gets each Namespace's name is configuration and layout, invisible to a document validator. Check: start the Runtime without a name source and confirm it refuses to start or rejects requests. Reworded for draft-rapp-ammp-00 (never -> MUST NOT)."
 text = "A Runtime MUST know the <agent-id> of every Namespace it serves: from its own configuration or, where its own layout carries it, from the Namespace's path, and MUST NOT take it from anything the Agent writes."
-
-[[sentence]]
-id = "502af2f588f3"
-section = "sec-4-1"
-class = "operational"
-note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: write-side path discipline, leg (a), descriptor pinning."
-text = "The write resolves its full parent chain through pinned directory descriptors from the Namespace root — openat, mkdirat, renameat off a descriptor the Runtime opened once per Namespace — and MUST NOT re-resolve a path string for the act itself."
-
-[[sentence]]
-id = "c98c3752a593"
-section = "sec-4-1"
-class = "operational"
-note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: the filename never-a-path invariant."
-text = "Nothing else names a blob; a Descriptor's filename is display-only, and MUST NOT be used as a path."
-
-[[sentence]]
-id = "68a271ece93f"
-section = "sec-4-1"
-class = "operational"
-note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: inbound Sidecar directories keyed on the Runtime-minted notice identifier."
-text = "A Runtime MUST NOT name one after the provider message.id."
-
-[[sentence]]
-id = "7de705eab8d3"
-section = "sec-4-1"
-class = "operational"
-note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: the body spool keyed on the notice identifier, a filesystem name no document shows."
-text = "The same rule extends to the body artifact: inbound/messages/notice-<id>.json MUST be keyed on the notice identifier, and MUST NOT be keyed on message.id."
-
-[[sentence]]
-id = "412fad9fa81f"
-section = "sec-4-1"
-class = "operational"
-note = "Tree rules: how a consumer derives class and keys state, and how writers mint, are behaviour; per-tree content_ref confinement for the peer tree is also pinned by invalid/peer-attachment-ref-index-mismatch.json."
-text = "Every Runtime-owned inbound-class tree is an origin class: a consumer MUST derive the class of a document from the tree it was read from, and MUST NOT derive it from any member of the document. notice_id uniqueness is per tree, and where a tree has more than one writer each MUST mint so that cross-writer collision is negligible — at least 128 bits of entropy under the identifier character set, or a writer-specific prefix — and a consumer keying state across trees MUST include the tree in that key. content_ref resolves only within the notices/ directory of the tree the enclosing document was read from."
-
-[[sentence]]
-id = "19764099b262"
-section = "sec-4-1"
-class = "operational"
-note = "Write authority per tree is structural; checked by the write probe of the peer-origin profile, not by a document."
-text = "Write authority per tree is distinct and MUST be structurally enforced; it MUST NOT depend on configuration the writer itself reads. inbound/ is the one tree the core protocol defines; a profile, such as the peer-origin profile of , MAY define others."
-
-[[sentence]]
-id = "06df2092ab15"
-section = "sec-4-1"
-class = "operational"
-note = "Where a Connector keeps private state is filesystem layout, invisible to a document validator."
-text = "Such state lives in the Connector's own storage outside the Volume, or in Connector-owned paths under outbound/ not enumerated in the layout tree — which MUST NOT use the req- prefix, reserved for Submit Requests and their Sidecars, so that a Runtime's scan of outbound/ never encounters Connector-private state."
-
-[[sentence]]
-id = "21f090a09837"
-section = "sec-4-1"
-class = "operational"
-note = "A directory name chosen once and kept across renames: stability over time is invisible to a document validator."
-text = "Outbound extension space. outbound/ext/<name>/ is a Connector-owned side channel, one directory per <name>, that a Runtime MAY read by out-of-band agreement. <name> is a stable Connector id: the Connector chooses it once, and it MUST NOT change when the Connector's repository, package, or deployment is renamed or moved."
 
 [[sentence]]
 id = "94004fdef5c0"
@@ -974,3 +744,178 @@ section = "sec-9-1"
 class = "operational"
 note = "What a Runtime consults when it enforces is behaviour no document shows."
 text = "This record grants nothing, and a Runtime MUST NOT consult it for enforcement."
+
+[[sentence]]
+id = "f37e4469507b"
+section = "sec-4"
+class = "informative"
+note = "A permission; it asks nothing checkable of an implementer. The Connector side is the read-only inbound check of the Conformance section."
+text = "The inbound/ subtree is Runtime-owned and MAY be mounted read-only."
+
+[[sentence]]
+id = "1938971e5823"
+section = "sec-4-1"
+class = "operational"
+note = "Runtime behaviour on a request it cannot attribute: no document shows it. Check: place a request carrying agent_id where the Runtime has no name for the Namespace and confirm a rejected Result. Reworded for draft-rapp-ammp-01."
+text = "A Runtime that cannot name the Namespace in which it found a Submit Request MUST reject that request."
+
+[[sentence]]
+id = "42b1da6c7f8b"
+section = "sec-4-1"
+class = "operational"
+note = "Which identifier names a write path is Runtime behaviour no document shows. Check: submit a request whose req_id member differs from its filename and confirm the Result is written under the filename identifier."
+text = "An identifier taken from a file's contents MUST NOT determine a write path."
+
+[[sentence]]
+id = "d5a8c7264ed6"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: write-side path discipline. Check: plant a symbolic link in place of a Namespace directory and at a predictable Runtime-written name, and confirm no write lands through either."
+text = "Every write, rename, directory creation, or archive move a Runtime makes into or within a Namespace MUST reach the object the Runtime resolved from the Namespace root, following no symbolic link at any path component at the moment of the act ()."
+
+[[sentence]]
+id = "0018b627d66d"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: write-side path discipline (create new). Check: pre-create a file or a link at the name of a .tmp sibling and confirm the write fails."
+text = "A file the Runtime creates, including each .tmp sibling and each Sidecar blob, MUST be new: if anything already exists at that name, the write MUST fail."
+
+[[sentence]]
+id = "50f752e8e17d"
+section = "sec-4-1"
+class = "operational"
+note = "Write-side path discipline for the one append target. Check: replace audit/log.jsonl with a FIFO and confirm the drain neither blocks nor writes to it."
+text = "Where the Runtime appends to an existing file, as it does to audit/log.jsonl, it MUST write only to a regular file and MUST NOT block on a special file found there, and it SHOULD refuse a file with more than one link."
+
+[[sentence]]
+id = "077ebce8565b"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: read-side open discipline. Check: replace a request or a Sidecar with a symbolic link, a FIFO and a second hard link in turn, and confirm the Runtime refuses each without blocking."
+text = "When a Runtime opens a path the Agent can influence — every req-<id>.json, every Sidecar ordinal, and, where inbound/ is writable, anything it reads back from there — it MUST NOT follow a symbolic link at any path component, MUST NOT block on a special file, and MUST read only a regular file, judged on the object it opened; it SHOULD refuse a file with more than one link."
+
+[[sentence]]
+id = "32ca35df3273"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: caps. Check: submit an over-size Sidecar, and more Sidecars than the cap, and confirm neither is read in full."
+text = "It MUST enforce a deployment-configured per-file size cap and per-request Sidecar count cap."
+
+[[sentence]]
+id = "58edea7d6b02"
+section = "sec-4-1"
+class = "operational"
+note = "Connector read behaviour. Check: a notice_id outside the pinned pattern, or one naming a path outside the inbound tree, is not resolved."
+text = "A Connector's one Agent-influenceable read path — resolving a notice_id to inbound/messages/notice-<id>.json — MUST be built only from a pattern-validated notice_id and MUST confine resolution to the Connector's own inbound/ tree ()."
+
+[[sentence]]
+id = "eb94bdc7c48a"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: the filename never-a-path invariant."
+text = "A Descriptor's filename is display-only, and MUST NOT be used as a path."
+
+[[sentence]]
+id = "6f9d4cb49341"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: Sidecar file existence and size_bytes/sha256 matching the bytes. Check: publish a request with a missing ordinal, or a wrong digest, and confirm it is rejected."
+text = "Before acting on a request, the Runtime MUST verify on its private copy (below) that every referenced ordinal exists with the declared size and digest."
+
+[[sentence]]
+id = "32ae506740e3"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: inbound Sidecar directories, and the body spool, keyed on the Runtime-minted notice identifier."
+text = "A Runtime MUST key each inbound Sidecar directory and each inbound/messages/notice-<id>.json on the notice identifier it minted, and MUST NOT key either on the provider message.id, which is external and not character-set-safe ()."
+
+[[sentence]]
+id = "1c5d3ff871c9"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: ingest by copy."
+text = "Before validating, evaluating policy on, or composing from any Agent-authored artifact — req-<id>.json and every Sidecar ordinal — the Runtime MUST copy the bytes into Staging and MUST perform every check, including size and sha256 verification, and all composition on that copy alone."
+
+[[sentence]]
+id = "f80abbe1823d"
+section = "sec-4-1"
+class = "operational"
+note = "Tree rules: how a consumer derives class and keys state, and how writers mint, are behaviour; per-tree content_ref confinement for the peer tree is also pinned by invalid/peer-attachment-ref-index-mismatch.json."
+text = "Every Runtime-owned inbound-class tree is an origin class: a consumer MUST derive the class of a document from the tree it was read from, and MUST NOT derive it from any member of the document. notice_id uniqueness is per tree; where a tree has more than one writer, each MUST mint so that a collision between writers is negligible, and a consumer keying state across trees MUST include the tree in that key. content_ref resolves only within the notices/ directory of the tree the enclosing document was read from."
+
+[[sentence]]
+id = "d5c40828447a"
+section = "sec-4-1"
+class = "operational"
+note = "Write authority per tree is structural; checked by the write probe of the peer-origin profile, not by a document."
+text = "Write authority per tree is distinct and MUST be structurally enforced; it MUST NOT depend on configuration the writer itself reads. inbound/ is the one tree the core protocol defines; a profile, such as , MAY define others."
+
+[[sentence]]
+id = "bc8f8ab528a9"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: connector tolerance of a read-only inbound tree; the prescribed check is in the Conformance section."
+text = "A Connector MUST NOT require write access anywhere under inbound/: it MUST start, relay Notices, and resolve bodies when every write, rename, and directory creation under inbound/ fails. inbound/notices/processed/ is an OPTIONAL archive a Connector MAY use only where a deployment leaves inbound writable; nothing on either side may depend on it."
+
+[[sentence]]
+id = "6c9a85c4745f"
+section = "sec-4-1"
+class = "operational"
+note = "Where a Connector keeps private state is filesystem layout, invisible to a document validator."
+text = "A Connector that keeps such state under outbound/ MUST NOT use a name beginning req-, which is reserved for Submit Requests and their Sidecars."
+
+[[sentence]]
+id = "37c6951faa41"
+section = "sec-4-1"
+class = "operational"
+note = "A directory name, chosen once and kept across renames, and treated as opaque by a Runtime: none of it is a document member. Check: the Connector chosen id matches ^[a-z0-9][a-z0-9_-]{0,63}$."
+text = "Outbound extension space. outbound/ext/<name>/ is a Connector-owned side channel that a Runtime MAY read by out-of-band agreement. <name> is a stable Connector id: it MUST NOT change when the Connector's repository, package, or deployment is renamed or moved, and a Runtime that reads the directory MUST treat it as opaque, never as a name to parse or to match against a repository or path. <name> MUST be a single path segment of 1 to 64 characters drawn from lowercase ASCII letters, digits, hyphen and underscore, beginning with a letter or digit."
+
+[[sentence]]
+id = "7dc2767b2a51"
+section = "sec-4-1"
+class = "operational"
+note = "How a party weighs an outcome against the Runtime delivery record is behaviour; no document shows it."
+text = "A Connector's per-Notice outcome file there states what the receiving side did with a Notice; a party MUST NOT treat an outcome as proof of delivery or of non-delivery, and the Runtime's own delivery record is authoritative over it ()."
+
+[[sentence]]
+id = "b098b6613d8a"
+section = "sec-4-2"
+class = "operational"
+note = "Deletion rights are filesystem behaviour."
+text = "The Connector MUST NOT delete or rewrite a published request; un-publishing is unspecified."
+
+[[sentence]]
+id = "400f609245e8"
+section = "sec-4-2"
+class = "informative"
+note = "A permission; it asks nothing checkable of an implementer."
+text = "A Runtime MAY treat a request changed after publication as malformed."
+
+[[sentence]]
+id = "58fbe7b929f3"
+section = "sec-4-2"
+class = "operational"
+note = "req_id reuse is state across the life of a Namespace; one document cannot show it."
+text = "A Connector that deletes here or in results/ MUST NOT thereby reuse a req_id ()."
+
+[[sentence]]
+id = "c2282e23cebd"
+section = "sec-4-2"
+class = "operational"
+note = "What a Runtime keeps as durable state is behaviour no document shows."
+text = "A Runtime MUST NOT rely on processed/ as durable state (for deduplication, say), since the Connector may delete there."
+
+[[sentence]]
+id = "2ddec27c764a"
+section = "sec-4-2"
+class = "operational"
+note = "Deletion rights are filesystem behaviour; the retention age is deployment policy."
+text = "Runtime-side deletion SHOULD be age-based and generous: nothing tells the Runtime that a Result has been read, and one deleted unread is a lost verdict."
+
+[[sentence]]
+id = "98b723a602db"
+section = "sec-10-3"
+class = "operational"
+note = "The class obligations no validator can observe; each is checked as the note on its own sentence says."
+text = "MUST uphold the filesystem and policy obligations of Sections through that no document validator can observe. lists them explicitly as what a green fixture run does not prove, and they are obligations of the class regardless — write-side path discipline, ingest by copy, read-side discipline, and single-writer/single-drainer chief among them."

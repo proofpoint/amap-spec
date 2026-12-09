@@ -704,14 +704,11 @@ lanes.</t>
     </section>
     <section anchor="sec-4">
       <name>Volume Layout</name>
-      <t>The Runtime owns the Volume and mounts each Agent's Namespace into that
-Agent's sandbox. A Connector has access <strong>only</strong> within its own
-<tt>&lt;agent-id&gt;/</tt>, and only to the paths below. Within that Namespace, write
-access may be narrower still: the <tt>inbound/</tt> subtree is Runtime-owned and MAY
+      <t>The Runtime owns the Volume. A Connector has access <strong>only</strong> within its own
+<tt>&lt;agent-id&gt;/</tt>, and only to the paths below. The <tt>inbound/</tt> subtree is Runtime-owned and MAY
 be mounted read-only.</t>
-      <t>The Volume root's own name is a <strong>deployment choice and is not part of this
-protocol</strong> — nothing derives from it, and no implementation may depend on
-it. <tt>&lt;volume-root&gt;/</tt> below stands for whatever a deployment calls it.</t>
+      <t><tt>&lt;volume-root&gt;</tt> is a deployment's name for the Volume root;
+nothing in this protocol derives from it.</t>
       <figure anchor="ex-volume-layout">
         <name>Volume layout (illustrative — not a fixture)</name>
         <sourcecode type="text"><![CDATA[
@@ -724,10 +721,8 @@ it. <tt>&lt;volume-root&gt;/</tt> below stands for whatever a deployment calls i
                              #   ordinals 0 1 2 ...
       results/<id>.json      # runtime -> agent: verdict for req <id>
       processed/req-<id>.json  # runtime: consumed requests
-      ext/<name>/            # connector-owned side channel a
-                             #   runtime MAY read by out-of-band
-                             #   agreement; <name> is a STABLE,
-                             #   opaque connector id
+      ext/<name>/            # connector-owned side channel;
+                             #   <name> is a stable connector id
     inbound/
       notices/notice-<id>.json  # runtime -> agent: delivered event
       notices/<notice-id>.attachments/  # bytes asserted clean,
@@ -743,248 +738,109 @@ it. <tt>&lt;volume-root&gt;/</tt> below stands for whatever a deployment calls i
       log.jsonl              # runtime: append-only action log
 ]]></sourcecode>
       </figure>
-      <t>There is exactly one inbound Sidecar directory —
-<tt>inbound/notices/&lt;notice-id&gt;.attachments/</tt> — and both a Deliver Notice's and
-an Inbound Message's <tt>content_ref</tt> resolve there. No second, message-specific
-Sidecar directory exists.</t>
       <section anchor="sec-4-1">
         <name>Obligations</name>
-        <t><strong>Attribution by Namespace.</strong> <tt>&lt;agent-id&gt;</tt> is assigned by the Runtime, not
-declared by the Agent. Attribution is <em>the Namespace a file arrived in</em>; an
-<tt>agent_id</tt> member inside the file is a cross-check only. A Runtime MUST reject a Submit Request whose
+        <t><strong>Attribution by Namespace.</strong> Attribution is <em>the Namespace a file
+arrived in</em>. A Runtime MUST reject a Submit Request whose
 <tt>agent_id</tt>, when present, does not match the Namespace it was found in, and
 MUST NOT use that member to attribute the request. A Runtime MUST know the
 <tt>&lt;agent-id&gt;</tt> of every Namespace it serves: from its own configuration
 or, where its own layout carries it, from the Namespace's path, and MUST NOT
-take it from anything the Agent writes. A Runtime that cannot name the Namespace in
-which it found a Submit Request MUST reject that request rather than accept
-its <tt>agent_id</tt> unchecked.</t>
-        <t><strong>Isolation is structural.</strong> A Connector scoped to <tt>&lt;agent-id&gt;/</tt> cannot read
-another Agent's drafts or Notices.</t>
+take it from anything the Agent writes. A Runtime that cannot name the
+Namespace in which it found a Submit Request MUST reject that request.</t>
         <t><strong>All writes are atomic.</strong> Every artifact in the tree above is published by
-writing a <tt>.tmp</tt> sibling and then renaming it into place (<tt>os.replace</tt> or the
-equivalent). Readers MUST ignore <tt>*.tmp</tt> entries.</t>
-        <t><strong>Single writer, single drainer.</strong> At any moment a Namespace has exactly one
-Connector instance writing <tt>outbound/</tt> and exactly one Runtime instance
-draining it. Every concurrency-sensitive rule in this document — the atomic
-<tt>.tmp</tt>-then-rename discipline above, the commit sentinel below, and the
-derivation of <tt>req_id</tt> from <tt>max(pending, processed, results) + 1</tt>
-(<xref target="sec-5-1"/>) — is sound only under that assumption and provides no mutual
-exclusion of its own. Each side MUST ensure single-instance operation over a
-Namespace by a mechanism outside this protocol, such as an OS-level lock
-held for the process lifetime. A Runtime MUST NOT run two concurrent drains
-of one Namespace, and a Connector MUST NOT run two concurrent writers into
-one. Behavior under violation is unspecified: duplicated delivery, clobbered
-published requests, and false verdicts are all reachable.</t>
+writing a <tt>.tmp</tt> sibling and then renaming it into place. Readers MUST ignore <tt>*.tmp</tt> entries.</t>
+        <t><strong>Single writer, single drainer.</strong> A Runtime MUST NOT run two
+concurrent drains of one Namespace, and a Connector MUST NOT run two
+concurrent writers into one. Behavior under violation is unspecified
+(<xref target="sec-11-4"/>).</t>
         <t><strong>Filename identifiers are the authority for paths.</strong> An identifier taken
-from a file's <em>contents</em> — a <tt>req_id</tt> member in a request body, for
-instance — MUST NOT determine a write path. The Runtime derives identifiers
+from a file's <em>contents</em> MUST NOT determine a write path. The Runtime derives identifiers
 from the validated filename, on a restricted character set.</t>
-        <t><strong>Write-side path discipline.</strong> Every write, rename, directory creation, or
-archive move into or within a Namespace MUST satisfy all three of the
-following <strong>conjunctively</strong>. Each closes a distinct gap the other two leave
-open, and none is sufficient alone.</t>
-        <ul spacing="normal">
-          <li>
-            <t><strong>(a) Full parent-chain pinning.</strong> The write resolves its full parent
-chain through pinned directory descriptors from the Namespace root —
-<tt>openat</tt>, <tt>mkdirat</tt>, <tt>renameat</tt> off a descriptor the Runtime opened once
-per Namespace — and MUST NOT re-resolve a path string for the act itself. A
-path-based containment check followed by a path-based act is a race, not a
-check: the parent directory the check inspected and the parent directory
-the act touches are not guaranteed to be the same object, because the
-Agent can swap a parent directory for a symlink in between. Applying a
-no-follow flag to the <em>final</em> path component alone does not close this gap
-— it constrains only the last component, not a swapped parent — and
-rename and directory-creation calls have no no-follow equivalent at all,
-so a bare "writes do not follow symlinks" requirement is not sufficient on
-its own.</t>
-          </li>
-          <li>
-            <t><strong>(b) No-follow while building the chain.</strong> Each directory component that
-goes into that parent chain MUST itself have been opened with
-<tt>O_NOFOLLOW|O_DIRECTORY</tt> at the moment it was added to the pinned chain. A
-descriptor counts as pinned only if the open that produced it refused to
-follow a symlink at that step. Requirement (a) without this is equally
-insufficient, and the gap is the symmetric one: nothing otherwise stops
-the Runtime from <em>acquiring</em> a "pinned" descriptor by following an
-Agent-planted symlink in the first place — the Agent replaces a Namespace
-subdirectory with a symlink before the Runtime's once-per-Namespace open,
-or before a later re-open after a restart — and a descriptor obtained that
-way is pinned to the wrong object, so every write built off it inherits
-the redirection no matter how faithfully (a) is followed from there.</t>
-          </li>
-          <li>
-            <t><strong>(c) Non-following final component.</strong> The final path component MUST NOT
-be followed if a symlink exists at that name: the open MUST carry
-<tt>O_NOFOLLOW</tt> and MUST fail closed on <tt>ELOOP</tt> rather than writing through
-whatever the name currently resolves to. Two cases differ in what else
-they require, and both are covered:
-            </t>
-            <ul spacing="normal">
-              <li>
-                <t><strong>A newly created file</strong> — the <tt>.tmp</tt> sibling the atomicity rule above
-already requires, and any Sidecar blob — MUST additionally be created
-with <tt>O_EXCL</tt> (<tt>O_WRONLY|O_CREAT|O_EXCL</tt>, never <tt>O_TRUNC</tt> in place of
-<tt>O_EXCL</tt>), failing closed on <tt>EEXIST</tt>.</t>
-              </li>
-              <li>
-                <t><strong>An append-mode or directory-creating write that has no <tt>.tmp</tt>
-sibling</strong> — <tt>audit/log.jsonl</tt> is the case this document names — cannot
-use <tt>O_EXCL</tt>, because the target legitimately already exists. It MUST
-instead open with <tt>O_NOFOLLOW|O_APPEND|O_NONBLOCK</tt> (or use <tt>mkdirat</tt>
-with the parent pinned per (b)), MUST NOT block on a special file, and
-MUST verify through the resulting descriptor (<tt>fstat</tt>, never a pre-open
-<tt>stat</tt>) that the object is a regular file it may append to; it SHOULD
-refuse a target whose link count exceeds 1. The non-blocking open is
-load-bearing and is not a performance concern: <tt>O_NOFOLLOW</tt> does not
-apply to a FIFO — a FIFO is not a symlink — and opening one for writing
-blocks until a reader appears, so without <tt>O_NONBLOCK</tt> the <tt>fstat</tt> is
-never reached and an Agent that plants a FIFO at this name stalls the
-drain indefinitely. The first branch's <tt>O_EXCL</tt> refuses that case on its
-own; the second branch has no <tt>O_EXCL</tt> to lean on and states it
-explicitly. Requiring <tt>O_EXCL</tt> in the second branch would forbid
-appending to an existing log at all; requiring nothing there would leave
-the one write this document names that has no <tt>.tmp</tt> sibling
-unprotected.</t>
-              </li>
-            </ul>
-            <t>
-Requirement (c) is needed in both of its branches because an Agent can
-pre-plant a symlink at a filename the Runtime is about to write. <tt>req_id</tt>
-is Agent-chosen, and every Runtime-written filename in the layout tree
-above — <tt>results/&lt;id&gt;.json</tt>, the <tt>.tmp</tt> sibling of <tt>processed/req-&lt;id&gt;.json</tt>,
-<tt>inbound/notices/notice-&lt;id&gt;.json</tt>, <tt>inbound/messages/notice-&lt;id&gt;.json</tt>,
-<tt>audit/log.jsonl</tt> — is reachable to an Agent that can predict or observe
-it. Absent (c), such a name gets its bytes written through the planted
-symlink with the Runtime's own privileges, even though the parent chain
-that reached the containing directory was itself correctly pinned under
-(a) and (b).  </t>
-            <t>
-This discipline governs every Runtime-side write named in the layout tree,
-not only the initial consumption of an Agent-authored artifact.</t>
-          </li>
-        </ul>
-        <t><strong>Read-side discipline.</strong> The same rule applied to reads. When the Runtime
-opens any path the Agent can influence — every <tt>req-&lt;id&gt;.json</tt>, every
-Sidecar ordinal, and, in a deployment that leaves <tt>inbound/</tt> writable,
-anything it later reads back from there — it MUST open without following
-symbolic links at any component (per-component <tt>O_NOFOLLOW</tt>, or an
-equivalently pinned directory-descriptor walk from the Namespace root,
-matching the write-side rule above), MUST NOT block on a special file (a
-non-blocking open), MUST verify that the opened object is a regular file
-through the open descriptor (<tt>fstat</tt> and an <tt>S_ISREG</tt> test — never a
-pre-open <tt>stat</tt>, which is a race), SHOULD refuse a file whose link count
-exceeds 1, and MUST enforce a deployment-configured per-file size cap (a
-bounded read) and a per-request Sidecar count cap. The <tt>too_large</tt> value in
-the Result vocabulary (<xref target="sec-6-1"/>) presumes that cap: enforcing one is an
-obligation, not an option.</t>
+        <t><strong>Write-side path discipline.</strong> Every write, rename, directory
+creation, or archive move a Runtime makes into or within a Namespace MUST
+reach the object the Runtime resolved from the Namespace root, following no
+symbolic link at any path component at the moment of the act
+(<xref target="sec-11-2"/>). A file the Runtime creates, including each
+<tt>.tmp</tt> sibling and each Sidecar blob, MUST be new: if anything already
+exists at that name, the write MUST fail. Where the Runtime appends to an
+existing file, as it does to <tt>audit/log.jsonl</tt>, it MUST write only to a
+regular file and MUST NOT block on a special file found there, and it SHOULD
+refuse a file with more than one link.</t>
+        <t><strong>Read-side discipline.</strong> When a Runtime opens a path the Agent
+can influence — every <tt>req-&lt;id&gt;.json</tt>, every Sidecar ordinal, and,
+where <tt>inbound/</tt> is writable, anything it reads back from there — it
+MUST NOT follow a symbolic link at any path component, MUST NOT block on a
+special file, and MUST read only a regular file, judged on the object it
+opened; it SHOULD refuse a file with more than one link. It MUST enforce a
+deployment-configured per-file size cap and per-request Sidecar count cap.</t>
         <t>A Connector's one Agent-influenceable read path — resolving a <tt>notice_id</tt> to
 <tt>inbound/messages/notice-&lt;id&gt;.json</tt> — MUST be built only from a
-pattern-validated <tt>notice_id</tt> (the schemas pin the pattern) and MUST confine
+pattern-validated <tt>notice_id</tt> and MUST confine
 resolution to the Connector's own <tt>inbound/</tt> tree (<xref target="sec-7-3"/>).</t>
-        <t><strong>Sidecar ordinal binding.</strong> Sidecar blobs are named by Runtime-assigned
+        <t><strong>Sidecar ordinal binding.</strong> Sidecar blobs are named by
 0-based ordinals equal to the Descriptor's array index, which is the sole
-binding authority. Nothing else names a blob; a Descriptor's <tt>filename</tt> is
+binding authority. A Descriptor's <tt>filename</tt> is
 display-only, and MUST NOT be used as a path.</t>
         <t><strong>Commit sentinel.</strong> All Sidecar bytes are written — <tt>.tmp</tt> sibling, then
 rename — <strong>before</strong> <tt>req-&lt;id&gt;.json</tt>; the JSON file's presence is the only
-publish signal. The Runtime MUST verify that every referenced ordinal exists
-and MUST re-verify size and digest before acting on the request, against the
-snapshot it took at ingest (below), never against the live path.</t>
-        <t><strong>Inbound Sidecar directories are keyed on the Runtime-minted notice
-identifier.</strong> A Runtime MUST NOT name one after the provider <tt>message.id</tt>. The provider identifier is
-external and is not character-set-safe, so using one as a path component would
-let a sender influence where the Runtime writes. The same rule extends to
-the body artifact: <tt>inbound/messages/notice-&lt;id&gt;.json</tt> MUST be keyed on the
-notice identifier, and MUST NOT be keyed on <tt>message.id</tt>. Inbound bytes are published only
-at <tt>inbound/notices/&lt;notice-id&gt;.attachments/&lt;index&gt;</tt>, the single Sidecar
-directory named in the layout tree.</t>
-        <t><strong>Runtime-private Staging lives outside the mounted Volume</strong> — at a path the
-Agent's mount cannot reach at all.</t>
-        <t><strong>Ingest by copy.</strong> Before validating, evaluating policy on, or composing
-from any Agent-authored artifact — <tt>req-&lt;id&gt;.json</tt> and every Sidecar
-ordinal — the Runtime MUST copy the bytes into Runtime-private Staging and
-MUST act only on that private copy. All checks — schema validation,
-recipient policy, size and <tt>sha256</tt> verification — and all message
-composition MUST run over that snapshot, and the Runtime MUST NOT re-read
-any Agent-writable path after a decision that depends on its content.
-Verify-then-use against a live Agent-writable path is a race, not a check.</t>
-        <t>This obligation is what makes the Connector's "MUST NOT delete or rewrite a
-published request" (<xref target="sec-4-2"/>) a pure well-formedness rule: a Runtime MAY
-treat an observed post-publish change as malformed, but no safety property
-depends on the Connector honoring immutability — which is what the
-invariant of <xref target="sec-3-2"/> requires. (This governs the properties that
-protect the Runtime, other Agents, and the outside world. Obligations that
-protect an Agent from its own inbox are necessarily Connector-implemented
-and are stated as such, not as properties the Runtime relies on a Connector
-for.)</t>
+publish signal. Before acting on a request, the Runtime MUST verify on its
+private copy (below) that every referenced ordinal exists with the declared
+size and digest.</t>
+        <t><strong>Inbound paths are keyed on the notice identifier.</strong> A Runtime
+MUST key each inbound Sidecar directory and each
+<tt>inbound/messages/notice-&lt;id&gt;.json</tt> on the notice identifier it
+minted, and MUST NOT key either on the provider <tt>message.id</tt>, which is
+external and not character-set-safe (<xref target="sec-11-1"/>).</t>
+        <t><strong>Ingest by copy.</strong> Before validating, evaluating policy on, or
+composing from any Agent-authored artifact — <tt>req-&lt;id&gt;.json</tt> and
+every Sidecar ordinal — the Runtime MUST copy the bytes into
+Staging and MUST perform every check, including size and <tt>sha256</tt>
+verification, and all composition on that copy alone.</t>
         <t><strong>Byte-absence is the gate.</strong> The Runtime MUST NOT place non-clean bytes in
 an Agent's Namespace. <tt>content_ref</tt> is the Runtime's access grant, present
 only for bytes it has published as clean (<xref target="sec-7-2"/>).</t>
         <t><strong>Tree rules.</strong> Every Runtime-owned inbound-class tree is an <strong>origin
 class</strong>: a consumer MUST derive the class of a document from the tree it was
 read from, and MUST NOT derive it from any member of the document. <tt>notice_id</tt> uniqueness
-is per tree, and where a tree has more than one writer each MUST mint so
-that cross-writer collision is negligible — at least 128 bits of entropy
-under the identifier character set, or a writer-specific prefix — and a
-consumer keying state across trees MUST include the tree in that key.
+is per tree; where a tree has more than one writer, each MUST mint so that a
+collision between writers is negligible, and a consumer keying state across
+trees MUST include the tree in that key.
 <tt>content_ref</tt> resolves only within the <tt>notices/</tt> directory of the tree the
 enclosing document was read from. Write authority per tree is distinct and
 MUST be structurally enforced; it MUST NOT depend on configuration the writer
 itself reads. <tt>inbound/</tt> is the one tree the core protocol defines; a
-profile, such as the peer-origin profile of <xref target="AMMP-PEER"/>, MAY
-define others.</t>
-        <t><strong>Inbound is Runtime-owned, and read-only is a valid posture.</strong> The
-<tt>inbound/</tt> tree is Runtime-owned end to end. A Runtime MAY expose it to the
-sandbox read-only — for instance as a read-only mount, which is the
-mechanism that actually makes a delivered Notice unforgeable, since file
-permission bits do not bind a same-uid Agent, which can change a mode it
-owns. A Connector MUST NOT require write access anywhere under <tt>inbound/</tt>:
+profile, such as <xref target="AMMP-PEER"/>, MAY define others.</t>
+        <t><strong>Inbound is Runtime-owned, and read-only is a valid posture.</strong>
+A Connector MUST NOT require write access anywhere under <tt>inbound/</tt>:
 it MUST start, relay Notices, and resolve bodies when every write, rename,
 and directory creation under <tt>inbound/</tt> fails. <tt>inbound/notices/processed/</tt>
-is OPTIONAL — a conventional archive location a Connector MAY use only
-where a deployment leaves inbound writable; nothing on either side may
-depend on its existence or its contents.</t>
-        <t><strong>Consumption tracking is Connector-private.</strong> How a Connector records which
-Notices it has already relayed to its Agent is Connector-private state,
-outside this protocol. Such state lives in the Connector's own storage
-outside the Volume, or in Connector-owned paths under <tt>outbound/</tt> not
-enumerated in the layout tree — which MUST NOT use the <tt>req-</tt> prefix,
-reserved for Submit Requests and their Sidecars, so that a Runtime's scan of
-<tt>outbound/</tt> never encounters Connector-private state. Either way, the
-Runtime neither reads nor relies on it. A seam-visible consumption signal is
-deliberately not specified by this document; <xref target="app-i"/> records the
-reasoning.</t>
+is an OPTIONAL archive a Connector MAY use only where a deployment leaves
+inbound writable; nothing on either side may depend on it.</t>
+        <t><strong>Consumption tracking is Connector-private.</strong> How a Connector
+records which Notices it has relayed is outside this protocol
+(<xref target="app-i"/>). A Connector that keeps such state under
+<tt>outbound/</tt> MUST NOT use a name beginning <tt>req-</tt>, which is
+reserved for Submit Requests and their Sidecars.</t>
         <t><strong>Outbound extension space.</strong> <tt>outbound/ext/&lt;name&gt;/</tt> is a
-Connector-owned side channel, one directory per <tt>&lt;name&gt;</tt>, that a Runtime MAY
-read by out-of-band agreement. <strong><tt>&lt;name&gt;</tt> is a stable Connector id: the
-Connector chooses it once, and it MUST NOT change when the Connector's
-repository, package, or deployment is renamed or moved. A Runtime that reads
-the directory MUST treat <tt>&lt;name&gt;</tt> as opaque — it is an identifier, never a
-name to be parsed, resolved, or matched against a repository or path.</strong>
-Because it is also a path segment in an Agent-writable tree, <tt>&lt;name&gt;</tt> MUST
-be a single path segment of 1 to 64 characters drawn from lowercase ASCII
-letters, digits, hyphen and underscore, beginning with a letter or digit, so
-that it names the same directory on case-sensitive and case-insensitive
-filesystems alike. This
-document specifies no shape for anything under it; it lies outside the
-<tt>req-</tt> prefix the Runtime scans, and nothing security-relevant may be built
-on it. Its first use is a Connector's per-Notice <strong>outcome</strong> file, written
-by the receiving Agent's own uid and therefore forgeable by construction. An
-outcome is a statement by the receiving side about what it did with a
-Notice; a party MUST NOT treat an outcome as proof of delivery or of
-non-delivery, and the Runtime's own delivery record is authoritative over it
-(<xref target="sec-11-15"/>). There is deliberately no inbound extension space: an
-inbound tree is a Runtime assertion about origin, and a Connector cannot
-know what a vendor-named assertion means.</t>
+Connector-owned side channel that a Runtime MAY read by out-of-band
+agreement. <strong><tt>&lt;name&gt;</tt> is a stable Connector id: it MUST NOT
+change when the Connector's repository, package, or deployment is renamed or
+moved, and a Runtime that reads the
+directory MUST treat it as opaque, never as a name to parse or to match
+against a repository or path.</strong> <tt>&lt;name&gt;</tt> MUST be a single
+path segment of 1 to 64 characters drawn from lowercase ASCII letters,
+digits, hyphen and underscore, beginning with a letter or digit. This document specifies no
+shape for anything under it, and nothing security-relevant may be built on
+it. A Connector's per-Notice <strong>outcome</strong> file there states what
+the receiving side did with a Notice; a party MUST NOT treat an outcome as
+proof of delivery or of non-delivery, and the Runtime's own delivery record
+is authoritative over it (<xref target="sec-11-15"/>). There is no inbound
+extension space.</t>
       </section>
       <section anchor="sec-4-2">
         <name>Deletion rights</name>
-        <t>This table names who may delete each artifact. It is <strong>permissive</strong>: a
-party exercising a right it already effectively had — a Runtime deleting
-from its own Runtime-owned tree, for instance — changes nothing about what
-conformant behavior looks like.</t>
+        <t>This table names who may delete each artifact.</t>
         <table>
           <thead>
             <tr>
@@ -1000,28 +856,28 @@ conformant behavior looks like.</t>
                 <tt>outbound/req-&lt;id&gt;.json</tt> (pending) and <tt>req-&lt;id&gt;.attachments/</tt></td>
               <td align="left">Connector</td>
               <td align="left">Runtime</td>
-              <td align="left">Consumption — the move to <tt>processed/</tt>, or deletion once the Result is written. The Connector MUST NOT delete or rewrite a published request; the JSON file's presence is the commit signal, and un-publishing is unspecified.</td>
+              <td align="left">Consumption — the move to <tt>processed/</tt>, or deletion once the Result is written. The Connector MUST NOT delete or rewrite a published request; un-publishing is unspecified. A Runtime MAY treat a request changed after publication as malformed.</td>
             </tr>
             <tr>
               <td align="left">
                 <tt>outbound/processed/req-&lt;id&gt;.json</tt></td>
               <td align="left">Runtime</td>
               <td align="left">Runtime at will; Connector after reading the matching Result</td>
-              <td align="left">The Runtime's own archive. <strong>Caveat:</strong> <xref target="sec-5-1"/> derives <tt>req_id</tt> from <tt>max(pending, processed, results) + 1</tt>, so a Connector that deletes here (or in <tt>results/</tt>) MUST preserve <tt>req_id</tt> monotonicity by other durable means, such as its own counter. Correspondingly, a Runtime MUST NOT rely on <tt>processed/</tt> contents as durable state (for deduplication, say) — the Connector may delete there, and the Runtime's own record lives outside this protocol.</td>
+              <td align="left">The Runtime's own archive. A Connector that deletes here or in <tt>results/</tt> MUST NOT thereby reuse a <tt>req_id</tt> (<xref target="sec-5-1"/>). A Runtime MUST NOT rely on <tt>processed/</tt> as durable state (for deduplication, say), since the Connector may delete there.</td>
             </tr>
             <tr>
               <td align="left">
                 <tt>outbound/results/&lt;id&gt;.json</tt></td>
               <td align="left">Runtime</td>
               <td align="left">Connector, once read; Runtime by retention</td>
-              <td align="left">No signal in this protocol tells the Runtime that a Connector has read a verdict, so Runtime-side deletion SHOULD be age-based and generous: a Result deleted before it is read is a lost verdict.</td>
+              <td align="left">Runtime-side deletion SHOULD be age-based and generous: nothing tells the Runtime that a Result has been read, and one deleted unread is a lost verdict.</td>
             </tr>
             <tr>
               <td align="left">
                 <tt>inbound/notices/notice-&lt;id&gt;.json</tt>, <tt>inbound/messages/notice-&lt;id&gt;.json</tt>, and their <tt>.attachments/</tt> Sidecar directories</td>
               <td align="left">Runtime</td>
               <td align="left">Runtime only. Where a deployment leaves inbound writable, the Connector MAY move or delete per the optional <tt>processed/</tt> convention, but MUST NOT depend on the ability.</td>
-              <td align="left">Runtime retention policy. Absent a seam-visible consumption signal (<xref target="app-i"/>), retention MUST be conservative and age-based. A Connector already tolerates the disappearance of these artifacts: a read against a missing one returns "not resolved" (<xref target="sec-7-3"/>).</td>
+              <td align="left">Runtime retention policy. Absent a seam-visible consumption signal (<xref target="app-i"/>), retention MUST be conservative and age-based.</td>
             </tr>
             <tr>
               <td align="left">
@@ -1048,15 +904,15 @@ conformant behavior looks like.</t>
               <td align="left">
                 <tt>outbound/ext/&lt;name&gt;/</tt></td>
               <td align="left">Connector</td>
-              <td align="left">Connector, at will; Runtime, only what its out-of-band agreement says it consumes (an outcome it has read, for example)</td>
-              <td align="left">A Connector-owned side channel (<xref target="sec-4-1"/>). A Runtime MUST NOT delete the directory itself or anything else under it, and an operator reset is not consumption.</td>
+              <td align="left">Connector; Runtime, only what its out-of-band agreement says it consumes</td>
+              <td align="left">A Runtime MUST NOT delete the directory itself or anything else under it, and an operator reset is not consumption.</td>
             </tr>
             <tr>
               <td align="left">
                 <tt>directory.json</tt></td>
               <td align="left">Runtime</td>
               <td align="left">Runtime</td>
-              <td align="left">Advisory and Runtime-published (<xref target="AMMP-PEER"/>). It is not read back as authorisation, so deleting or replacing it carries no state.</td>
+              <td align="left">Advisory (<xref target="AMMP-PEER"/>); it carries no state.</td>
             </tr>
           </tbody>
         </table>
@@ -1973,10 +1829,9 @@ writes satisfies the valid <tt>identity-*</tt> shape.</t>
             <t>MUST uphold the filesystem and policy obligations of Sections <xref format="counter" target="sec-4"/>
 through <xref format="counter" target="sec-8"/> that no document validator can observe. <xref target="app-h"/>
 lists them explicitly as what a green fixture run does <strong>not</strong> prove, and
-they are obligations of the class regardless — write-side path discipline
-(the conjunctive parent-chain-pinning, no-follow-while-building, and
-non-following-final-component rule), ingest by copy, read-side open
-discipline, and single-writer/single-drainer chief among them.</t>
+they are obligations of the class regardless — write-side path discipline,
+ingest by copy, read-side discipline, and single-writer/single-drainer chief
+among them.</t>
           </li>
         </ul>
         <t><strong>Connector conformance class.</strong> An implementation claiming Connector
@@ -2078,9 +1933,9 @@ deliberately unconstrained, because it is never used as one.</t>
 path-based check racy. The Agent can replace any component of a path it
 owns with a symlink, at any moment, including between a Runtime's check and
 the Runtime's subsequent act.</t>
-        <t><xref target="sec-4-1"/> states the write-side discipline as three conjunctive
-requirements, and the conjunction is the point: each leg closes a gap the
-other two leave open.</t>
+        <t>The write-side discipline of <xref target="sec-4-1"/> closes three gaps
+together, and the conjunction is the point: closing any two leaves the third
+open.</t>
         <ul spacing="normal">
           <li>
             <t>Pinning only the final component leaves the <em>parent</em> swappable, and
@@ -2113,11 +1968,11 @@ writing blocks until a reader appears. An Agent that plants a FIFO at that
 filename therefore stalls the Runtime's drain indefinitely — a denial of
 service that the exclusive-create branch happens to refuse for free, and
 that this branch must refuse explicitly.</t>
-        <t>The read side mirrors all of it (<xref target="sec-4-1"/>): per-component no-follow
-opens or an equivalently pinned walk, a non-blocking open, an <tt>fstat</tt>
-through the open descriptor rather than a pre-open <tt>stat</tt> (which is itself
-a race), refusal of a multiply-linked file, and enforced size and count
-caps. The caps are not optional hardening: the <tt>too_large</tt> Result value
+        <t>The read side mirrors all of it (<xref target="sec-4-1"/>): no symbolic link
+followed at any component, no blocking on a special file, a regular-file
+check on the object actually opened rather than on an earlier lookup of the
+path (which is itself a race), refusal of a multiply-linked file, and
+enforced size and count caps. The caps are not optional hardening: the <tt>too_large</tt> Result value
 presumes one, and without them an Agent can present an unbounded Sidecar or
 an unbounded request and exhaust the Runtime.</t>
       </section>
@@ -2300,7 +2155,7 @@ consumer's default path.</t>
       <section anchor="sec-11-12">
         <name>Inbound integrity and the writability of the inbound tree</name>
         <t>A read-only inbound mount is the mechanism that makes a delivered Notice
-unforgeable (<xref target="sec-4-1"/>). Permission bits alone do not achieve it: a
+unforgeable (<xref target="sec-4"/>). Permission bits alone do not achieve it: a
 same-uid Agent can change a mode it owns, so an inbound tree protected only
 by bits is writable by the attacker in practice. Deployments that leave
 inbound writable should understand what they are accepting — an Agent can
@@ -2372,7 +2227,7 @@ identifier.</t>
             <t>Ingest by copy.</t>
           </li>
           <li>
-            <t>Write-side path discipline, in all three of its conjunctive legs.</t>
+            <t>Write-side path discipline.</t>
           </li>
           <li>
             <t>Read-side open discipline.</t>
@@ -3705,23 +3560,20 @@ over a Runtime-private snapshot taken before any of those steps, rather
 than re-reading an Agent-writable path (<xref target="sec-4-1"/>).</t>
         </li>
         <li>
-          <t>Write-side path discipline, all three conjunctive legs: full
-parent-chain resolution through pinned directory descriptors from the
-Namespace root; each directory component opened <tt>O_NOFOLLOW|O_DIRECTORY</tt>
-at the moment it is added to that chain; and the final component created
-<tt>O_EXCL</tt> and never followed, failing closed on <tt>EEXIST</tt> and <tt>ELOOP</tt>. Any
-one leg alone is a known-insufficient partial mitigation (<xref target="sec-4-1"/>).</t>
+          <t>Write-side path discipline — every Runtime write into a Namespace
+reaches the object the Runtime resolved, without following a symbolic link at
+any path component, and every file it creates is newly created
+(<xref target="sec-4-1"/>).</t>
         </li>
         <li>
-          <t>Read-side open discipline — per-component no-symlink-follow opens,
-non-blocking opens, <tt>fstat</tt>-based regular-file verification through the
-open descriptor, and bounded reads and caps on every Agent-influenced
-path (<xref target="sec-4-1"/>).</t>
+          <t>Read-side discipline — no symbolic link followed at any component, no
+blocking on a special file, a regular-file check on the object actually
+opened, and bounded reads and caps on every Agent-influenced path
+(<xref target="sec-4-1"/>).</t>
         </li>
         <li>
           <t>Single writer and single drainer per Namespace — an operational and
-deployment invariant, such as an OS-level lock held for the process
-lifetime (<xref target="sec-4-1"/>).</t>
+deployment invariant (<xref target="sec-4-1"/>).</t>
         </li>
         <li>
           <t>Compose-time header-boundary stripping: even where the schemas'
@@ -3848,6 +3700,19 @@ implementation that does not support the profile is unaffected.</t>
 <xref target="sec-3-3"/> and the Introduction now say that the Volume is a
 trust boundary and not a queue, that each Namespace has one writer and one
 drainer, and why ingest is by copy. No requirement changes.</t>
+        </li>
+        <li>
+          <t><strong>Volume Layout states properties, not mechanism.</strong>
+<xref target="sec-4-1"/> now states what a Runtime's writes and reads in a
+Namespace achieve (no symbolic link followed, no special file blocked on, a
+created file always new, bounded reads) instead of the open flags and
+descriptor walks that achieve them. It no longer prescribes how each side
+keeps to a single instance, how writers sharing a tree keep notice
+identifiers distinct, or how a Connector that deletes from <tt>processed/</tt> or
+<tt>results/</tt> avoids reusing a <tt>req_id</tt>. Any means that achieves the property conforms. Rationale
+repeated from <xref target="sec-3-3"/> and <xref target="sec-11"/> was cut.
+The mechanism is described, without requirements, in the repository's
+implementation guide (<tt>IMPLEMENTING.md</tt>).</t>
         </li>
       </ul>
     </section>
