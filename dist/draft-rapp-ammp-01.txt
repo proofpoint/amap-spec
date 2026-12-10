@@ -120,48 +120,48 @@ Internet-Draft                    AMMP                      October 2026
      3.4.  Relationship to Other Agent Protocols (Informative) . . .  15
      3.5.  Runtimes Built from Several Components (Informative)  . .  16
    4.  Volume Layout . . . . . . . . . . . . . . . . . . . . . . . .  17
-     4.1.  Obligations . . . . . . . . . . . . . . . . . . . . . . .  18
-     4.2.  Deletion rights . . . . . . . . . . . . . . . . . . . . .  23
-   5.  Outbound: Submit Request  . . . . . . . . . . . . . . . . . .  26
-     5.1.  Field semantics and obligations . . . . . . . . . . . . .  27
-   6.  Outbound: Result  . . . . . . . . . . . . . . . . . . . . . .  29
-     6.1.  Field semantics and obligations . . . . . . . . . . . . .  29
-   7.  Inbound: Deliver Notice and Inbound Message . . . . . . . . .  31
-     7.1.  Field semantics and obligations . . . . . . . . . . . . .  32
-     7.2.  Inbound attachment Descriptors  . . . . . . . . . . . . .  36
-     7.3.  The Inbound Message (body spool)  . . . . . . . . . . . .  37
-   8.  Task Correlation  . . . . . . . . . . . . . . . . . . . . . .  39
-   9.  Binding Record  . . . . . . . . . . . . . . . . . . . . . . .  39
-     9.1.  Field semantics and obligations . . . . . . . . . . . . .  40
-   10. Versioning and Conformance  . . . . . . . . . . . . . . . . .  40
-     10.1.  Versioning . . . . . . . . . . . . . . . . . . . . . . .  40
-     10.2.  Required versus optional . . . . . . . . . . . . . . . .  43
-     10.3.  Conformance  . . . . . . . . . . . . . . . . . . . . . .  45
-   11. Security Considerations . . . . . . . . . . . . . . . . . . .  47
-     11.1.  Path authority and traversal . . . . . . . . . . . . . .  48
-     11.2.  Symlinks, descriptors, and open discipline . . . . . . .  48
-     11.3.  Time-of-check to time-of-use, and ingest by copy . . . .  49
-     11.4.  Concurrency  . . . . . . . . . . . . . . . . . . . . . .  50
-     11.5.  Attribution spoofing . . . . . . . . . . . . . . . . . .  50
-     11.6.  Untrusted content  . . . . . . . . . . . . . . . . . . .  50
-     11.7.  Recipient policy and header injection  . . . . . . . . .  51
-     11.8.  The outbound digest is not a trust boundary  . . . . . .  52
-     11.9.  Confirmation-oracle avoidance  . . . . . . . . . . . . .  52
-     11.10. Byte-absence and artifact-absence as the access gate . .  52
+     4.1.  Obligations . . . . . . . . . . . . . . . . . . . . . . .  17
+     4.2.  Deletion rights . . . . . . . . . . . . . . . . . . . . .  20
+   5.  Outbound: Submit Request  . . . . . . . . . . . . . . . . . .  22
+     5.1.  Field semantics and obligations . . . . . . . . . . . . .  23
+   6.  Outbound: Result  . . . . . . . . . . . . . . . . . . . . . .  25
+     6.1.  Field semantics and obligations . . . . . . . . . . . . .  26
+   7.  Inbound: Deliver Notice and Inbound Message . . . . . . . . .  28
+     7.1.  Field semantics and obligations . . . . . . . . . . . . .  29
+     7.2.  Inbound attachment Descriptors  . . . . . . . . . . . . .  33
+     7.3.  The Inbound Message (body spool)  . . . . . . . . . . . .  34
+   8.  Task Correlation  . . . . . . . . . . . . . . . . . . . . . .  36
+   9.  Binding Record  . . . . . . . . . . . . . . . . . . . . . . .  36
+     9.1.  Field semantics and obligations . . . . . . . . . . . . .  37
+   10. Versioning and Conformance  . . . . . . . . . . . . . . . . .  37
+     10.1.  Versioning . . . . . . . . . . . . . . . . . . . . . . .  37
+     10.2.  Required versus optional . . . . . . . . . . . . . . . .  40
+     10.3.  Conformance  . . . . . . . . . . . . . . . . . . . . . .  42
+   11. Security Considerations . . . . . . . . . . . . . . . . . . .  44
+     11.1.  Path authority and traversal . . . . . . . . . . . . . .  45
+     11.2.  Symlinks, descriptors, and open discipline . . . . . . .  45
+     11.3.  Time-of-check to time-of-use, and ingest by copy . . . .  46
+     11.4.  Concurrency  . . . . . . . . . . . . . . . . . . . . . .  47
+     11.5.  Attribution spoofing . . . . . . . . . . . . . . . . . .  47
+     11.6.  Untrusted content  . . . . . . . . . . . . . . . . . . .  47
+     11.7.  Recipient policy and header injection  . . . . . . . . .  48
+     11.8.  The outbound digest is not a trust boundary  . . . . . .  49
+     11.9.  Confirmation-oracle avoidance  . . . . . . . . . . . . .  49
+     11.10. Byte-absence and artifact-absence as the access gate . .  49
      11.11. Fail-closed version handling, and the cost of
-             tolerance . . . . . . . . . . . . . . . . . . . . . . .  53
+             tolerance . . . . . . . . . . . . . . . . . . . . . . .  50
      11.12. Inbound integrity and the writability of the inbound
-             tree  . . . . . . . . . . . . . . . . . . . . . . . . .  54
-     11.13. Retention, deletion, and lost verdicts . . . . . . . . .  54
+             tree  . . . . . . . . . . . . . . . . . . . . . . . . .  51
+     11.13. Retention, deletion, and lost verdicts . . . . . . . . .  51
      11.14. What is wire-verifiable, and what is a Runtime
-             obligation  . . . . . . . . . . . . . . . . . . . . . .  54
-     11.15. The extension space, and outcomes as claims  . . . . . .  56
-     11.16. Special-use domain names . . . . . . . . . . . . . . . .  56
-   12. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  56
-     12.1.  Possible Future Registries . . . . . . . . . . . . . . .  56
-   13. References  . . . . . . . . . . . . . . . . . . . . . . . . .  57
-     13.1.  Normative References . . . . . . . . . . . . . . . . . .  57
-     13.2.  Informative References . . . . . . . . . . . . . . . . .  58
+             obligation  . . . . . . . . . . . . . . . . . . . . . .  51
+     11.15. The extension space, and outcomes as claims  . . . . . .  53
+     11.16. Special-use domain names . . . . . . . . . . . . . . . .  53
+   12. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  53
+     12.1.  Possible Future Registries . . . . . . . . . . . . . . .  53
+   13. References  . . . . . . . . . . . . . . . . . . . . . . . . .  54
+     13.1.  Normative References . . . . . . . . . . . . . . . . . .  54
+     13.2.  Informative References . . . . . . . . . . . . . . . . .  55
 
 
 
@@ -170,27 +170,27 @@ Rapp & Adams              Expires 24 April 2027                 [Page 3]
 Internet-Draft                    AMMP                      October 2026
 
 
-   Appendix A.  Submit-Request Schema  . . . . . . . . . . . . . . .  59
-   Appendix B.  Result Schema  . . . . . . . . . . . . . . . . . . .  61
-   Appendix C.  Deliver-Notice Schema  . . . . . . . . . . . . . . .  62
-   Appendix D.  Inbound-Message Schema . . . . . . . . . . . . . . .  64
-   Appendix E.  Binding-Record Schema  . . . . . . . . . . . . . . .  66
-   Appendix F.  Golden Examples  . . . . . . . . . . . . . . . . . .  67
-     F.1.  Valid Submit Request with attachments . . . . . . . . . .  67
+   Appendix A.  Submit-Request Schema  . . . . . . . . . . . . . . .  56
+   Appendix B.  Result Schema  . . . . . . . . . . . . . . . . . . .  58
+   Appendix C.  Deliver-Notice Schema  . . . . . . . . . . . . . . .  59
+   Appendix D.  Inbound-Message Schema . . . . . . . . . . . . . . .  61
+   Appendix E.  Binding-Record Schema  . . . . . . . . . . . . . . .  63
+   Appendix F.  Golden Examples  . . . . . . . . . . . . . . . . . .  64
+     F.1.  Valid Submit Request with attachments . . . . . . . . . .  64
      F.2.  Valid Deliver Notice with a clean attachment
-           Descriptor  . . . . . . . . . . . . . . . . . . . . . . .  67
-     F.3.  Valid Inbound Message . . . . . . . . . . . . . . . . . .  68
+           Descriptor  . . . . . . . . . . . . . . . . . . . . . . .  64
+     F.3.  Valid Inbound Message . . . . . . . . . . . . . . . . . .  65
      F.4.  Valid Result — a policy hold with per-attachment
-           diagnostics . . . . . . . . . . . . . . . . . . . . . . .  69
+           diagnostics . . . . . . . . . . . . . . . . . . . . . . .  66
      F.5.  Invalid Deliver Notice — a content_ref that fails the
-           binding . . . . . . . . . . . . . . . . . . . . . . . . .  69
-     F.6.  Valid Deliver Notice carrying an unrecognized member  . .  70
-     F.7.  Invalid Submit Request carrying an unrecognized member  .  70
-   Appendix G.  Conformance Suite  . . . . . . . . . . . . . . . . .  71
+           binding . . . . . . . . . . . . . . . . . . . . . . . . .  66
+     F.6.  Valid Deliver Notice carrying an unrecognized member  . .  67
+     F.7.  Invalid Submit Request carrying an unrecognized member  .  67
+   Appendix G.  Conformance Suite  . . . . . . . . . . . . . . . . .  68
    Appendix H.  A Deferred Seam-Visible "Handled" Signal
-           (Non-Normative) . . . . . . . . . . . . . . . . . . . . .  77
-   Appendix I.  Changes since draft-rapp-ammp-00 . . . . . . . . . .  79
-   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  80
+           (Non-Normative) . . . . . . . . . . . . . . . . . . . . .  74
+   Appendix I.  Changes since draft-rapp-ammp-00 . . . . . . . . . .  76
+   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  77
 
 1.  Introduction — Motivation and Problem Statement
 
@@ -900,16 +900,12 @@ Internet-Draft                    AMMP                      October 2026
 
 4.  Volume Layout
 
-   The Runtime owns the Volume and mounts each Agent's Namespace into
-   that Agent's sandbox.  A Connector has access *only* within its own
-   <agent-id>/, and only to the paths below.  Within that Namespace,
-   write access may be narrower still: the inbound/ subtree is Runtime-
-   owned and MAY be mounted read-only.
+   The Runtime owns the Volume.  A Connector has access *only* within
+   its own <agent-id>/, and only to the paths below.  The inbound/
+   subtree is Runtime-owned and MAY be mounted read-only.
 
-   The Volume root's own name is a *deployment choice and is not part of
-   this protocol* — nothing derives from it, and no implementation may
-   depend on it. <volume-root>/ below stands for whatever a deployment
-   calls it.
+   <volume-root> is a deployment's name for the Volume root; nothing in
+   this protocol derives from it.
 
    <volume-root>/
      identity.json           # runtime/provisioner: Binding Record (S9)
@@ -920,10 +916,8 @@ Internet-Draft                    AMMP                      October 2026
                                 #   ordinals 0 1 2 ...
          results/<id>.json      # runtime -> agent: verdict for req <id>
          processed/req-<id>.json  # runtime: consumed requests
-         ext/<name>/            # connector-owned side channel a
-                                #   runtime MAY read by out-of-band
-                                #   agreement; <name> is a STABLE,
-                                #   opaque connector id
+         ext/<name>/            # connector-owned side channel;
+                                #   <name> is a stable connector id
        inbound/
          notices/notice-<id>.json  # runtime -> agent: delivered event
          notices/<notice-id>.attachments/  # bytes asserted clean,
@@ -940,11 +934,17 @@ Internet-Draft                    AMMP                      October 2026
 
            Figure 1: Volume layout (illustrative — not a fixture)
 
-   There is exactly one inbound Sidecar directory — inbound/
-   notices/<notice-id>.attachments/ — and both a Deliver Notice's and an
-   Inbound Message's content_ref resolve there.  No second, message-
-   specific Sidecar directory exists.
+4.1.  Obligations
 
+   *Attribution by Namespace.* Attribution is _the Namespace a file
+   arrived in_. A Runtime MUST reject a Submit Request whose agent_id,
+   when present, does not match the Namespace it was found in, and MUST
+   NOT use that member to attribute the request.  A Runtime MUST know
+   the <agent-id> of every Namespace it serves: from its own
+   configuration or, where its own layout carries it, from the
+   Namespace's path, and MUST NOT take it from anything the Agent
+   writes.  A Runtime that cannot name the Namespace in which it found a
+   Submit Request MUST reject that request.
 
 
 
@@ -954,51 +954,51 @@ Rapp & Adams              Expires 24 April 2027                [Page 17]
 Internet-Draft                    AMMP                      October 2026
 
 
-4.1.  Obligations
-
-   *Attribution by Namespace.* <agent-id> is assigned by the Runtime,
-   not declared by the Agent.  Attribution is _the Namespace a file
-   arrived in_; an agent_id member inside the file is a cross-check
-   only.  A Runtime MUST reject a Submit Request whose agent_id, when
-   present, does not match the Namespace it was found in, and MUST NOT
-   use that member to attribute the request.  A Runtime MUST know the
-   <agent-id> of every Namespace it serves: from its own configuration
-   or, where its own layout carries it, from the Namespace's path, and
-   MUST NOT take it from anything the Agent writes.  A Runtime that
-   cannot name the Namespace in which it found a Submit Request MUST
-   reject that request rather than accept its agent_id unchecked.
-
-   *Isolation is structural.* A Connector scoped to <agent-id>/ cannot
-   read another Agent's drafts or Notices.
-
    *All writes are atomic.* Every artifact in the tree above is
-   published by writing a .tmp sibling and then renaming it into place
-   (os.replace or the equivalent).  Readers MUST ignore *.tmp entries.
+   published by writing a .tmp sibling and then renaming it into place.
+   Readers MUST ignore *.tmp entries.
 
-   *Single writer, single drainer.* At any moment a Namespace has
-   exactly one Connector instance writing outbound/ and exactly one
-   Runtime instance draining it.  Every concurrency-sensitive rule in
-   this document — the atomic .tmp-then-rename discipline above, the
-   commit sentinel below, and the derivation of req_id from max(pending,
-   processed, results) + 1 (Section 5.1) — is sound only under that
-   assumption and provides no mutual exclusion of its own.  Each side
-   MUST ensure single-instance operation over a Namespace by a mechanism
-   outside this protocol, such as an OS-level lock held for the process
-   lifetime.  A Runtime MUST NOT run two concurrent drains of one
-   Namespace, and a Connector MUST NOT run two concurrent writers into
-   one.  Behavior under violation is unspecified: duplicated delivery,
-   clobbered published requests, and false verdicts are all reachable.
+   *Single writer, single drainer.* A Runtime MUST NOT run two
+   concurrent drains of one Namespace, and a Connector MUST NOT run two
+   concurrent writers into one.  Behavior under violation is unspecified
+   (Section 11.4).
 
    *Filename identifiers are the authority for paths.* An identifier
-   taken from a file's _contents_ — a req_id member in a request body,
-   for instance — MUST NOT determine a write path.  The Runtime derives
-   identifiers from the validated filename, on a restricted character
-   set.
+   taken from a file's _contents_ MUST NOT determine a write path.  The
+   Runtime derives identifiers from the validated filename, on a
+   restricted character set.
 
    *Write-side path discipline.* Every write, rename, directory
-   creation, or archive move into or within a Namespace MUST satisfy all
-   three of the following *conjunctively*. Each closes a distinct gap
-   the other two leave open, and none is sufficient alone.
+   creation, or archive move a Runtime makes into or within a Namespace
+   MUST reach the object the Runtime resolved from the Namespace root,
+   following no symbolic link at any path component at the moment of the
+   act (Section 11.2).  A file the Runtime creates, including each .tmp
+   sibling and each Sidecar blob, MUST be new: if anything already
+   exists at that name, the write MUST fail.  Where the Runtime appends
+   to an existing file, as it does to audit/log.jsonl, it MUST write
+   only to a regular file and MUST NOT block on a special file found
+   there, and it SHOULD refuse a file with more than one link.
+
+   *Read-side discipline.* When a Runtime opens a path the Agent can
+   influence — every req-<id>.json, every Sidecar ordinal, and, where
+   inbound/ is writable, anything it reads back from there — it MUST NOT
+   follow a symbolic link at any path component, MUST NOT block on a
+   special file, and MUST read only a regular file, judged on the object
+   it opened; it SHOULD refuse a file with more than one link.  It MUST
+   enforce a deployment-configured per-file size cap and per-request
+   Sidecar count cap.
+
+   A Connector's one Agent-influenceable read path — resolving a
+   notice_id to inbound/messages/notice-<id>.json — MUST be built only
+   from a pattern-validated notice_id and MUST confine resolution to the
+   Connector's own inbound/ tree (Section 7.3).
+
+   *Sidecar ordinal binding.* Sidecar blobs are named by 0-based
+   ordinals equal to the Descriptor's array index, which is the sole
+   binding authority.  A Descriptor's filename is display-only, and MUST
+   NOT be used as a path.
+
+
 
 
 
@@ -1010,178 +1010,23 @@ Rapp & Adams              Expires 24 April 2027                [Page 18]
 Internet-Draft                    AMMP                      October 2026
 
 
-   *  *(a) Full parent-chain pinning.* The write resolves its full
-      parent chain through pinned directory descriptors from the
-      Namespace root — openat, mkdirat, renameat off a descriptor the
-      Runtime opened once per Namespace — and MUST NOT re-resolve a path
-      string for the act itself.  A path-based containment check
-      followed by a path-based act is a race, not a check: the parent
-      directory the check inspected and the parent directory the act
-      touches are not guaranteed to be the same object, because the
-      Agent can swap a parent directory for a symlink in between.
-      Applying a no-follow flag to the _final_ path component alone does
-      not close this gap — it constrains only the last component, not a
-      swapped parent — and rename and directory-creation calls have no
-      no-follow equivalent at all, so a bare "writes do not follow
-      symlinks" requirement is not sufficient on its own.
-
-   *  *(b) No-follow while building the chain.* Each directory component
-      that goes into that parent chain MUST itself have been opened with
-      O_NOFOLLOW|O_DIRECTORY at the moment it was added to the pinned
-      chain.  A descriptor counts as pinned only if the open that
-      produced it refused to follow a symlink at that step.  Requirement
-      (a) without this is equally insufficient, and the gap is the
-      symmetric one: nothing otherwise stops the Runtime from
-      _acquiring_ a "pinned" descriptor by following an Agent-planted
-      symlink in the first place — the Agent replaces a Namespace
-      subdirectory with a symlink before the Runtime's once-per-
-      Namespace open, or before a later re-open after a restart — and a
-      descriptor obtained that way is pinned to the wrong object, so
-      every write built off it inherits the redirection no matter how
-      faithfully (a) is followed from there.
-
-   *  *(c) Non-following final component.* The final path component MUST
-      NOT be followed if a symlink exists at that name: the open MUST
-      carry O_NOFOLLOW and MUST fail closed on ELOOP rather than writing
-      through whatever the name currently resolves to.  Two cases differ
-      in what else they require, and both are covered:
-
-      -  *A newly created file* — the .tmp sibling the atomicity rule
-         above already requires, and any Sidecar blob — MUST
-         additionally be created with O_EXCL (O_WRONLY|O_CREAT|O_EXCL,
-         never O_TRUNC in place of O_EXCL), failing closed on EEXIST.
-
-      -  *An append-mode or directory-creating write that has no .tmp
-         sibling* — audit/log.jsonl is the case this document names —
-         cannot use O_EXCL, because the target legitimately already
-         exists.  It MUST instead open with
-         O_NOFOLLOW|O_APPEND|O_NONBLOCK (or use mkdirat with the parent
-         pinned per (b)), MUST NOT block on a special file, and MUST
-         verify through the resulting descriptor (fstat, never a pre-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 19]
-
-Internet-Draft                    AMMP                      October 2026
-
-
-         open stat) that the object is a regular file it may append to;
-         it SHOULD refuse a target whose link count exceeds 1.  The non-
-         blocking open is load-bearing and is not a performance concern:
-         O_NOFOLLOW does not apply to a FIFO — a FIFO is not a symlink —
-         and opening one for writing blocks until a reader appears, so
-         without O_NONBLOCK the fstat is never reached and an Agent that
-         plants a FIFO at this name stalls the drain indefinitely.  The
-         first branch's O_EXCL refuses that case on its own; the second
-         branch has no O_EXCL to lean on and states it explicitly.
-         Requiring O_EXCL in the second branch would forbid appending to
-         an existing log at all; requiring nothing there would leave the
-         one write this document names that has no .tmp sibling
-         unprotected.
-
-      Requirement (c) is needed in both of its branches because an Agent
-      can pre-plant a symlink at a filename the Runtime is about to
-      write. req_id is Agent-chosen, and every Runtime-written filename
-      in the layout tree above — results/<id>.json, the .tmp sibling of
-      processed/req-<id>.json, inbound/notices/notice-<id>.json,
-      inbound/messages/notice-<id>.json, audit/log.jsonl — is reachable
-      to an Agent that can predict or observe it.  Absent (c), such a
-      name gets its bytes written through the planted symlink with the
-      Runtime's own privileges, even though the parent chain that
-      reached the containing directory was itself correctly pinned under
-      (a) and (b).
-
-      This discipline governs every Runtime-side write named in the
-      layout tree, not only the initial consumption of an Agent-authored
-      artifact.
-
-   *Read-side discipline.* The same rule applied to reads.  When the
-   Runtime opens any path the Agent can influence — every req-<id>.json,
-   every Sidecar ordinal, and, in a deployment that leaves inbound/
-   writable, anything it later reads back from there — it MUST open
-   without following symbolic links at any component (per-component
-   O_NOFOLLOW, or an equivalently pinned directory-descriptor walk from
-   the Namespace root, matching the write-side rule above), MUST NOT
-   block on a special file (a non-blocking open), MUST verify that the
-   opened object is a regular file through the open descriptor (fstat
-   and an S_ISREG test — never a pre-open stat, which is a race), SHOULD
-   refuse a file whose link count exceeds 1, and MUST enforce a
-   deployment-configured per-file size cap (a bounded read) and a per-
-   request Sidecar count cap.  The too_large value in the Result
-   vocabulary (Section 6.1) presumes that cap: enforcing one is an
-   obligation, not an option.
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 20]
-
-Internet-Draft                    AMMP                      October 2026
-
-
-   A Connector's one Agent-influenceable read path — resolving a
-   notice_id to inbound/messages/notice-<id>.json — MUST be built only
-   from a pattern-validated notice_id (the schemas pin the pattern) and
-   MUST confine resolution to the Connector's own inbound/ tree
-   (Section 7.3).
-
-   *Sidecar ordinal binding.* Sidecar blobs are named by Runtime-
-   assigned 0-based ordinals equal to the Descriptor's array index,
-   which is the sole binding authority.  Nothing else names a blob; a
-   Descriptor's filename is display-only, and MUST NOT be used as a
-   path.
-
    *Commit sentinel.* All Sidecar bytes are written — .tmp sibling, then
    rename — *before* req-<id>.json; the JSON file's presence is the only
-   publish signal.  The Runtime MUST verify that every referenced
-   ordinal exists and MUST re-verify size and digest before acting on
-   the request, against the snapshot it took at ingest (below), never
-   against the live path.
+   publish signal.  Before acting on a request, the Runtime MUST verify
+   on its private copy (below) that every referenced ordinal exists with
+   the declared size and digest.
 
-   *Inbound Sidecar directories are keyed on the Runtime-minted notice
-   identifier.* A Runtime MUST NOT name one after the provider
-   message.id.  The provider identifier is external and is not
-   character-set-safe, so using one as a path component would let a
-   sender influence where the Runtime writes.  The same rule extends to
-   the body artifact: inbound/messages/notice-<id>.json MUST be keyed on
-   the notice identifier, and MUST NOT be keyed on message.id.  Inbound
-   bytes are published only at inbound/notices/<notice-
-   id>.attachments/<index>, the single Sidecar directory named in the
-   layout tree.
-
-   *Runtime-private Staging lives outside the mounted Volume* — at a
-   path the Agent's mount cannot reach at all.
+   *Inbound paths are keyed on the notice identifier.* A Runtime MUST
+   key each inbound Sidecar directory and each inbound/messages/
+   notice-<id>.json on the notice identifier it minted, and MUST NOT key
+   either on the provider message.id, which is external and not
+   character-set-safe (Section 11.1).
 
    *Ingest by copy.* Before validating, evaluating policy on, or
    composing from any Agent-authored artifact — req-<id>.json and every
-   Sidecar ordinal — the Runtime MUST copy the bytes into Runtime-
-   private Staging and MUST act only on that private copy.  All checks —
-   schema validation, recipient policy, size and sha256 verification —
-   and all message composition MUST run over that snapshot, and the
-   Runtime MUST NOT re-read any Agent-writable path after a decision
-   that depends on its content.  Verify-then-use against a live Agent-
-   writable path is a race, not a check.
-
-   This obligation is what makes the Connector's "MUST NOT delete or
-   rewrite a published request" (Section 4.2) a pure well-formedness
-   rule: a Runtime MAY treat an observed post-publish change as
-   malformed, but no safety property depends on the Connector honoring
-   immutability — which is what the invariant of Section 3.2 requires.
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 21]
-
-Internet-Draft                    AMMP                      October 2026
-
-
-   (This governs the properties that protect the Runtime, other Agents,
-   and the outside world.  Obligations that protect an Agent from its
-   own inbox are necessarily Connector-implemented and are stated as
-   such, not as properties the Runtime relies on a Connector for.)
+   Sidecar ordinal — the Runtime MUST copy the bytes into Staging and
+   MUST perform every check, including size and sha256 verification, and
+   all composition on that copy alone.
 
    *Byte-absence is the gate.* The Runtime MUST NOT place non-clean
    bytes in an Agent's Namespace. content_ref is the Runtime's access
@@ -1191,218 +1036,184 @@ Internet-Draft                    AMMP                      October 2026
    *Tree rules.* Every Runtime-owned inbound-class tree is an *origin
    class*: a consumer MUST derive the class of a document from the tree
    it was read from, and MUST NOT derive it from any member of the
-   document. notice_id uniqueness is per tree, and where a tree has more
-   than one writer each MUST mint so that cross-writer collision is
-   negligible — at least 128 bits of entropy under the identifier
-   character set, or a writer-specific prefix — and a consumer keying
-   state across trees MUST include the tree in that key. content_ref
-   resolves only within the notices/ directory of the tree the enclosing
-   document was read from.  Write authority per tree is distinct and
-   MUST be structurally enforced; it MUST NOT depend on configuration
-   the writer itself reads. inbound/ is the one tree the core protocol
-   defines; a profile, such as the peer-origin profile of [AMMP-PEER],
-   MAY define others.
+   document. notice_id uniqueness is per tree; where a tree has more
+   than one writer, each MUST mint so that a collision between writers
+   is negligible, and a consumer keying state across trees MUST include
+   the tree in that key. content_ref resolves only within the notices/
+   directory of the tree the enclosing document was read from.  Write
+   authority per tree is distinct and MUST be structurally enforced; it
+   MUST NOT depend on configuration the writer itself reads. inbound/ is
+   the one tree the core protocol defines; a profile, such as
+   [AMMP-PEER], MAY define others.
 
-   *Inbound is Runtime-owned, and read-only is a valid posture.* The
-   inbound/ tree is Runtime-owned end to end.  A Runtime MAY expose it
-   to the sandbox read-only — for instance as a read-only mount, which
-   is the mechanism that actually makes a delivered Notice unforgeable,
-   since file permission bits do not bind a same-uid Agent, which can
-   change a mode it owns.  A Connector MUST NOT require write access
-   anywhere under inbound/: it MUST start, relay Notices, and resolve
-   bodies when every write, rename, and directory creation under
-   inbound/ fails. inbound/notices/processed/ is OPTIONAL — a
-   conventional archive location a Connector MAY use only where a
+   *Inbound is Runtime-owned, and read-only is a valid posture.* A
+   Connector MUST NOT require write access anywhere under inbound/: it
+   MUST start, relay Notices, and resolve bodies when every write,
+   rename, and directory creation under inbound/ fails. inbound/notices/
+   processed/ is an OPTIONAL archive a Connector MAY use only where a
    deployment leaves inbound writable; nothing on either side may depend
-   on its existence or its contents.
-
-   *Consumption tracking is Connector-private.* How a Connector records
-   which Notices it has already relayed to its Agent is Connector-
-   private state, outside this protocol.  Such state lives in the
-   Connector's own storage outside the Volume, or in Connector-owned
-   paths under outbound/ not enumerated in the layout tree — which MUST
-   NOT use the req- prefix, reserved for Submit Requests and their
-   Sidecars, so that a Runtime's scan of outbound/ never encounters
-   Connector-private state.  Either way, the Runtime neither reads nor
-   relies on it.  A seam-visible consumption signal is deliberately not
-   specified by this document; Appendix H records the reasoning.
+   on it.
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 22]
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 19]
 
 Internet-Draft                    AMMP                      October 2026
 
 
+   *Consumption tracking is Connector-private.* How a Connector records
+   which Notices it has relayed is outside this protocol (Appendix H).
+   A Connector that keeps such state under outbound/ MUST NOT use a name
+   beginning req-, which is reserved for Submit Requests and their
+   Sidecars.
+
    *Outbound extension space.* outbound/ext/<name>/ is a Connector-owned
-   side channel, one directory per <name>, that a Runtime MAY read by
-   out-of-band agreement. *<name> is a stable Connector id: the
-   Connector chooses it once, and it MUST NOT change when the
-   Connector's repository, package, or deployment is renamed or moved.
-   A Runtime that reads the directory MUST treat <name> as opaque — it
-   is an identifier, never a name to be parsed, resolved, or matched
-   against a repository or path.* Because it is also a path segment in
-   an Agent-writable tree, <name> MUST be a single path segment of 1 to
-   64 characters drawn from lowercase ASCII letters, digits, hyphen and
-   underscore, beginning with a letter or digit, so that it names the
-   same directory on case-sensitive and case-insensitive filesystems
-   alike.  This document specifies no shape for anything under it; it
-   lies outside the req- prefix the Runtime scans, and nothing security-
-   relevant may be built on it.  Its first use is a Connector's per-
-   Notice *outcome* file, written by the receiving Agent's own uid and
-   therefore forgeable by construction.  An outcome is a statement by
-   the receiving side about what it did with a Notice; a party MUST NOT
-   treat an outcome as proof of delivery or of non-delivery, and the
-   Runtime's own delivery record is authoritative over it
-   (Section 11.15).  There is deliberately no inbound extension space:
-   an inbound tree is a Runtime assertion about origin, and a Connector
-   cannot know what a vendor-named assertion means.
+   side channel that a Runtime MAY read by out-of-band agreement.
+   *<name> is a stable Connector id: it MUST NOT change when the
+   Connector's repository, package, or deployment is renamed or moved,
+   and a Runtime that reads the directory MUST treat it as opaque, never
+   as a name to parse or to match against a repository or path.* <name>
+   MUST be a single path segment of 1 to 64 characters drawn from
+   lowercase ASCII letters, digits, hyphen and underscore, beginning
+   with a letter or digit.  This document specifies no shape for
+   anything under it, and nothing security-relevant may be built on it.
+   A Connector's per-Notice *outcome* file there states what the
+   receiving side did with a Notice; a party MUST NOT treat an outcome
+   as proof of delivery or of non-delivery, and the Runtime's own
+   delivery record is authoritative over it (Section 11.15).  There is
+   no inbound extension space.
 
 4.2.  Deletion rights
 
-   This table names who may delete each artifact.  It is *permissive*: a
-   party exercising a right it already effectively had — a Runtime
-   deleting from its own Runtime-owned tree, for instance — changes
-   nothing about what conformant behavior looks like.
+   This table names who may delete each artifact.
 
-   +=======================+===========+===========+===================+
-   | Artifact              |Written by |May be     |Basis              |
-   |                       |           |deleted by |                   |
-   +=======================+===========+===========+===================+
-   | outbound/             |Connector  |Runtime    |Consumption — the  |
-   | req-<id>.json         |           |           |move to            |
-   | (pending) and         |           |           |processed/, or     |
-   | req-<id>.attachments/ |           |           |deletion once the  |
-   |                       |           |           |Result is written. |
-   |                       |           |           |The Connector MUST |
-   |                       |           |           |NOT delete or      |
-   |                       |           |           |rewrite a          |
-   |                       |           |           |published request; |
-   |                       |           |           |the JSON file's    |
-   |                       |           |           |presence is the    |
-   |                       |           |           |commit signal, and |
-   |                       |           |           |un-publishing is   |
+   +=======================+===========+=============+=================+
+   | Artifact              |Written by | May be      | Basis           |
+   |                       |           | deleted by  |                 |
+   +=======================+===========+=============+=================+
+   | outbound/             |Connector  | Runtime     | Consumption —   |
+   | req-<id>.json         |           |             | the move to     |
+   | (pending) and         |           |             | processed/, or  |
+   | req-<id>.attachments/ |           |             | deletion once   |
+   |                       |           |             | the Result is   |
+   |                       |           |             | written.  The   |
+   |                       |           |             | Connector MUST  |
+   |                       |           |             | NOT delete or   |
+   |                       |           |             | rewrite a       |
+   |                       |           |             | published       |
+   |                       |           |             | request; un-    |
+   |                       |           |             | publishing is   |
+   |                       |           |             | unspecified.    |
+   |                       |           |             | A Runtime MAY   |
+   |                       |           |             | treat a         |
+   |                       |           |             | request         |
+   |                       |           |             | changed after   |
+   |                       |           |             | publication as  |
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 23]
+Rapp & Adams              Expires 24 April 2027                [Page 20]
 
 Internet-Draft                    AMMP                      October 2026
 
 
-   |                       |           |           |unspecified.       |
-   +-----------------------+-----------+-----------+-------------------+
-   | outbound/processed/   |Runtime    |Runtime at |The Runtime's own  |
-   | req-<id>.json         |           |will;      |archive. *Caveat:* |
-   |                       |           |Connector  |Section 5.1        |
-   |                       |           |after      |derives req_id     |
-   |                       |           |reading the|from max(pending,  |
-   |                       |           |matching   |processed,         |
-   |                       |           |Result     |results) + 1, so a |
-   |                       |           |           |Connector that     |
-   |                       |           |           |deletes here (or   |
-   |                       |           |           |in results/) MUST  |
-   |                       |           |           |preserve req_id    |
-   |                       |           |           |monotonicity by    |
-   |                       |           |           |other durable      |
-   |                       |           |           |means, such as its |
-   |                       |           |           |own counter.       |
-   |                       |           |           |Correspondingly, a |
-   |                       |           |           |Runtime MUST NOT   |
-   |                       |           |           |rely on processed/ |
-   |                       |           |           |contents as        |
-   |                       |           |           |durable state (for |
-   |                       |           |           |deduplication,     |
-   |                       |           |           |say) — the         |
-   |                       |           |           |Connector may      |
-   |                       |           |           |delete there, and  |
-   |                       |           |           |the Runtime's own  |
-   |                       |           |           |record lives       |
-   |                       |           |           |outside this       |
-   |                       |           |           |protocol.          |
-   +-----------------------+-----------+-----------+-------------------+
-   | outbound/             |Runtime    |Connector, |No signal in this  |
-   | results/<id>.json     |           |once read; |protocol tells the |
-   |                       |           |Runtime by |Runtime that a     |
-   |                       |           |retention  |Connector has read |
-   |                       |           |           |a verdict, so      |
-   |                       |           |           |Runtime-side       |
-   |                       |           |           |deletion SHOULD be |
-   |                       |           |           |age-based and      |
-   |                       |           |           |generous: a Result |
-   |                       |           |           |deleted before it  |
-   |                       |           |           |is read is a lost  |
-   |                       |           |           |verdict.           |
-   +-----------------------+-----------+-----------+-------------------+
-   | inbound/notices/      |Runtime    |Runtime    |Runtime retention  |
-   | notice-<id>.json,     |           |only.      |policy.  Absent a  |
-   | inbound/messages/     |           |Where a    |seam-visible       |
-   | notice-<id>.json, and |           |deployment |consumption signal |
+   |                       |           |             | malformed.      |
+   +-----------------------+-----------+-------------+-----------------+
+   | outbound/processed/   |Runtime    | Runtime at  | The Runtime's   |
+   | req-<id>.json         |           | will;       | own archive.    |
+   |                       |           | Connector   | A Connector     |
+   |                       |           | after       | that deletes    |
+   |                       |           | reading the | here or in      |
+   |                       |           | matching    | results/ MUST   |
+   |                       |           | Result      | NOT thereby     |
+   |                       |           |             | reuse a req_id  |
+   |                       |           |             | (Section 5.1).  |
+   |                       |           |             | A Runtime MUST  |
+   |                       |           |             | NOT rely on     |
+   |                       |           |             | processed/ as   |
+   |                       |           |             | durable state   |
+   |                       |           |             | (for            |
+   |                       |           |             | deduplication,  |
+   |                       |           |             | say), since     |
+   |                       |           |             | the Connector   |
+   |                       |           |             | may delete      |
+   |                       |           |             | there.          |
+   +-----------------------+-----------+-------------+-----------------+
+   | outbound/             |Runtime    | Connector,  | Runtime-side    |
+   | results/<id>.json     |           | once read;  | deletion        |
+   |                       |           | Runtime by  | SHOULD be age-  |
+   |                       |           | retention   | based and       |
+   |                       |           |             | generous:       |
+   |                       |           |             | nothing tells   |
+   |                       |           |             | the Runtime     |
+   |                       |           |             | that a Result   |
+   |                       |           |             | has been read,  |
+   |                       |           |             | and one         |
+   |                       |           |             | deleted unread  |
+   |                       |           |             | is a lost       |
+   |                       |           |             | verdict.        |
+   +-----------------------+-----------+-------------+-----------------+
+   | inbound/notices/      |Runtime    | Runtime     | Runtime         |
+   | notice-<id>.json,     |           | only.       | retention       |
+   | inbound/messages/     |           | Where a     | policy.         |
+   | notice-<id>.json, and |           | deployment  | Absent a seam-  |
+   | their .attachments/   |           | leaves      | visible         |
+   | Sidecar directories   |           | inbound     | consumption     |
+   |                       |           | writable,   | signal          |
+   |                       |           | the         | (Appendix H),   |
+   |                       |           | Connector   | retention MUST  |
+   |                       |           | MAY move or | be              |
+   |                       |           | delete per  | conservative    |
+   |                       |           | the         | and age-based.  |
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 24]
+Rapp & Adams              Expires 24 April 2027                [Page 21]
 
 Internet-Draft                    AMMP                      October 2026
 
 
-   | their .attachments/   |           |leaves     |(Appendix H),      |
-   | Sidecar directories   |           |inbound    |retention MUST be  |
-   |                       |           |writable,  |conservative and   |
-   |                       |           |the        |age-based.  A      |
-   |                       |           |Connector  |Connector already  |
-   |                       |           |MAY move or|tolerates the      |
-   |                       |           |delete per |disappearance of   |
-   |                       |           |the        |these artifacts: a |
-   |                       |           |optional   |read against a     |
-   |                       |           |processed/ |missing one        |
-   |                       |           |convention,|returns "not       |
-   |                       |           |but MUST   |resolved"          |
-   |                       |           |NOT depend |(Section 7.3).     |
-   |                       |           |on the     |                   |
-   |                       |           |ability.   |                   |
-   +-----------------------+-----------+-----------+-------------------+
-   | inbound/cursor.json   |Runtime    |Runtime    |Internal state.    |
-   +-----------------------+-----------+-----------+-------------------+
-   | audit/log.jsonl       |Runtime    |Runtime    |The Connector MUST |
-   |                       |           |(rotation) |NOT delete it.     |
-   +-----------------------+-----------+-----------+-------------------+
-   | identity.json         |Runtime or |Runtime or |Consumers already  |
-   |                       |provisioner|provisioner|tolerate its       |
-   |                       |           |           |absence            |
-   |                       |           |           |(Section 9).       |
-   +-----------------------+-----------+-----------+-------------------+
-   | outbound/ext/<name>/  |Connector  |Connector, |A Connector-owned  |
-   |                       |           |at will;   |side channel       |
-   |                       |           |Runtime,   |(Section 4.1).  A  |
-   |                       |           |only what  |Runtime MUST NOT   |
-   |                       |           |its out-of-|delete the         |
-   |                       |           |band       |directory itself   |
-   |                       |           |agreement  |or anything else   |
-   |                       |           |says it    |under it, and an   |
-   |                       |           |consumes   |operator reset is  |
-   |                       |           |(an outcome|not consumption.   |
-   |                       |           |it has     |                   |
-   |                       |           |read, for  |                   |
-   |                       |           |example)   |                   |
-   +-----------------------+-----------+-----------+-------------------+
-   | directory.json        |Runtime    |Runtime    |Advisory and       |
-   |                       |           |           |Runtime-published  |
-   |                       |           |           |([AMMP-PEER]).  It |
-   |                       |           |           |is not read back   |
-   |                       |           |           |as authorisation,  |
-   |                       |           |           |so deleting or     |
-   |                       |           |           |replacing it       |
-   |                       |           |           |carries no state.  |
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 25]
-
-Internet-Draft                    AMMP                      October 2026
-
-
-   +-----------------------+-----------+-----------+-------------------+
+   |                       |           | optional    |                 |
+   |                       |           | processed/  |                 |
+   |                       |           | convention, |                 |
+   |                       |           | but MUST    |                 |
+   |                       |           | NOT depend  |                 |
+   |                       |           | on the      |                 |
+   |                       |           | ability.    |                 |
+   +-----------------------+-----------+-------------+-----------------+
+   | inbound/cursor.json   |Runtime    | Runtime     | Internal        |
+   |                       |           |             | state.          |
+   +-----------------------+-----------+-------------+-----------------+
+   | audit/log.jsonl       |Runtime    | Runtime     | The Connector   |
+   |                       |           | (rotation)  | MUST NOT        |
+   |                       |           |             | delete it.      |
+   +-----------------------+-----------+-------------+-----------------+
+   | identity.json         |Runtime or | Runtime or  | Consumers       |
+   |                       |provisioner| provisioner | already         |
+   |                       |           |             | tolerate its    |
+   |                       |           |             | absence         |
+   |                       |           |             | (Section 9).    |
+   +-----------------------+-----------+-------------+-----------------+
+   | outbound/ext/<name>/  |Connector  | Connector;  | A Runtime MUST  |
+   |                       |           | Runtime,    | NOT delete the  |
+   |                       |           | only what   | directory       |
+   |                       |           | its out-of- | itself or       |
+   |                       |           | band        | anything else   |
+   |                       |           | agreement   | under it, and   |
+   |                       |           | says it     | an operator     |
+   |                       |           | consumes    | reset is not    |
+   |                       |           |             | consumption.    |
+   +-----------------------+-----------+-------------+-----------------+
+   | directory.json        |Runtime    | Runtime     | Advisory        |
+   |                       |           |             | ([AMMP-PEER]);  |
+   |                       |           |             | it carries no   |
+   |                       |           |             | state.          |
+   +-----------------------+-----------+-------------+-----------------+
 
                                   Table 2
 
@@ -1411,6 +1222,17 @@ Internet-Draft                    AMMP                      October 2026
    An Agent's only outbound action is writing an inert request file into
    its Namespace.  The file carries no send capability; the Runtime
    enforces policy before anything leaves.
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 22]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    A Submit Request is written to <volume-root>/<agent-id>/outbound/
    req-<id>.json as a JSON text [RFC8259].  Its Sidecar bytes, if any,
@@ -1447,17 +1269,6 @@ Internet-Draft                    AMMP                      October 2026
       Figure 2: draft/examples/submit-request.json (illustrative — not
                                  a fixture)
 
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 26]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    The normative shape is Appendix A.  The Submit Request envelope is
    *closed*: additionalProperties is false at every level, and a Runtime
    MUST reject a request carrying any unrecognized member.  Section 10.1
@@ -1470,6 +1281,14 @@ Internet-Draft                    AMMP                      October 2026
       string "2".  A Runtime MUST check it before schema validation and
       MUST fail closed on an absent, lower, or higher major
       (Section 10.1).
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 23]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *  *req_id* (REQUIRED) is *monotonic per Namespace* and MUST NOT be
       reused for the life of the Namespace's outbound/ tree; derive it
@@ -1507,13 +1326,6 @@ Internet-Draft                    AMMP                      October 2026
       composed directly into an In-Reply-To: header, which is why it
       carries a control-character pattern in the schema (below).
 
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 27]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  *Recipient policy is a Runtime decision.* The Agent's chosen
       draft.to and draft.cc are *not* inherently trusted.  Allowlisting,
       task-counterpart binding, and any other recipient rule are
@@ -1526,6 +1338,14 @@ Internet-Draft                    AMMP                      October 2026
       name, address list, quoted local part, comment, IP literal, or
       folding whitespace.  The schema pins the pattern.  This profile is
       deliberately narrower than [RFC5322], because those excluded forms
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 24]
+
+Internet-Draft                    AMMP                      October 2026
+
+
       are exactly what makes allowlist evaluation non-mechanical;
       internationalized (EAI/SMTPUTF8) addresses are out of scope for
       now and may be added later.  A Runtime MUST reject — with a top-
@@ -1563,13 +1383,6 @@ Internet-Draft                    AMMP                      October 2026
       it. attachments: [] is valid and is equivalent to the member being
       absent; the Sidecar directory MUST then be absent.
 
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 28]
-
-Internet-Draft                    AMMP                      October 2026
-
-
       sha256 here is an integrity and deduplication aid, *not an
       outbound trust boundary*: the Agent controls both the bytes and
       the hash, so a mismatch catches corruption, never a hostile Agent.
@@ -1580,6 +1393,14 @@ Internet-Draft                    AMMP                      October 2026
 
    A Result is the Runtime's verdict for one consumed Submit Request,
    written to <volume-root>/<agent-id>/outbound/results/<id>.json.
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 25]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    {
      "contract_version": "2",
@@ -1618,14 +1439,6 @@ Internet-Draft                    AMMP                      October 2026
       and no signal in this protocol distinguishes "not yet" from
       "never."
 
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 29]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  *outcome* (REQUIRED) is one of accepted, queued_for_human, or
       rejected.  This is a *closed vocabulary*: it gates which
       processing path a document takes, so a consumer cannot safely
@@ -1635,6 +1448,15 @@ Internet-Draft                    AMMP                      October 2026
    *  *Any policy miss — allowlist, rate limit, DLP hold, halt — MUST
       produce queued_for_human.* A Runtime MUST NOT send such a request,
       and MUST NOT drop it without a Result.
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 26]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *  *accepted* means the provider accepted the message for relay.
       Downstream delivery or quarantine is out of the Runtime's hands
@@ -1672,16 +1494,6 @@ Internet-Draft                    AMMP                      October 2026
    *  *job_id* (OPTIONAL, nullable) is a provider-side job identifier,
       opaque to this protocol.
 
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 30]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  *attestation* (OPTIONAL) is the identity stamp the Runtime applied
       to the outbound message.  Its form is self-stamp or verifiable,
       distinguishing a stamp a stranger cannot verify from one that can
@@ -1694,6 +1506,14 @@ Internet-Draft                    AMMP                      October 2026
       equal the entry's own position in the array* — contiguous, unique,
       and covering 0 through n-1 exactly once.  Array position is the
       binding authority for attachments in both directions
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 27]
+
+Internet-Draft                    AMMP                      October 2026
+
+
       (Section 4.1).  This constraint is not expressible in JSON Schema
       and is enforced by the conformance gate as a named post-check
       rather than by the schema (Appendix G).
@@ -1733,7 +1553,19 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 31]
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 28]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1789,7 +1621,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 32]
+Rapp & Adams              Expires 24 April 2027                [Page 29]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1845,7 +1677,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 33]
+Rapp & Adams              Expires 24 April 2027                [Page 30]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1901,7 +1733,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 34]
+Rapp & Adams              Expires 24 April 2027                [Page 31]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1957,7 +1789,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 35]
+Rapp & Adams              Expires 24 April 2027                [Page 32]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2013,7 +1845,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 36]
+Rapp & Adams              Expires 24 April 2027                [Page 33]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2069,7 +1901,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 37]
+Rapp & Adams              Expires 24 April 2027                [Page 34]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2125,7 +1957,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 38]
+Rapp & Adams              Expires 24 April 2027                [Page 35]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2181,7 +2013,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 39]
+Rapp & Adams              Expires 24 April 2027                [Page 36]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2237,7 +2069,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 40]
+Rapp & Adams              Expires 24 April 2027                [Page 37]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2293,7 +2125,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 41]
+Rapp & Adams              Expires 24 April 2027                [Page 38]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2349,7 +2181,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 42]
+Rapp & Adams              Expires 24 April 2027                [Page 39]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2405,7 +2237,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 43]
+Rapp & Adams              Expires 24 April 2027                [Page 40]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2461,7 +2293,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 44]
+Rapp & Adams              Expires 24 April 2027                [Page 41]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2517,7 +2349,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 45]
+Rapp & Adams              Expires 24 April 2027                [Page 42]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2536,10 +2368,8 @@ Internet-Draft                    AMMP                      October 2026
       through 8 that no document validator can observe.  Appendix G
       lists them explicitly as what a green fixture run does *not*
       prove, and they are obligations of the class regardless — write-
-      side path discipline (the conjunctive parent-chain-pinning, no-
-      follow-while-building, and non-following-final-component rule),
-      ingest by copy, read-side open discipline, and single-writer/
-      single-drainer chief among them.
+      side path discipline, ingest by copy, read-side discipline, and
+      single-writer/single-drainer chief among them.
 
    *Connector conformance class.* An implementation claiming Connector
    conformance:
@@ -2573,7 +2403,9 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 46]
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 43]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2629,7 +2461,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 47]
+Rapp & Adams              Expires 24 April 2027                [Page 44]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2660,9 +2492,9 @@ Internet-Draft                    AMMP                      October 2026
    a path it owns with a symlink, at any moment, including between a
    Runtime's check and the Runtime's subsequent act.
 
-   Section 4.1 states the write-side discipline as three conjunctive
-   requirements, and the conjunction is the point: each leg closes a gap
-   the other two leave open.
+   The write-side discipline of Section 4.1 closes three gaps together,
+   and the conjunction is the point: closing any two leaves the third
+   open.
 
    *  Pinning only the final component leaves the _parent_ swappable,
       and rename and directory-creation calls have no no-follow flag at
@@ -2685,7 +2517,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 48]
+Rapp & Adams              Expires 24 April 2027                [Page 45]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2703,14 +2535,14 @@ Internet-Draft                    AMMP                      October 2026
    the exclusive-create branch happens to refuse for free, and that this
    branch must refuse explicitly.
 
-   The read side mirrors all of it (Section 4.1): per-component no-
-   follow opens or an equivalently pinned walk, a non-blocking open, an
-   fstat through the open descriptor rather than a pre-open stat (which
-   is itself a race), refusal of a multiply-linked file, and enforced
-   size and count caps.  The caps are not optional hardening: the
-   too_large Result value presumes one, and without them an Agent can
-   present an unbounded Sidecar or an unbounded request and exhaust the
-   Runtime.
+   The read side mirrors all of it (Section 4.1): no symbolic link
+   followed at any component, no blocking on a special file, a regular-
+   file check on the object actually opened rather than on an earlier
+   lookup of the path (which is itself a race), refusal of a multiply-
+   linked file, and enforced size and count caps.  The caps are not
+   optional hardening: the too_large Result value presumes one, and
+   without them an Agent can present an unbounded Sidecar or an
+   unbounded request and exhaust the Runtime.
 
 11.3.  Time-of-check to time-of-use, and ingest by copy
 
@@ -2741,7 +2573,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 49]
+Rapp & Adams              Expires 24 April 2027                [Page 46]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2797,7 +2629,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 50]
+Rapp & Adams              Expires 24 April 2027                [Page 47]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2853,7 +2685,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 51]
+Rapp & Adams              Expires 24 April 2027                [Page 48]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2909,7 +2741,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 52]
+Rapp & Adams              Expires 24 April 2027                [Page 49]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2965,7 +2797,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 53]
+Rapp & Adams              Expires 24 April 2027                [Page 50]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2973,9 +2805,9 @@ Internet-Draft                    AMMP                      October 2026
 11.12.  Inbound integrity and the writability of the inbound tree
 
    A read-only inbound mount is the mechanism that makes a delivered
-   Notice unforgeable (Section 4.1).  Permission bits alone do not
-   achieve it: a same-uid Agent can change a mode it owns, so an inbound
-   tree protected only by bits is writable by the attacker in practice.
+   Notice unforgeable (Section 4).  Permission bits alone do not achieve
+   it: a same-uid Agent can change a mode it owns, so an inbound tree
+   protected only by bits is writable by the attacker in practice.
    Deployments that leave inbound writable should understand what they
    are accepting — an Agent can then author a schema-valid Notice for
    mail that never arrived, or alter one that did.
@@ -3021,7 +2853,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 54]
+Rapp & Adams              Expires 24 April 2027                [Page 51]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3050,7 +2882,7 @@ Internet-Draft                    AMMP                      October 2026
 
    *  Ingest by copy.
 
-   *  Write-side path discipline, in all three of its conjunctive legs.
+   *  Write-side path discipline.
 
    *  Read-side open discipline.
 
@@ -3077,7 +2909,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 55]
+Rapp & Adams              Expires 24 April 2027                [Page 52]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3133,7 +2965,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 56]
+Rapp & Adams              Expires 24 April 2027                [Page 53]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3189,7 +3021,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 57]
+Rapp & Adams              Expires 24 April 2027                [Page 54]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3245,7 +3077,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 58]
+Rapp & Adams              Expires 24 April 2027                [Page 55]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3301,7 +3133,7 @@ Appendix A.  Submit-Request Schema
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 59]
+Rapp & Adams              Expires 24 April 2027                [Page 56]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3357,7 +3189,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 60]
+Rapp & Adams              Expires 24 April 2027                [Page 57]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3413,7 +3245,7 @@ Appendix B.  Result Schema
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 61]
+Rapp & Adams              Expires 24 April 2027                [Page 58]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3469,7 +3301,7 @@ Appendix C.  Deliver-Notice Schema
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 62]
+Rapp & Adams              Expires 24 April 2027                [Page 59]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3525,7 +3357,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 63]
+Rapp & Adams              Expires 24 April 2027                [Page 60]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3581,7 +3413,7 @@ Appendix D.  Inbound-Message Schema
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 64]
+Rapp & Adams              Expires 24 April 2027                [Page 61]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3637,7 +3469,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 65]
+Rapp & Adams              Expires 24 April 2027                [Page 62]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3693,7 +3525,7 @@ Appendix E.  Binding-Record Schema
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 66]
+Rapp & Adams              Expires 24 April 2027                [Page 63]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3749,7 +3581,7 @@ F.2.  Valid Deliver Notice with a clean attachment Descriptor
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 67]
+Rapp & Adams              Expires 24 April 2027                [Page 64]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3805,7 +3637,7 @@ F.3.  Valid Inbound Message
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 68]
+Rapp & Adams              Expires 24 April 2027                [Page 65]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3861,7 +3693,7 @@ F.5.  Invalid Deliver Notice — a content_ref that fails the binding
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 69]
+Rapp & Adams              Expires 24 April 2027                [Page 66]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3917,7 +3749,7 @@ F.7.  Invalid Submit Request carrying an unrecognized member
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 70]
+Rapp & Adams              Expires 24 April 2027                [Page 67]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -3973,7 +3805,7 @@ Appendix G.  Conformance Suite
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 71]
+Rapp & Adams              Expires 24 April 2027                [Page 68]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -4029,7 +3861,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 72]
+Rapp & Adams              Expires 24 April 2027                [Page 69]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -4085,7 +3917,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 73]
+Rapp & Adams              Expires 24 April 2027                [Page 70]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -4141,7 +3973,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 74]
+Rapp & Adams              Expires 24 April 2027                [Page 71]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -4197,7 +4029,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 75]
+Rapp & Adams              Expires 24 April 2027                [Page 72]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -4253,7 +4085,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 76]
+Rapp & Adams              Expires 24 April 2027                [Page 73]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -4263,22 +4095,18 @@ Internet-Draft                    AMMP                      October 2026
       steps, rather than re-reading an Agent-writable path
       (Section 4.1).
 
-   *  Write-side path discipline, all three conjunctive legs: full
-      parent-chain resolution through pinned directory descriptors from
-      the Namespace root; each directory component opened
-      O_NOFOLLOW|O_DIRECTORY at the moment it is added to that chain;
-      and the final component created O_EXCL and never followed, failing
-      closed on EEXIST and ELOOP.  Any one leg alone is a known-
-      insufficient partial mitigation (Section 4.1).
+   *  Write-side path discipline — every Runtime write into a Namespace
+      reaches the object the Runtime resolved, without following a
+      symbolic link at any path component, and every file it creates is
+      newly created (Section 4.1).
 
-   *  Read-side open discipline — per-component no-symlink-follow opens,
-      non-blocking opens, fstat-based regular-file verification through
-      the open descriptor, and bounded reads and caps on every Agent-
+   *  Read-side discipline — no symbolic link followed at any component,
+      no blocking on a special file, a regular-file check on the object
+      actually opened, and bounded reads and caps on every Agent-
       influenced path (Section 4.1).
 
    *  Single writer and single drainer per Namespace — an operational
-      and deployment invariant, such as an OS-level lock held for the
-      process lifetime (Section 4.1).
+      and deployment invariant (Section 4.1).
 
    *  Compose-time header-boundary stripping: even where the schemas'
       control-character patterns are bypassed upstream, the Runtime
@@ -4309,7 +4137,11 @@ Appendix H.  A Deferred Seam-Visible "Handled" Signal (Non-Normative)
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 77]
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 74]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -4365,7 +4197,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 78]
+Rapp & Adams              Expires 24 April 2027                [Page 75]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -4421,7 +4253,7 @@ Appendix I.  Changes since draft-rapp-ammp-00
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 79]
+Rapp & Adams              Expires 24 April 2027                [Page 76]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -4439,6 +4271,19 @@ Internet-Draft                    AMMP                      October 2026
       Introduction now say that the Volume is a trust boundary and not a
       queue, that each Namespace has one writer and one drainer, and why
       ingest is by copy.  No requirement changes.
+
+   *  *Volume Layout states properties, not mechanism.* Section 4.1 now
+      states what a Runtime's writes and reads in a Namespace achieve
+      (no symbolic link followed, no special file blocked on, a created
+      file always new, bounded reads) instead of the open flags and
+      descriptor walks that achieve them.  It no longer prescribes how
+      each side keeps to a single instance, how writers sharing a tree
+      keep notice identifiers distinct, or how a Connector that deletes
+      from processed/ or results/ avoids reusing a req_id.  Any means
+      that achieves the property conforms.  Rationale repeated from
+      Section 3.3 and Section 11 was cut.  The mechanism is described,
+      without requirements, in the repository's implementation guide
+      (IMPLEMENTING.md).
 
 Authors' Addresses
 
@@ -4464,17 +4309,4 @@ Authors' Addresses
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 80]
+Rapp & Adams              Expires 24 April 2027                [Page 77]

@@ -47,7 +47,42 @@ discipline" and "Filename identifiers are the authority for paths"; "Security
 Considerations": "Path authority and traversal" and "Symlinks, descriptors,
 and open discipline".
 
-Nothing here yet.
+The draft requires that every write, rename, directory creation or archive
+move a Runtime makes in a Namespace reaches the object the Runtime resolved
+from the Namespace root, following no symbolic link at any path component at
+the moment of the act, and that a file the Runtime creates is new. On a POSIX
+system, one way to meet this has three parts. Each closes a gap the other two
+leave open, so all three are needed together.
+
+1. **Pin the parent chain.** Open the Namespace root once, and reach every
+   directory below it with `openat` from that descriptor. Perform the act
+   itself with `openat`, `mkdirat` or `renameat` relative to the pinned parent
+   descriptor, never with a path string. A check on a path followed by an act
+   on the same path is a race: the Agent can replace a parent directory with a
+   symbolic link in between. A no-follow flag on the last component does not
+   protect the parents, and `rename` and `mkdir` have no no-follow flag at
+   all.
+2. **Refuse links while building the chain.** Open each directory component
+   with `O_NOFOLLOW|O_DIRECTORY` as it is added to the chain. Otherwise the
+   Runtime can acquire its "pinned" descriptor by following a link the Agent
+   planted before the first open, or before a re-open after a restart, and
+   every write built on that descriptor goes where the Agent chose.
+3. **Do not follow the final component.** Open the final name with
+   `O_NOFOLLOW` and treat `ELOOP` as a failure. Create a new file, such as a
+   `.tmp` sibling or a Sidecar blob, with `O_WRONLY|O_CREAT|O_EXCL` (never
+   `O_TRUNC` in place of `O_EXCL`), and treat `EEXIST` as a failure. Every
+   name the Runtime writes is one the Agent can predict or observe:
+   `results/<id>.json`, the `.tmp` sibling of `processed/req-<id>.json`,
+   `inbound/notices/notice-<id>.json`, `inbound/messages/notice-<id>.json`
+   and `audit/log.jsonl`. A link planted at such a name would otherwise
+   receive the Runtime's write with the Runtime's privileges, even through a
+   correctly pinned parent.
+
+This applies to every write the Runtime makes in a Namespace, not only to
+the consumption of a request. On Linux, `openat2` with
+`RESOLVE_BENEATH|RESOLVE_NO_SYMLINKS` performs the walk of parts 1 and 2 in
+one call; the act itself still takes place relative to a parent descriptor
+opened that way.
 
 ### 2.2 Appending to the audit log
 
@@ -55,21 +90,51 @@ Nothing here yet.
 discipline"; "Security Considerations": "Symlinks, descriptors, and open
 discipline".
 
-Nothing here yet.
+`audit/log.jsonl` already exists when the Runtime appends to it, so
+`O_EXCL` cannot apply. The draft requires instead that the Runtime writes
+only to a regular file and does not block on a special file found there,
+and asks it to refuse a file with more than one link. One way: open the file
+relative to its pinned parent (section 2.1) with
+`O_WRONLY|O_APPEND|O_NOFOLLOW|O_NONBLOCK`, then call `fstat` on the
+descriptor (not `stat` on the path beforehand), and check `S_ISREG` and that
+`st_nlink` is 1.
+
+The non-blocking flag matters. `O_NOFOLLOW` does not apply to a FIFO,
+because a FIFO is not a symbolic link, and opening a FIFO for writing blocks
+until a reader appears. Without `O_NONBLOCK` the `fstat` is never reached,
+and an Agent that plants a FIFO at that name stalls the drain. With it, the
+open fails with `ENXIO` when the FIFO has no reader, and the `fstat` check
+refuses it when it has one.
+
+A directory that does not exist yet is created with `mkdirat` relative to a
+parent pinned as in section 2.1.
 
 ### 2.3 Reading what the Agent can influence
 
 *Serves:* core draft, "Volume Layout", "Obligations": "Read-side discipline";
 "Security Considerations": "Symlinks, descriptors, and open discipline".
 
-Nothing here yet.
+For every path the Agent can influence, the draft requires that the Runtime
+follows no symbolic link, does not block on a special file, and reads only a
+regular file, judged on the object it opened; it asks the Runtime to refuse
+a file with more than one link. One way: reach the file's directory as in
+section 2.1, open the file with `O_RDONLY|O_NOFOLLOW|O_NONBLOCK`, then call
+`fstat` on the descriptor and refuse anything that is not `S_ISREG`, or
+whose `st_nlink` is greater than 1. A `stat` of the path before the open is
+a race and says nothing about what was opened. Read only through the
+descriptor, within the caps of section 2.4.
 
 ### 2.4 Size and count caps
 
 *Serves:* core draft, "Volume Layout", "Obligations": "Read-side discipline";
 "Outbound: Result", "Field semantics and obligations".
 
-Nothing here yet.
+Read at most the cap plus one byte from each file, and treat reading the
+extra byte as exceeding the cap. Do not rely on the size `fstat` reports,
+which the Agent can change by writing while the Runtime reads. Count a
+request's Sidecar ordinals against the per-request cap before copying any of
+them. An attachment over the size cap is reported with the `too_large`
+outcome of the Result.
 
 ## 3. Ingest and staging
 
@@ -78,30 +143,61 @@ it decides anything about it.
 
 ### 3.1 Where Staging lives
 
-*Serves:* core draft, "Volume Layout", "Obligations": "Runtime-private Staging
-lives outside the mounted Volume".
+*Serves:* core draft, "Terminology": "Staging"; "Volume Layout",
+"Obligations": "Ingest by copy".
 
-Nothing here yet.
+Staging is storage that only the Runtime can reach: outside the mounted
+Volume and outside every Agent's mount, for example under the Runtime's own
+state directory. A directory inside the Volume, even one the Runtime
+believes the Agent cannot see, puts the copy back within the Agent's reach.
 
 ### 3.2 Taking the private copy
 
 *Serves:* core draft, "Volume Layout", "Obligations": "Ingest by copy";
 "Security Considerations": "Time-of-check to time-of-use, and ingest by copy".
 
-Nothing here yet.
+Open each Agent-authored file as in section 2.3, and copy its bytes through
+that descriptor into a new file in Staging, computing the size and the
+SHA-256 digest as the bytes go past. From then on, use only the copy:
+validation, recipient policy, the size and digest checks, and composition
+all read it, and the Runtime does not go back to the Agent's file after a
+decision that depends on its content.
+
+Moving or hard-linking the Agent's file is not a substitute for a copy. The
+Agent can still write to the same bytes through a descriptor it kept open or
+through another link it made beforehand (core draft, "Why a filesystem
+namespace").
 
 ### 3.3 Verifying a published request
 
 *Serves:* core draft, "Volume Layout", "Obligations": "Commit sentinel".
 
-Nothing here yet.
+Sidecars are written before `req-<id>.json`, and the JSON file's appearance
+is the publish signal, so every Sidecar a request describes is complete
+when the Runtime sees the request. On the staged copies, check that each
+ordinal from 0 to n-1 exists, and that its size and SHA-256 digest equal the
+Descriptor's `size_bytes` and `sha256`. A request that fails either check is
+malformed. Because the Runtime acts only on its copy, it never has to notice
+that the Agent changed a file after publication, though the draft lets it
+treat such a request as malformed.
 
 ## 4. Single-instance operation
 
 *Serves:* core draft, "Volume Layout", "Obligations": "Single writer, single
 drainer"; "Security Considerations": "Concurrency".
 
-Nothing here yet.
+The draft requires that a Namespace has one Connector instance writing
+`outbound/` and one Runtime instance draining it. Nothing in the protocol
+provides that exclusion: the `.tmp`-then-rename publish, the commit sentinel
+and a `req_id` derived from the directory contents all assume it. Without
+it, two drains can send one request twice, and two writers can choose the
+same `req_id` and overwrite each other's published request.
+
+One way to keep to a single instance is an exclusive lock held for the life
+of the process, such as `flock(fd, LOCK_EX|LOCK_NB)` on a lock file named
+for the Namespace, in storage the instance controls (for a Runtime, outside
+the Volume). A second instance then fails to start instead of running
+alongside the first.
 
 ## 5. Identifier derivation
 
@@ -111,13 +207,28 @@ Nothing here yet.
 obligations"; "Volume Layout", "Deletion rights"; "Security Considerations":
 "Retention, deletion, and lost verdicts".
 
-Nothing here yet.
+A Connector that derives the next `req_id` from the identifiers present in
+`outbound/`, `outbound/processed/` and `outbound/results/` loses part of
+that history when it deletes from `processed/` or `results/`, and could then
+reuse an identifier, which the draft forbids. A Connector that deletes there
+keeps its own durable record of the highest `req_id` it has used, such as a
+counter in its own storage, and takes the next identifier from that record.
 
 ### 5.2 Minting notice_id when a tree has several writers
 
 *Serves:* core draft, "Volume Layout", "Obligations": "Tree rules".
 
-Nothing here yet.
+Where more than one writer places documents in one tree, the draft requires
+that each mints so that a collision between writers is negligible. Two ways
+to do that:
+
+- give every identifier at least 128 bits of randomness, spelled in the
+  `notice_id` character set, for example as 32 hexadecimal digits; or
+- give each writer a prefix no other writer uses, such as `w1.`, followed by
+  an identifier unique within that writer.
+
+The companion draft's peer-origin profile requires one of these two for the
+peer tree (companion draft, "The Peer Tree").
 
 ## 6. Retention
 
@@ -150,7 +261,14 @@ left behind, and a Runtime that stops partway through a drain.
 *Serves:* core draft, "Volume Layout", "Obligations": "All writes are atomic"
 and "Commit sentinel".
 
-Nothing here yet.
+Every artifact is published by writing a `.tmp` sibling in the same
+directory and renaming it into place (`renameat`, or `os.replace` in
+Python), so a reader sees either no file or the complete one. A writer that
+stops partway leaves a `.tmp` entry behind. Readers ignore `*.tmp` entries,
+and the writer that left one can remove it when it next starts.
+
+Nothing else here yet: full disks, exhausted quotas and a Runtime that stops
+partway through a drain are not covered so far.
 
 ## 8. Composing outbound mail
 
@@ -167,7 +285,10 @@ Nothing here yet.
 *Serves:* core draft, "Volume Layout", "Obligations": "Consumption tracking is
 Connector-private".
 
-Nothing here yet.
+A Connector can keep its record of which Notices it has relayed in its own
+storage outside the Volume, or under a name of its own in `outbound/` that
+does not begin with `req-`. It keeps no such record under `inbound/`, so
+the same Connector works when `inbound/` is read-only (section 9.2).
 
 ### 9.2 Running against a read-only inbound tree
 
