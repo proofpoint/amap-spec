@@ -217,7 +217,7 @@ make -C draft normdiff BASE=origin/main
   number it gives for the core is the number the core gives that section.
 - `tools/check_coverage.py`: every normative sentence in the protocol sections
   is classified. The 128 sentences present at the switch were recorded as an
-  unclassified baseline; 78 of the 129 now in the core's scope are still
+  unclassified baseline; 27 of the 101 now in the core's scope are still
   unclassified, and working them down is the backlog. The companion has no
   baseline, and the check refuses one there.
 - `tools/normdiff.py`: the normative diff, for the reviewer.

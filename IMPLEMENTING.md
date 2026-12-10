@@ -207,6 +207,15 @@ alongside the first.
 obligations"; "Volume Layout", "Deletion rights"; "Security Considerations":
 "Retention, deletion, and lost verdicts".
 
+The draft requires only that a `req_id` is never reused for the life of the
+Namespace's `outbound/` tree. A simple way to choose the next one is to take
+one more than the highest identifier present among the pending requests in
+`outbound/`, the archived requests in `outbound/processed/` and the Results
+in `outbound/results/`, that is `max(pending, processed, results) + 1`,
+spelled in the character set the schema allows (the examples use eight
+decimal digits). Any other scheme that never repeats an identifier works as
+well.
+
 A Connector that derives the next `req_id` from the identifiers present in
 `outbound/`, `outbound/processed/` and `outbound/results/` loses part of
 that history when it deletes from `processed/` or `results/`, and could then
@@ -276,7 +285,29 @@ partway through a drain are not covered so far.
 obligations": "Recipient syntax and header-injection discipline"; "Security
 Considerations": "Recipient policy and header injection".
 
-Nothing here yet.
+The draft requires that no Agent-authored string introduces a header
+boundary into the composed message, and that the Runtime rejects or strips
+CR, LF and NUL in each such string before composition, even where schema
+validation was bypassed upstream.
+
+The schemas' control-character patterns on `subject`, `filename`,
+`media_type`, `reply_to_message_id`, `in_reply_to`, `agent_id` and `ts` are
+the first defense. A Runtime built from several components cannot assume
+that every path to its composer passed through its validator, so the
+composer checks again. Rejecting the request, with a top-level `rejected`
+Result, tells the Agent more than stripping the characters silently.
+
+Two members are easy to overlook, because they go directly into headers
+rather than into a body or a display field:
+
+- `draft.reply_to_message_id` becomes the `In-Reply-To:` header;
+- an attachment's `media_type` becomes the `Content-Type:` of its MIME part
+  (RFC 2045).
+
+An attachment's `filename` goes into a `Content-Disposition:` parameter,
+encoded as RFC 2231 describes rather than copied in raw. `body_text` follows
+the empty line that ends the header section, so it can add a header only if
+the composer leaves that line out.
 
 ## 9. Connector practice
 
@@ -321,3 +352,22 @@ Nothing here yet.
 *Serves:* core draft, appendix "Conformance Suite".
 
 Nothing here yet.
+
+## 11. Minting task_id
+
+*Serves:* core draft, "Task Correlation".
+
+The draft requires a `task_id` that the Runtime mints and that no one else
+can guess, so that a sender who has seen one cannot predict another. One
+way is an HMAC (RFC 2104) with SHA-256 over the identifier of the thread's
+root message, under a key the Runtime keeps in its own storage outside the
+Volume, keeping enough of the output, written in hexadecimal, that guessing
+is impractical. The same thread then always gets the same `task_id`, and
+without the key no one can compute one. A counter, a timestamp or an
+unkeyed hash is guessable, and does not meet the requirement.
+
+How the Runtime decides which thread a message belongs to is its own
+policy. A matching `task_id`, or a subaddress or header token a sender
+supplies, never by itself admits a message to a task; correlation that a
+Runtime can rely on combines header threading with the sender identity it
+verified for that message.
