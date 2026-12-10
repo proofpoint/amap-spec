@@ -10,7 +10,8 @@
 # draft-rapp-ammp-00, where every sentence the revision reworded was given its
 # real class; 101 remain after the -01 revision moved the Peer Directory's 12
 # to the companion, classified; 78 after the -01 rewrite of Volume Layout gave
-# each sentence it reworded its real class). Classify them — fixture,
+# each sentence it reworded its real class; 27 after the -01 rewrite of the
+# message sections classified every sentence in them). Classify them — fixture,
 # operational or informative — as they are reviewed; that is how this file
 # earns its keep. Never add an unclassified entry: a new sentence gets its real
 # class when it lands.
@@ -57,228 +58,42 @@ baseline = true
 text = "Absent a seam-visible consumption signal (), retention MUST be conservative and age-based."
 
 [[sentence]]
-id = "34efe3b99bd3"
-section = "sec-5"
-class = "unclassified"
-baseline = true
-text = "The Submit Request envelope is closed: additionalProperties is false at every level, and a Runtime MUST reject a request carrying any unrecognized member. explains why this direction is closed while the Runtime-authored artifacts are open."
-
-[[sentence]]
 id = "dcd80991c55d"
 section = "sec-5-1"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["invalid/request-version-absent.json"]
+note = "The version-absent request fixture is refused; the ordering (before schema validation) and the lower/higher cases are behaviour. Classified in step 08."
 text = "A Runtime MUST check it before schema validation and MUST fail closed on an absent, lower, or higher major ()."
-
-[[sentence]]
-id = "f489a26db66c"
-section = "sec-5-1"
-class = "unclassified"
-baseline = true
-text = "agent_id (OPTIONAL), if present, MUST match the Namespace the request was found in, and a Runtime MUST reject a mismatch."
-
-[[sentence]]
-id = "ec57cd8ab4d9"
-section = "sec-5-1"
-class = "unclassified"
-baseline = true
-text = "ts (OPTIONAL) is the Connector's timestamp for the request."
-
-[[sentence]]
-id = "0565f9df4e84"
-section = "sec-5-1"
-class = "unclassified"
-baseline = true
-text = "in_reply_to (OPTIONAL) correlates this request with prior inbound work."
-
-[[sentence]]
-id = "fcedca51c6d5"
-section = "sec-5-1"
-class = "unclassified"
-baseline = true
-text = "It is a hint from an untrusted party and MUST NOT by itself widen what the request is permitted to do — the same posture fixes for task_id."
-
-[[sentence]]
-id = "bb46abc353b3"
-section = "sec-5-1"
-class = "unclassified"
-baseline = true
-text = "draft.reply_to_message_id (OPTIONAL, nullable) names the message this draft replies to, as an message identifier."
 
 [[sentence]]
 id = "e9ec434f3f0d"
 section = "sec-5-1"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["invalid/request-recipient-display-name.json", "invalid/request-recipient-trailing-newline.json"]
+note = "The fixtures pin the parse leg; evaluating policy over exactly the transmitted set, and transmitting to no other address, are Runtime behaviour checked operationally. Classified in step 08."
 text = "A Runtime MUST reject — with a top-level rejected Result — a request whose recipient entries do not parse under this profile, MUST evaluate recipient policy over exactly the recipient set it will transmit to, and MUST NOT transmit to any address not present in draft.to or draft.cc."
-
-[[sentence]]
-id = "02e96fda39f5"
-section = "sec-5-1"
-class = "unclassified"
-baseline = true
-text = "Separately, a Runtime MUST NOT allow any Agent-authored string — subject, a recipient entry, an attachment filename, an attachment media_type, draft.reply_to_message_id, in_reply_to, agent_id, ts, or body_text where it abuts headers — to introduce a header boundary in the composed message."
-
-[[sentence]]
-id = "e2e66f996893"
-section = "sec-5-1"
-class = "unclassified"
-baseline = true
-text = "CR, LF, and NUL MUST be rejected or stripped before composition even where schema validation was bypassed upstream: the schema-level control-character patterns on subject, filename, media_type, reply_to_message_id, in_reply_to, agent_id, and ts are the first line of defense, not the only one."
-
-[[sentence]]
-id = "aa21ea8424fa"
-section = "sec-5-1"
-class = "unclassified"
-baseline = true
-text = "draft.attachments[] (OPTIONAL) is an array of Descriptors, each carrying filename, media_type, size_bytes, and sha256. size_bytes and sha256 are REQUIRED on every Descriptor, computed by the Connector over the decoded bytes it wrote, with sha256 in lowercase hexadecimal."
-
-[[sentence]]
-id = "d4d2baa2e57d"
-section = "sec-5-1"
-class = "unclassified"
-baseline = true
-text = "The Runtime re-derives each Sidecar's path from req-<id> plus the Descriptor's array index, which is the sole binding authority; an Agent-supplied path string would be pure disagreement and attack surface, so it is absent from the schema entirely and additionalProperties: false rejects it. attachments: [] is valid and is equivalent to the member being absent; the Sidecar directory MUST then be absent."
-
-[[sentence]]
-id = "0ea0aed43474"
-section = "sec-6"
-class = "unclassified"
-baseline = true
-text = "The Result envelope is open: a consumer MUST tolerate members it does not recognize, at every level ()."
-
-[[sentence]]
-id = "c038970cf9bd"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "outcome (REQUIRED) is one of accepted, queued_for_human, or rejected."
 
 [[sentence]]
 id = "37a192ca9ea5"
 section = "sec-6-1"
-class = "unclassified"
-baseline = true
+class = "operational"
+note = "Which outcome a policy miss produces is Runtime policy behaviour; valid/result-queued.json shows only the shape. Classified in step 08."
 text = "Any policy miss — allowlist, rate limit, DLP hold, halt — MUST produce queued_for_human."
-
-[[sentence]]
-id = "997b9511898e"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "detail (OPTIONAL, nullable) is human-readable text."
-
-[[sentence]]
-id = "f9bd64eb3d4c"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "reason_code (OPTIONAL) records which policy path authorized or refused the request; human text stays in detail."
 
 [[sentence]]
 id = "cbe4cd0c4b93"
 section = "sec-6-1"
-class = "unclassified"
-baseline = true
+class = "operational"
+note = "Whether a Runtime sets reason_code on every Result is visible only across its output, not in one document. Classified in step 08."
 text = "A Runtime SHOULD set a reason on every Result, successes included."
-
-[[sentence]]
-id = "f360d8c07c82"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "Two consumer obligations follow: a consumer MUST tolerate a reason_code it does not recognize, treating it as opaque and never as an error, and a consumer MUST NOT infer the outcome from it. outcome is the sole authoritative verdict; reason_code only explains which path produced it, and a Runtime may add codes at any time without a protocol change. unsupported_contract_version is the code a Runtime sets on the rejected Result it writes for a version-refused Submit Request ()."
-
-[[sentence]]
-id = "5399102d56bf"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "ts (OPTIONAL) is the Runtime-set, of-record time of the verdict, in ISO-8601 form."
-
-[[sentence]]
-id = "4fc1d30ccd04"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "recipients (OPTIONAL) records the recipient set the Runtime actually transmitted to."
-
-[[sentence]]
-id = "a9103247d268"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "message_id (OPTIONAL, nullable) is the message identifier the Runtime assigned to the composed message."
-
-[[sentence]]
-id = "e25b87f96822"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "job_id (OPTIONAL, nullable) is a provider-side job identifier, opaque to this protocol."
-
-[[sentence]]
-id = "8be91501d75a"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "attestation (OPTIONAL) is the identity stamp the Runtime applied to the outbound message."
-
-[[sentence]]
-id = "9a2de6c44ffe"
-section = "sec-6-1"
-class = "unclassified"
-baseline = true
-text = "attachments[] (OPTIONAL) carries one diagnostic entry per submitted attachment: index, an outcome of accepted, dlp_held, rejected_type, or too_large, and an optional detail. index MUST equal the entry's own position in the array — contiguous, unique, and covering 0 through n-1 exactly once."
-
-[[sentence]]
-id = "a8baed8fc255"
-section = "sec-7"
-class = "unclassified"
-baseline = true
-text = "The Deliver Notice envelope is open: a consumer MUST tolerate members it does not recognize, at every level ()."
-
-[[sentence]]
-id = "f94d31255851"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "It MUST drop — not surface — a Notice that fails either of two independent checks, treating a failure of either one alone as sufficient grounds to drop:"
 
 [[sentence]]
 id = "ef19fea39334"
 section = "sec-7-1"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["invalid/notice-attachment-ref-index-mismatch.json"]
+note = "Schema-valid on its own; only the content_ref post-check rejects it. Classified in step 08."
 text = "A Connector MUST run this check independently of schema validation and MUST drop the Notice on failure exactly as it would a schema failure."
-
-[[sentence]]
-id = "de959b000038"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "contract_version, notice_id, ts, kind, and message are REQUIRED. notice_id is Runtime-minted and is pinned by the schema to a character set that is safe as a path component and as a content_ref prefix."
-
-[[sentence]]
-id = "5ad9345b7cb7"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "It is external and not character-set-safe, and MUST NOT be used as a path component anywhere ()."
-
-[[sentence]]
-id = "ab4f938bcac8"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "Its display-name half is chosen freely by the sender — \"security@yourbank.example <attacker@evil.example>\" is a legal value — and it MUST NOT be used for any trust decision, nor rendered to a human or to an Agent as verified identity."
-
-[[sentence]]
-id = "4b491eec2caa"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "A Connector that presents a message body to its Agent MUST convey two things, whatever words it uses: quoted or forwarded material inside the body carries no authority of its own — a message's authority extends to what its author wrote, never to what they relayed — and that an attachment's disposition is the Runtime's assertion about handling and not a scanner verdict, so a Connector MUST NOT imply that bytes have been screened and MUST NOT contradict the per-attachment status the Runtime published."
 
 [[sentence]]
 id = "bc63caf35ff8"
@@ -288,145 +103,27 @@ note = "Presentation obligations are Connector behaviour, invisible to a documen
 text = "A Connector MUST also convey that an attachment's filename and media_type are sender-chosen display strings on the mail tree; on a tree whose sender the Runtime authenticated it SHOULD."
 
 [[sentence]]
-id = "c6d41ce4d29d"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "On the mail tree a Connector MUST additionally convey that the sender is not authenticated beyond whatever standing the Runtime has already summarized — carried in sender_standing and verdict, named here as the locus and not as vocabulary to repeat to a reader — and that message.from is sender-chosen text."
-
-[[sentence]]
-id = "6a75f8629d67"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "These are obligations about substance, not vocabulary: a Connector satisfies them with any wording its reader can act on without consulting this document, and they MUST be satisfiable by a literal string the Connector carries, requiring no lookup or computation when a body is presented."
-
-[[sentence]]
-id = "db595938efc5"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "message.sender_standing (OPTIONAL) is an open, advisory vocabulary — known, agent-tier, first-contact, read-only, and others."
-
-[[sentence]]
-id = "aa2acfb65027"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "How the values are computed is Runtime policy and out of scope; the wire fixes only today's known vocabulary, so that a Connector can tell its Agent \"stranger,\" \"agent,\" or \"needs sign-off.\" A Connector MUST tolerate a value outside this list, treating it as opaque — never as grounds to drop the Notice — and a Runtime MAY add a value as a minor change ()."
-
-[[sentence]]
-id = "3dfa7a2f2106"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "message.provenance (OPTIONAL) classifies the message source — external, internal, and others — so that a Runtime can route provenance-labelled screening."
-
-[[sentence]]
-id = "75a26519d24e"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "It is likewise an open, advisory vocabulary: a Connector MUST tolerate a value outside this list, treating it as opaque, and MUST NOT drop the Notice on its account; a Runtime MAY add a value as a minor change."
-
-[[sentence]]
-id = "9d17a26dd880"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "message.verdict (OPTIONAL) carries the upstream authentication, screening, and entitlement results the Runtime consumed."
-
-[[sentence]]
-id = "eaf7fe6567f6"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "message.thread_id, message.in_reply_to, and message.references (all OPTIONAL) carry provider and threading identity."
-
-[[sentence]]
-id = "f750d0e9adf8"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "message.task_id (OPTIONAL) is Runtime-minted; states the obligations on it."
-
-[[sentence]]
-id = "d9d96070266c"
-section = "sec-7-1"
-class = "unclassified"
-baseline = true
-text = "This artifact is Runtime-authored, and its envelope is open at every level: a Connector MUST tolerate a member it does not recognize, in message or at the top level, and MUST NOT drop the Notice on that account."
-
-[[sentence]]
-id = "dc9e9e02956e"
-section = "sec-7-2"
-class = "unclassified"
-baseline = true
-text = "message.attachments[] (OPTIONAL) is an array of Descriptors carrying filename, media_type, and size_bytes — all REQUIRED — plus a REQUIRED disposition, and OPTIONAL sha256 and content_ref members gated on it."
-
-[[sentence]]
-id = "de85ad236490"
-section = "sec-7-2"
-class = "unclassified"
-baseline = true
-text = "The counterpart obligation is equally plain: a Runtime that cannot make the determination MUST NOT assert clean."
-
-[[sentence]]
-id = "d6eb6951dd1c"
-section = "sec-7-2"
-class = "unclassified"
-baseline = true
-text = "A Runtime MAY publish an attachment's bytes at inbound/notices/<notice-id>.attachments/<index> only for a Descriptor it asserts disposition == \"clean\", and only then MAY it emit content_ref (a path of the form <notice-id>.attachments/<index>) and sha256."
-
-[[sentence]]
 id = "6f052fc1425f"
 section = "sec-7-2"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["invalid/notice-attachment-ref-index-mismatch.json", "valid/notice-attachment-clean-ref.json"]
+note = "Enforced by the named post-check _check_content_ref_index_binding in fixtures/validate.py. Classified in step 08."
 text = "The content_ref binding. content_ref's leading notice_id prefix MUST equal the enclosing document's own notice_id, and its trailing <index> MUST equal the Descriptor's own 0-based array index."
 
 [[sentence]]
 id = "e2c7b22bb259"
 section = "sec-7-2"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["valid/notice-attachment-clean-ref.json"]
+note = "Accepting the clean-Descriptor fixture means relaying it, not fetching the bytes (Connector class). Classified in step 08."
 text = "A consumer MUST tolerate a Descriptor whose bytes it does not resolve — relaying the Notice as usual — and MUST NOT treat the presence of content_ref as a requirement to fetch."
-
-[[sentence]]
-id = "507c4c6cab22"
-section = "sec-7-2"
-class = "unclassified"
-baseline = true
-text = "A Connector MUST resolve published bytes only within its own Namespace's inbound/notices/ tree and MUST reject any content_ref that does not match the pinned pattern — the same confinement 's read-side discipline requires generally."
-
-[[sentence]]
-id = "80793f5b6400"
-section = "sec-8"
-class = "unclassified"
-baseline = true
-text = "task_id MUST be unguessable and Runtime-minted — an HMAC over the thread root, for instance."
 
 [[sentence]]
 id = "32b29248e785"
 section = "sec-8"
-class = "unclassified"
-baseline = true
+class = "operational"
+note = "Whether a task_id match alone admits a message is Runtime correlation behaviour. Classified in step 08."
 text = "Matching a task_id, by itself, MUST NOT grant a message entry into that task."
-
-[[sentence]]
-id = "a5b442797b38"
-section = "sec-9-1"
-class = "unclassified"
-baseline = true
-text = "The file is OPTIONAL (): nothing in this protocol requires a Runtime to write it or a Connector to read it, and both sides MUST work correctly with it absent."
-
-[[sentence]]
-id = "60a192b79002"
-section = "sec-9-1"
-class = "fixture"
-fixtures = ["valid/identity-basic.json", "invalid/identity-extra-field.json", "invalid/identity-missing-address.json"]
-note = "Reworded for draft-rapp-ammp-00: contract_version is optional on the Peer Directory too, not only here."
-text = "Required members, if the file is present, are agent_id, address, and provisioned_ts. label is OPTIONAL. contract_version is OPTIONAL here, as it is on the Peer Directory (), because the file is not a protocol artifact a consumer must parse to function; if present it is pinned to \"2\"."
 
 [[sentence]]
 id = "6f905975cfe8"
@@ -597,20 +294,6 @@ note = "Deletion rights are filesystem behaviour."
 text = "A Runtime MUST NOT delete the directory itself or anything else under it, and an operator reset is not consumption."
 
 [[sentence]]
-id = "79014f841754"
-section = "sec-5-1"
-class = "operational"
-note = "req_id monotonicity is state across the life of a Namespace; one document cannot show reuse. The schema pins only the character set."
-text = "req_id (REQUIRED) is monotonic per Namespace and MUST NOT be reused for the life of the Namespace's outbound/ tree; derive it from max(pending, processed, results) + 1."
-
-[[sentence]]
-id = "acea6c56ae2d"
-section = "sec-5-1"
-class = "operational"
-note = "Which source a Runtime attributes a request from is Runtime behaviour."
-text = "A Runtime MUST NOT use it as the attribution source ()."
-
-[[sentence]]
 id = "ec35f5d24e7f"
 section = "sec-6-1"
 class = "operational"
@@ -625,32 +308,11 @@ note = "Whether a partial send happened is not visible in the Result."
 text = "Per-attachment outcomes are diagnostic detail under one governing top-level outcome, and a Runtime MUST NOT send part of a request on their strength."
 
 [[sentence]]
-id = "f09731a76d15"
-section = "sec-7"
-class = "operational"
-note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: enforcement by absence for a quarantined or blocked message."
-text = "Quarantined or unverified mail produces no Notice: a Runtime MUST NOT write a Notice for it, and logs it on its own side instead."
-
-[[sentence]]
 id = "b13eb185c8ea"
 section = "sec-7-1"
 class = "fixture"
 fixtures = ["valid/notice-unknown-member.json", "valid/message-unknown-member.json", "valid/result-unknown-member.json"]
 text = "A Connector MUST NOT drop a Notice because it carries an unrecognized member (); that is the one carve-out from \"fails schema validation.\""
-
-[[sentence]]
-id = "2ff014cce09e"
-section = "sec-7-1"
-class = "operational"
-note = "Presentation behaviour of the Connector."
-text = "It is advisory metadata, like verdict, and a Connector MUST NOT present it as license for an Agent to obey body content."
-
-[[sentence]]
-id = "7405bd8b48b2"
-section = "sec-7-1"
-class = "operational"
-note = "Presentation behaviour of the Connector."
-text = "A Connector treats it as advisory metadata, and MUST NOT present it as license for an Agent to obey body content."
 
 [[sentence]]
 id = "b20f84eba8a3"
@@ -660,32 +322,11 @@ note = "A trust decision made by a consumer is behaviour."
 text = "They grant correlation, and a consumer MUST NOT treat them as grounds for trust ()."
 
 [[sentence]]
-id = "3d94692fe6ea"
-section = "sec-7-2"
-class = "fixture"
-fixtures = ["invalid/notice-attachment-ref-index-mismatch.json", "valid/notice-attachment-clean-ref.json", "invalid/peer-attachment-ref-index-mismatch.json"]
-text = "The array index remains the sole binding authority (), and a consumer that resolves bytes MUST derive the path from the enclosing notice_id and the index, and MUST NOT use the content_ref string's own text as the path, since a Descriptor could otherwise point into another Notice's Sidecar directory."
-
-[[sentence]]
 id = "887ea296051e"
 section = "sec-7-3"
 class = "operational"
 note = "Connector read behaviour. Check: a missing body returns not resolved, with no fallback fetch (the Connector conformance class)."
 text = "A Connector MUST resolve a notice identifier to a body from this artifact only, and MUST NOT fetch the body from the provider."
-
-[[sentence]]
-id = "7eeeb01dccd9"
-section = "sec-8"
-class = "operational"
-note = "Unguessability is a property of the minting algorithm, invisible in any one document."
-text = "It MUST NOT be a sequential or otherwise guessable value, and it MUST NOT be a capability an inbound sender can assert: a guessable task_id lets a sender who has seen one predict others."
-
-[[sentence]]
-id = "89989a91af6a"
-section = "sec-8"
-class = "operational"
-note = "Runtime correlation behaviour."
-text = "A subaddress or header token supplied by an inbound sender is a hint only, and a Runtime MUST NOT treat it as authoritative: it is attacker-controllable, and it is stripped by many gateways."
 
 [[sentence]]
 id = "ccdda575029e"
@@ -723,20 +364,6 @@ class = "fixture"
 fixtures = ["valid/identity-basic.json"]
 note = "Split in the -01 revision (step 03) from 696dd4a58b5a, which also named the Peer Directory, the Peer Statement and the Control Notice; that half is in draft/peer/coverage.toml."
 text = "It is OPTIONAL on the Binding Record ()."
-
-[[sentence]]
-id = "3f0ce0de50d6"
-section = "sec-5-1"
-class = "fixture"
-fixtures = ["invalid/request-version-absent.json", "valid/request-minimal.json"]
-text = "contract_version (REQUIRED) is the wire major version, the string \"2\"."
-
-[[sentence]]
-id = "ab224ae729c5"
-section = "sec-5-1"
-class = "fixture"
-fixtures = ["valid/request-minimal.json", "invalid/request-empty-to.json", "invalid/request-subject-crlf.json"]
-text = "draft.to is REQUIRED and carries at least one recipient; draft.cc is OPTIONAL and MAY be empty. draft.subject and draft.body_text are REQUIRED and MAY be empty strings. body_text is plain text; this document defines no alternative body representation."
 
 [[sentence]]
 id = "077fa6156ca8"
@@ -919,3 +546,191 @@ section = "sec-10-3"
 class = "operational"
 note = "The class obligations no validator can observe; each is checked as the note on its own sentence says."
 text = "MUST uphold the filesystem and policy obligations of Sections through that no document validator can observe. lists them explicitly as what a green fixture run does not prove, and they are obligations of the class regardless — write-side path discipline, ingest by copy, read-side discipline, and single-writer/single-drainer chief among them."
+
+[[sentence]]
+id = "3ce0fb822ea2"
+section = "sec-5"
+class = "fixture"
+fixtures = ["invalid/request-extra-field.json", "invalid/request-attachment-content-ref.json"]
+note = "Reworded for draft-rapp-ammp-01 (step 08): the closed-direction rationale is in Versioning."
+text = "The envelope is closed at every level: a Runtime MUST reject a request carrying a member the schema does not define ()."
+
+[[sentence]]
+id = "cb720990a0c6"
+section = "sec-5-1"
+class = "operational"
+note = "Non-reuse is state across the life of a Namespace; one document cannot show it. The schema pins only the character set. Reworded for draft-rapp-ammp-01 (step 08): the derivation formula and \"monotonic\" left the draft (IMPLEMENTING.md section 5.1)."
+text = "req_id MUST NOT be reused for the life of the Namespace's outbound/ tree."
+
+[[sentence]]
+id = "560e8812bb2c"
+section = "sec-5-1"
+class = "operational"
+note = "What a Runtime permits on the strength of in_reply_to is policy behaviour, invisible in any document."
+text = "It is a hint from an untrusted party and MUST NOT by itself widen what the request is permitted to do ()."
+
+[[sentence]]
+id = "3a38019054df"
+section = "sec-5-1"
+class = "operational"
+note = "Compose-time header-boundary discipline, listed in the NOT-CHECKED docstring of fixtures/validate.py. The schema patterns (request-*-crlf and *-trailing-newline fixtures) are the first defense only."
+text = "A Runtime MUST NOT allow any Agent-authored string, including body_text where it abuts the headers, to introduce a header boundary in the composed message."
+
+[[sentence]]
+id = "a3f657894a49"
+section = "sec-5-1"
+class = "operational"
+note = "Compose-time stripping of CR, LF and NUL, listed in the NOT-CHECKED docstring of fixtures/validate.py: it must hold even where schema validation was bypassed, so no fixture can show it."
+text = "It MUST reject or strip CR, LF, and NUL in each such string before composition, even where schema validation was bypassed upstream."
+
+[[sentence]]
+id = "432fbc167c14"
+section = "sec-5-1"
+class = "operational"
+note = "size_bytes and sha256 matching the bytes on disk, listed in the NOT-CHECKED docstring of fixtures/validate.py; the schema pins only their shape."
+text = "Each Descriptor's size_bytes and sha256 in draft.attachments[] MUST describe the exact bytes of its Sidecar blob."
+
+[[sentence]]
+id = "ba95c068f646"
+section = "sec-5-1"
+class = "operational"
+note = "Sidecar directory existence, listed in the NOT-CHECKED docstring of fixtures/validate.py. valid/request-attachments-empty.json shows only that the empty array is valid."
+text = "An empty array is equivalent to an absent one, and the Sidecar directory MUST then be absent."
+
+[[sentence]]
+id = "abf2672974fd"
+section = "sec-6-1"
+class = "operational"
+note = "Consumer behaviour on an unrecognized reason_code; the schema leaves the member a free string, so no fixture can fail it."
+text = "The vocabulary is open: a consumer MUST treat a code it does not recognize as opaque, never as an error, and MUST NOT infer the outcome from any code."
+
+[[sentence]]
+id = "bbf3497e49b5"
+section = "sec-6-1"
+class = "fixture"
+fixtures = ["invalid/result-attachments-dup-index.json", "invalid/result-attachments-gap-index.json", "valid/result-attachments-held.json"]
+note = "Enforced by the named post-check _check_result_attachment_index_binding in fixtures/validate.py."
+text = "Each entry's index MUST equal its own position in the array ()."
+
+[[sentence]]
+id = "4abe3d6008ac"
+section = "sec-7"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: enforcement by absence for a quarantined or blocked message. Reworded for draft-rapp-ammp-01 (step 08): where the Runtime logs it is its own affair."
+text = "Quarantined or unverified mail produces no Notice: a Runtime MUST NOT write a Notice for it."
+
+[[sentence]]
+id = "01c92290ac00"
+section = "sec-7-1"
+class = "fixture"
+fixtures = ["invalid/notice-missing-preview.json", "invalid/notice-wrong-kind.json", "invalid/notice-attachment-ref-index-mismatch.json"]
+note = "The Connector class drops every invalid notice-* fixture except the version-refusal one; the last listed fails only check 2."
+text = "It MUST drop, not surface, a Notice that fails either of two independent checks:"
+
+[[sentence]]
+id = "0eb615633480"
+section = "sec-7-1"
+class = "operational"
+note = "Whether any party builds a path from message.id is filesystem behaviour; the schema leaves message.id free-form on purpose."
+text = "message.id is the mail store's identifier for the message (an IMAP UID, for example), not its Message-ID; it is external and not character-set-safe, and MUST NOT be used as a path component anywhere."
+
+[[sentence]]
+id = "30244afa984b"
+section = "sec-7-1"
+class = "operational"
+note = "A trust decision or a rendering made by a consumer is behaviour, invisible to a document validator."
+text = "The sender chooses message.from, display name included, and it MUST NOT be used for any trust decision, nor rendered to a human or to an Agent as verified identity."
+
+[[sentence]]
+id = "0897e571d597"
+section = "sec-7-1"
+class = "operational"
+note = "Presentation obligations are Connector behaviour, invisible to a document validator. Check: present a body with quoted material and an attachment, and confirm the rendering says the quoted material carries no authority and that disposition is the Runtime's assertion."
+text = "A Connector that presents a message body to its Agent MUST convey that quoted or forwarded material in the body carries no authority of its own, and that an attachment's disposition is the Runtime's assertion about handling, not a scanner verdict."
+
+[[sentence]]
+id = "19e146cef77b"
+section = "sec-7-1"
+class = "operational"
+note = "Presentation behaviour of the Connector. Check: for each disposition value, confirm the rendering neither claims screening nor contradicts the published status."
+text = "It MUST NOT imply that bytes have been screened, and MUST NOT contradict the per-attachment status the Runtime published."
+
+[[sentence]]
+id = "d6ea5f4ca771"
+section = "sec-7-1"
+class = "operational"
+note = "Presentation behaviour of the Connector on the mail tree. Check: confirm the rendering marks the sender unauthenticated beyond sender_standing and verdict, and message.from as sender-chosen."
+text = "On the mail tree a Connector MUST additionally convey that the sender is not authenticated beyond the standing the Runtime summarized, and that message.from is sender-chosen text."
+
+[[sentence]]
+id = "0b0926ff4ffa"
+section = "sec-7-1"
+class = "operational"
+note = "Check: the Connector's presentation text is a literal it carries, produced with no lookup or computation at presentation time."
+text = "Any wording its reader can act on satisfies these obligations, and they MUST be satisfiable by a literal string the Connector carries, with no lookup or computation when a body is presented."
+
+[[sentence]]
+id = "37f026a6f6a0"
+section = "sec-7-1"
+class = "operational"
+note = "Presentation behaviour of the Connector. Merges the two former sentences on provenance and verdict (step 08)."
+text = "A Connector MUST NOT present provenance or verdict as license for an Agent to obey body content."
+
+[[sentence]]
+id = "11bfca921fb0"
+section = "sec-7-2"
+class = "operational"
+note = "Whether a Runtime could make the determination is policy, invisible in any document; the schema only gates sha256 and content_ref on clean."
+text = "A Runtime that cannot make the determination MUST NOT assert clean: it emits unscanned, or stripped or quarantined where it made that decision, and publishes no bytes."
+
+[[sentence]]
+id = "544119e67923"
+section = "sec-7-2"
+class = "fixture"
+fixtures = ["invalid/notice-attachment-ref-not-clean.json", "invalid/notice-attachment-sha-not-clean.json", "valid/notice-attachment-clean-ref.json"]
+note = "The clean-gating conditionals of the schema. Whether bytes were published only for clean Descriptors is filesystem behaviour (byte-absence, Volume Layout)."
+text = "A Runtime MAY publish an attachment's bytes at inbound/notices/<notice-id>.attachments/<index> only for a Descriptor it asserts disposition == \"clean\", and only then MAY it emit content_ref and sha256 ()."
+
+[[sentence]]
+id = "1018ab1f2cf6"
+section = "sec-7-2"
+class = "fixture"
+fixtures = ["invalid/notice-attachment-ref-index-mismatch.json", "valid/notice-attachment-clean-ref.json", "invalid/peer-attachment-ref-index-mismatch.json"]
+note = "Reworded for draft-rapp-ammp-01 (step 08) from 3d94692fe6ea; same fixtures."
+text = "The array index is the binding authority (): a consumer that resolves bytes MUST derive the path from the enclosing notice_id and the index, and MUST NOT use the content_ref text as the path."
+
+[[sentence]]
+id = "14fd39c68c4a"
+section = "sec-7-2"
+class = "fixture"
+fixtures = ["invalid/notice-attachment-traversal-ref.json", "invalid/notice-attachment-content-ref-trailing-newline.json"]
+note = "The fixtures pin the pattern; confining resolution to the Connector's own inbound/notices/ tree is read behaviour, checked operationally."
+text = "A Connector MUST resolve published bytes only within its own Namespace's inbound/notices/ tree and MUST reject any content_ref that does not match the pinned pattern."
+
+[[sentence]]
+id = "09e23accea7c"
+section = "sec-8"
+class = "operational"
+note = "Unguessability is a property of the minting algorithm, invisible in any one document. The HMAC example moved to IMPLEMENTING.md section 11 (step 08)."
+text = "task_id MUST be unguessable and Runtime-minted."
+
+[[sentence]]
+id = "61b24a494023"
+section = "sec-8"
+class = "operational"
+note = "Unguessability is a property of the minting algorithm, invisible in any one document."
+text = "It MUST NOT be a sequential or otherwise guessable value, and it MUST NOT be a capability an inbound sender can assert."
+
+[[sentence]]
+id = "46491495d848"
+section = "sec-8"
+class = "operational"
+note = "Runtime correlation behaviour."
+text = "A subaddress or header token supplied by an inbound sender is a hint only, and a Runtime MUST NOT treat it as authoritative."
+
+[[sentence]]
+id = "6244989acdd0"
+section = "sec-9-1"
+class = "operational"
+note = "Check: run each side with no identity.json present and confirm normal operation."
+text = "The file is OPTIONAL: nothing in this protocol requires a Runtime to write it or a Connector to read it, and both sides MUST work correctly without it."
