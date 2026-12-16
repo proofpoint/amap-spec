@@ -301,7 +301,7 @@ Changes enter this repo from both ends and the rules are not symmetric.
 **`draft/coverage.toml` is the guard, and its baseline is not an allowlist.**
 Every normative sentence in the protocol sections needs a class: fixture,
 operational or informative. The 128 sentences present at the switch were
-marked `baseline = true` and unclassified; 78 remain. Rewording a baseline
+marked `baseline = true` and unclassified; 27 remain. Rewording a baseline
 sentence changes its hash, so the reworded sentence gets its real class. Working that list down is real
 progress. **Never add an unclassified entry** to silence a new-sentence
 failure: give the sentence its real class, which is the point of the gate.
@@ -361,8 +361,14 @@ for that class's behavioral obligations is not conformance.**
 Nothing is currently known-wrong. Known-open items — deliberate, tracked, and
 not defects:
 
-- **`draft/coverage.toml` has a 78-sentence unclassified baseline.**
+- **`draft/coverage.toml` has a 27-sentence unclassified baseline.**
   Classifying each (fixture, operational, informative) is real progress.
+- **Some fixtures break the timestamp definition.** The -01 defines every
+  `ts` and `provisioned_ts` as an RFC 3339 date-time ("Conventions and
+  Terminology"), but the schemas give them only `minLength: 1`, so nothing
+  enforces it. `valid/notice-unknown-member.json`, printed in the Golden
+  Examples, and 22 invalid `notice-*` and `peer-*` fixtures carry
+  `"ts": "t"`; fixing them is a fixture change, not yet scheduled.
 - **`fixtures/validate.py` and `fixtures/peer-signed/` code comments still cite
   `spec/contract.md` / `spec/peer-origin.md` section numbers.** They resolve,
   because the frozen files stay. (The schema descriptions were remapped to the
@@ -376,6 +382,12 @@ not defects:
   which moved in step 03. Fixing it changes the
   descriptions (not their validation) and their synced blocks; it is a schema
   change, scheduled separately.
+- **The `submit-request` schema's `req_id` description says "monotonic per
+  namespace".** Since step 08 of the -01 revision the draft requires only
+  that a `req_id` is never reused. The description says more than the draft;
+  fixing it changes a description, not validation, and is a schema change,
+  proposed for step 11 of the -01 revision, which changes schema
+  descriptions (its brief does not name this one yet).
 - **CI changes are proposed, not applied.** `.github/workflows/` is read-only
   from agent sessions, so a workflow change is handed to the operator to apply.
 - **The `attestation` field name collides with IETF RATS usage** (RFC 9334):
