@@ -570,18 +570,18 @@ note = "What a Runtime permits on the strength of in_reply_to is policy behaviou
 text = "It is a hint from an untrusted party and MUST NOT by itself widen what the request is permitted to do ()."
 
 [[sentence]]
-id = "3a38019054df"
+id = "ca90a67f70f2"
 section = "sec-5-1"
 class = "operational"
 note = "Compose-time header-boundary discipline, listed in the NOT-CHECKED docstring of fixtures/validate.py. The schema patterns (request-*-crlf and *-trailing-newline fixtures) are the first defense only."
-text = "A Runtime MUST NOT allow any Agent-authored string, including body_text where it abuts the headers, to introduce a header boundary in the composed message."
+text = "A Runtime MUST NOT allow any Agent-authored string to introduce a header boundary in the composed message."
 
 [[sentence]]
-id = "a3f657894a49"
+id = "09738eef8e5d"
 section = "sec-5-1"
 class = "operational"
-note = "Compose-time stripping of CR, LF and NUL, listed in the NOT-CHECKED docstring of fixtures/validate.py: it must hold even where schema validation was bypassed, so no fixture can show it."
-text = "It MUST reject or strip CR, LF, and NUL in each such string before composition, even where schema validation was bypassed upstream."
+note = "Compose-time behaviour of the Runtime: stripping CR, LF and NUL in header-field strings (listed in the NOT-CHECKED docstring of fixtures/validate.py) and placing body_text after the header section it terminated. Both must hold even where schema validation was bypassed, so no fixture can show them."
+text = "It MUST reject or strip CR, LF, and NUL in each Agent-authored string it composes into a header field, even where schema validation was bypassed upstream, and MUST place body_text only after the header section it has itself terminated."
 
 [[sentence]]
 id = "432fbc167c14"

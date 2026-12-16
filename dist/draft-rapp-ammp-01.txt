@@ -496,8 +496,8 @@ Internet-Draft                    AMMP                      October 2026
    through Appendix E are written in the JSON Schema 2020-12 dialect
    [JSON-SCHEMA-2020-12].
 
-
-
+   Every timestamp member (ts, provisioned_ts) is a date-time as defined
+   in Section 5.6 of [RFC3339].
 
 
 
@@ -1310,11 +1310,12 @@ Internet-Draft                    AMMP                      October 2026
       set it will transmit to, and MUST NOT transmit to any address not
       present in draft.to or draft.cc.
 
-      A Runtime MUST NOT allow any Agent-authored string, including
-      body_text where it abuts the headers, to introduce a header
-      boundary in the composed message.  It MUST reject or strip CR, LF,
-      and NUL in each such string before composition, even where schema
-      validation was bypassed upstream.
+      A Runtime MUST NOT allow any Agent-authored string to introduce a
+      header boundary in the composed message.  It MUST reject or strip
+      CR, LF, and NUL in each Agent-authored string it composes into a
+      header field, even where schema validation was bypassed upstream,
+      and MUST place body_text only after the header section it has
+      itself terminated.
 
    *  *Attachments.* Each Descriptor's size_bytes and sha256 in
       draft.attachments[] MUST describe the exact bytes of its Sidecar
@@ -1328,7 +1329,6 @@ Internet-Draft                    AMMP                      October 2026
    A Result is the Runtime's verdict on one consumed Submit Request
    req-<id>.json, written to outbound/results/<id>.json.  Its normative
    shape is Appendix B, and it is open (Section 10.1).
-
 
 
 
@@ -1415,8 +1415,9 @@ Internet-Draft                    AMMP                      October 2026
 
    *  recipients is the set the Runtime transmitted to, and message_id
       the [RFC5322] message identifier it assigned. attestation is the
-      identity stamp the Runtime applied; a Connector surfaces it and
-      does not verify it.
+      identity stamp the Runtime applied: a self-stamp cannot be
+      verified by a stranger, a verifiable one can.  A Connector
+      surfaces it and does not verify it.
 
    *  *attachments[]* holds one diagnostic entry per submitted
       attachment.  Each entry's index MUST equal its own position in the
@@ -1437,7 +1438,6 @@ Internet-Draft                    AMMP                      October 2026
    NOT write a Notice for it.  The Notice is a pointer and summary; the
    body is spooled separately (Section 7.3).  Its normative shape is
    Appendix C, and it is open (Section 10.1).
-
 
 
 
@@ -2355,7 +2355,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
    Header injection is the second half.  Any Agent-authored string that
-   reaches the composed message can attempt to introduce a header
+   is composed into a header field can attempt to introduce a header
    boundary with CR, LF, or NUL.  The schema patterns are the first line
    of defense, but a Runtime MUST also reject or strip those characters
    at composition time, because a document can reach composition by a
@@ -2676,9 +2676,9 @@ Internet-Draft                    AMMP                      October 2026
               Continuations", RFC 2231, DOI 10.17487/RFC2231, November
               1997, <https://www.rfc-editor.org/info/rfc2231>.
 
-   [RFC3629]  Yergeau, F., "UTF-8, a transformation format of ISO
-              10646", STD 63, RFC 3629, DOI 10.17487/RFC3629, November
-              2003, <https://www.rfc-editor.org/info/rfc3629>.
+   [RFC3339]  Klyne, G. and C. Newman, "Date and Time on the Internet:
+              Timestamps", RFC 3339, DOI 10.17487/RFC3339, July 2002,
+              <https://www.rfc-editor.org/info/rfc3339>.
 
 
 
@@ -2689,6 +2689,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 48]
 
 Internet-Draft                    AMMP                      October 2026
 
+
+   [RFC3629]  Yergeau, F., "UTF-8, a transformation format of ISO
+              10646", STD 63, RFC 3629, DOI 10.17487/RFC3629, November
+              2003, <https://www.rfc-editor.org/info/rfc3629>.
 
    [RFC5322]  Resnick, P., Ed., "Internet Message Format", RFC 5322,
               DOI 10.17487/RFC5322, October 2008,
@@ -2733,10 +2737,6 @@ Internet-Draft                    AMMP                      October 2026
               <https://modelcontextprotocol.io/
               specification/2025-11-25>.
 
-   [RFC2033]  Myers, J., "Local Mail Transfer Protocol", RFC 2033,
-              DOI 10.17487/RFC2033, October 1996,
-              <https://www.rfc-editor.org/info/rfc2033>.
-
 
 
 
@@ -2745,6 +2745,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 49]
 
 Internet-Draft                    AMMP                      October 2026
 
+
+   [RFC2033]  Myers, J., "Local Mail Transfer Protocol", RFC 2033,
+              DOI 10.17487/RFC2033, October 1996,
+              <https://www.rfc-editor.org/info/rfc2033>.
 
    [RFC5321]  Klensin, J., "Simple Mail Transfer Protocol", RFC 5321,
               DOI 10.17487/RFC5321, October 2008,
@@ -2790,10 +2794,6 @@ Appendix A.  Submit-Request Schema
        },
        "agent_id": { "type": "string", "minLength": 1, "pattern": "^[^\\
        u0000-\u001f\u007f]*(?!\\n)$" },
-       "ts": { "type": "string", "minLength": 1, "pattern": "^[^\u0000-\
-       \u001f\u007f]*(?!\\n)$" },
-       "in_reply_to": { "type": "string", "pattern": "^[^\u0000-\u001f\\
-       u007f]*(?!\\n)$" },
 
 
 
@@ -2802,6 +2802,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 50]
 Internet-Draft                    AMMP                      October 2026
 
 
+       "ts": { "type": "string", "minLength": 1, "pattern": "^[^\u0000-\
+       \u001f\u007f]*(?!\\n)$" },
+       "in_reply_to": { "type": "string", "pattern": "^[^\u0000-\u001f\\
+       u007f]*(?!\\n)$" },
        "draft": {
          "type": "object",
          "required": ["to", "subject", "body_text"],
@@ -2846,10 +2850,6 @@ Internet-Draft                    AMMP                      October 2026
        tern": "^[^\u0000-\u001f\u007f]*(?!\\n)$" },
                  "media_type": { "type": "string", "minLength": 1, "pat\
        tern": "^[^\u0000-\u001f\u007f]*(?!\\n)$" },
-                 "size_bytes": { "type": "integer", "minimum": 0 },
-                 "sha256":     { "type": "string", "pattern": "^[a-f0-9\
-       ]{64}(?!\\n)$" }
-               }
 
 
 
@@ -2858,6 +2858,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 51]
 Internet-Draft                    AMMP                      October 2026
 
 
+                 "size_bytes": { "type": "integer", "minimum": 0 },
+                 "sha256":     { "type": "string", "pattern": "^[a-f0-9\
+       ]{64}(?!\\n)$" }
+               }
              }
            }
          }
@@ -2902,10 +2906,6 @@ Appendix B.  Result Schema
        "ts": { "type": "string", "minLength": 1 },
        "recipients": { "type": "array", "items": { "type": "string" } },
        "message_id": { "type": ["string", "null"] },
-       "job_id": { "type": ["string", "null"] },
-       "attestation": {
-         "type": "object",
-         "required": ["form"],
 
 
 
@@ -2914,6 +2914,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 52]
 Internet-Draft                    AMMP                      October 2026
 
 
+       "job_id": { "type": ["string", "null"] },
+       "attestation": {
+         "type": "object",
+         "required": ["form"],
          "properties": {
            "form":   { "type": "string", "enum": ["self-stamp", "verifi\
        able"] },
@@ -2958,10 +2962,6 @@ Appendix C.  Deliver-Notice Schema
      "description": "runtime -> connector: one notice per delivered mes\
        sage. AMMP, section \"Inbound: Deliver Notice and Inbound Messag\
        e\". Runtime-authored: this document's envelope is OPEN (no addi\
-       tionalProperties:false) at every level per the tolerance rule o\
-       f section \"Versioning\" — a consumer MUST ignore members it doe\
-       s not recognize; emitting an unrecognized member remains produce\
-       r non-conformance.",
 
 
 
@@ -2970,6 +2970,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 53]
 Internet-Draft                    AMMP                      October 2026
 
 
+       tionalProperties:false) at every level per the tolerance rule o\
+       f section \"Versioning\" — a consumer MUST ignore members it doe\
+       s not recognize; emitting an unrecognized member remains produce\
+       r non-conformance.",
      "type": "object",
      "required": ["contract_version", "notice_id", "ts", "kind", "messa\
        ge"],
@@ -3014,10 +3018,6 @@ Internet-Draft                    AMMP                      October 2026
              "properties": {
                "auth": { "type": "string" },
                "screen": { "type": "string" },
-               "entitlement": { "type": "string" }
-             }
-           },
-           "attachments": {
 
 
 
@@ -3026,6 +3026,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 54]
 Internet-Draft                    AMMP                      October 2026
 
 
+               "entitlement": { "type": "string" }
+             }
+           },
+           "attachments": {
              "type": "array",
              "items": {
                "type": "object",
@@ -3068,12 +3072,8 @@ Appendix D.  Inbound-Message Schema
    level.  Its Descriptor rules, including the clean-gating
    conditionals, match the deliver-notice schema's.
 
-   NOTE: '\' line wrapping per RFC 8792
 
-   {
-     "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/inbound-message.schema.json",
-     "title": "inbound-message",
+
 
 
 
@@ -3082,6 +3082,12 @@ Rapp & Adams              Expires 24 April 2027                [Page 55]
 Internet-Draft                    AMMP                      October 2026
 
 
+   NOTE: '\' line wrapping per RFC 8792
+
+   {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://amap-spec/schemas/inbound-message.schema.json",
+     "title": "inbound-message",
      "description": "runtime -> connector: the full delivered message (\
        incl. body_text), spooled at inbound/messages/notice-<id>.json, \
        keyed on the runtime-minted notice-id (never the provider messag\
@@ -3124,12 +3130,6 @@ Internet-Draft                    AMMP                      October 2026
        s/(0|[1-9][0-9]*)(?!\\n)$" }
            },
            "allOf": [
-             { "if": { "required": ["content_ref"] },
-               "then": { "properties": { "disposition": { "const": "cle\
-       an" } } } },
-             { "if": { "required": ["sha256"] },
-               "then": { "properties": { "disposition": { "const": "cle\
-       an" } } } }
 
 
 
@@ -3138,6 +3138,12 @@ Rapp & Adams              Expires 24 April 2027                [Page 56]
 Internet-Draft                    AMMP                      October 2026
 
 
+             { "if": { "required": ["content_ref"] },
+               "then": { "properties": { "disposition": { "const": "cle\
+       an" } } } },
+             { "if": { "required": ["sha256"] },
+               "then": { "properties": { "disposition": { "const": "cle\
+       an" } } } }
            ]
          }
        }
@@ -3180,12 +3186,6 @@ Appendix E.  Binding-Record Schema
    }
 
                Figure 11: schemas/binding-record.schema.json
-
-
-
-
-
-
 
 
 
@@ -3961,14 +3961,14 @@ Internet-Draft                    AMMP                      October 2026
       of req_id in the schema of Appendix A is corrected separately.
       The task_id minting example and rationale repeated from Section 11
       were cut; the guide (IMPLEMENTING.md) describes both mechanisms.
+      The rejection or stripping of CR, LF, and NUL now applies to each
+      Agent-authored string composed into a header field, and body_text
+      is placed only after the header section the Runtime terminated.
+
+   *  *Timestamps are defined.* Section 2 now says that every timestamp
+      member is an [RFC3339] date-time.
 
 Authors' Addresses
-
-   Daniel Rapp
-   Proofpoint, Inc.
-   Email: drapp@proofpoint.com
-
-
 
 
 
@@ -3978,14 +3978,14 @@ Rapp & Adams              Expires 24 April 2027                [Page 71]
 Internet-Draft                    AMMP                      October 2026
 
 
+   Daniel Rapp
+   Proofpoint, Inc.
+   Email: drapp@proofpoint.com
+
+
    J. Trent Adams
    Proofpoint, Inc.
    Email: tadams@proofpoint.com
-
-
-
-
-
 
 
 

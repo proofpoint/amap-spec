@@ -323,6 +323,8 @@ when, and only when, they appear in all capitals, as shown here.</t>
 	<xref target="RFC8259"/>, encoded in UTF-8 <xref target="RFC3629"/>. The schemas in <xref target="app-a"/> through
 	<xref target="app-e"/> are written in the JSON Schema 2020-12 dialect
 	<xref target="JSON-SCHEMA-2020-12"/>.</t>
+      <t>Every timestamp member (<tt>ts</tt>, <tt>provisioned_ts</tt>) is a
+date-time as defined in <xref target="RFC3339" section="5.6"/>.</t>
       <t>Long lines in the JSON examples and schemas in this document are folded
 using the single-backslash strategy of <xref target="RFC8792"/>. Each folded
 block begins with that strategy's header line, which is part of the folded
@@ -994,11 +996,11 @@ Runtime MUST reject — with a top-level <tt>rejected</tt> Result — a request 
 recipient entries do not parse under this profile, MUST evaluate recipient
 policy over exactly the recipient set it will transmit to, and MUST NOT
 transmit to any address not present in <tt>draft.to</tt> or <tt>draft.cc</tt>.</t>
-            <t>A Runtime MUST NOT allow any Agent-authored string, including
-<tt>body_text</tt> where it abuts the headers, to introduce a header boundary
-in the composed message. It MUST reject or strip CR, LF, and NUL in each such
-string before composition, even where schema validation was bypassed
-upstream.</t>
+            <t>A Runtime MUST NOT allow any Agent-authored string to introduce a
+header boundary in the composed message. It MUST reject or strip CR, LF, and
+NUL in each Agent-authored string it composes into a header field, even where
+schema validation was bypassed upstream, and MUST place <tt>body_text</tt>
+only after the header section it has itself terminated.</t>
           </li>
           <li>
             <t><strong>Attachments.</strong> Each Descriptor's <tt>size_bytes</tt>
@@ -1075,8 +1077,9 @@ and MUST NOT infer the <tt>outcome</tt> from any code.</t>
           <li>
             <t><tt>recipients</tt> is the set the Runtime transmitted to, and
 <tt>message_id</tt> the <xref target="RFC5322"/> message identifier it
-assigned. <tt>attestation</tt> is the identity stamp the Runtime applied; a
-Connector surfaces it and does not verify it.</t>
+assigned. <tt>attestation</tt> is the identity stamp the Runtime applied: a
+<tt>self-stamp</tt> cannot be verified by a stranger, a <tt>verifiable</tt>
+one can. A Connector surfaces it and does not verify it.</t>
           </li>
           <li>
             <t><strong><tt>attachments[]</tt></strong> holds one diagnostic entry per
@@ -1825,9 +1828,9 @@ allowlisted address and the transmitting parser sees the attacker's. The
 profile is deliberately narrower than <xref target="RFC5322"/> for that reason, and the
 cost is disclosed: some legitimate <xref target="RFC5322"/> addresses cannot be
 expressed under this document.</t>
-        <t>Header injection is the second half. Any Agent-authored string that reaches
-the composed message can attempt to introduce a header boundary with CR,
-LF, or NUL. The schema patterns are the first line of defense, but a
+        <t>Header injection is the second half. Any Agent-authored string that is
+composed into a header field can attempt to introduce a header boundary with
+CR, LF, or NUL. The schema patterns are the first line of defense, but a
 Runtime MUST also reject or strip those characters at composition time,
 because a document can reach composition by a path where schema validation
 was bypassed upstream. The two fields most easily overlooked are the ones
@@ -2085,6 +2088,16 @@ Result (<xref target="sec-6-1"/>).</t>
           <seriesInfo name="STD" value="90"/>
           <seriesInfo name="RFC" value="8259"/>
           <seriesInfo name="DOI" value="10.17487/RFC8259"/>
+        </reference>
+        <reference anchor="RFC3339" target="https://www.rfc-editor.org/info/rfc3339">
+          <front>
+            <title>Date and Time on the Internet: Timestamps</title>
+            <author fullname="G. Klyne" initials="G." surname="Klyne"/>
+            <author fullname="C. Newman" initials="C." surname="Newman"/>
+            <date month="July" year="2002"/>
+          </front>
+          <seriesInfo name="RFC" value="3339"/>
+          <seriesInfo name="DOI" value="10.17487/RFC3339"/>
         </reference>
         <reference anchor="RFC3629" target="https://www.rfc-editor.org/info/rfc3629">
           <front>
@@ -3482,7 +3495,14 @@ interoperates. <xref target="sec-11-13"/> and <xref target="sec-11-4"/> now
 say the same; the description of <tt>req_id</tt> in the schema of
 <xref target="app-a"/> is corrected separately. The <tt>task_id</tt> minting example
 and rationale repeated from <xref target="sec-11"/> were cut; the guide
-(<tt>IMPLEMENTING.md</tt>) describes both mechanisms.</t>
+(<tt>IMPLEMENTING.md</tt>) describes both mechanisms. The rejection or
+stripping of CR, LF, and NUL now applies to each Agent-authored string composed
+into a header field, and <tt>body_text</tt> is placed only after the header
+section the Runtime terminated.</t>
+        </li>
+        <li>
+          <t><strong>Timestamps are defined.</strong> <xref target="sec-2"/> now
+says that every timestamp member is an <xref target="RFC3339"/> date-time.</t>
         </li>
       </ul>
     </section>

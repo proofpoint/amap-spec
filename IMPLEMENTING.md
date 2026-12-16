@@ -286,9 +286,10 @@ obligations": "Recipient syntax and header-injection discipline"; "Security
 Considerations": "Recipient policy and header injection".
 
 The draft requires that no Agent-authored string introduces a header
-boundary into the composed message, and that the Runtime rejects or strips
-CR, LF and NUL in each such string before composition, even where schema
-validation was bypassed upstream.
+boundary into the composed message. The Runtime rejects or strips CR, LF and
+NUL in each Agent-authored string it composes into a header field, even where
+schema validation was bypassed upstream, and places `body_text` only after
+the header section it has itself terminated.
 
 The schemas' control-character patterns on `subject`, `filename`,
 `media_type`, `reply_to_message_id`, `in_reply_to`, `agent_id` and `ts` are
@@ -305,9 +306,9 @@ rather than into a body or a display field:
   (RFC 2045).
 
 An attachment's `filename` goes into a `Content-Disposition:` parameter,
-encoded as RFC 2231 describes rather than copied in raw. `body_text` follows
-the empty line that ends the header section, so it can add a header only if
-the composer leaves that line out.
+encoded as RFC 2231 describes rather than copied in raw. `body_text` may
+carry line breaks; it cannot add a header because the composer writes the
+empty line that ends the header section before it.
 
 ## 9. Connector practice
 

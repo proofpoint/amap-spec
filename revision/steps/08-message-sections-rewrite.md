@@ -1550,3 +1550,60 @@ block (the synced `req_id` description, left alone) and in the changes
 entry; `max(pending` occurs nowhere in either draft. normdiff against
 `rev-01` reports `9 added, 37 removed, 18 changed`; sections 5 to 9 still
 measure 2103 words.
+
+## Operator answers (2026-12-16)
+
+The editor reviewed PR #60 and decided these; implement them as a second
+commit on the same branch. Take the wording as given (minor rewrapping only).
+
+1. **`req_id`: keep "never reused"** (the plan's proposed answer, as
+   implemented). Nothing to change in the draft. The schema description is
+   fixed in step 11 (the operator adds that to step 11's brief separately).
+2. **CR/LF/NUL scope.** In sec-6 ("Field semantics and obligations" of the
+   Submit Request), replace the two sentences beginning "A Runtime MUST NOT
+   allow any Agent-authored string, including body_text ..." with:
+
+   > A Runtime MUST NOT allow any Agent-authored string to introduce a header
+   > boundary in the composed message. It MUST reject or strip CR, LF, and NUL
+   > in each Agent-authored string it composes into a header field, even where
+   > schema validation was bypassed upstream, and MUST place `body_text` only
+   > after the header section it has itself terminated.
+
+   In sec-11-7, scope the matching sentence the same way: "Any Agent-authored
+   string that is composed into a header field can attempt to introduce a
+   header boundary with CR, LF, or NUL. ... a Runtime MUST also reject or
+   strip those characters at composition time ...", keeping the rest of the
+   paragraph. Each changed normative sentence gets a ledger row (`restate`;
+   continue the 08- numbering) and, where in coverage scope, a coverage entry
+   with a real class.
+3. **Timestamp format.** Add one definitional sentence, with no BCP 14
+   keyword, to "Conventions and Terminology" (sec-2), after the paragraph on
+   JSON texts:
+
+   > Every timestamp member (`ts`, `provisioned_ts`) is a date-time as defined
+   > in RFC 3339, Section 5.6.
+
+   with an xref to a new normative reference RFC3339 (Klyne, G. and C. Newman,
+   "Date and Time on the Internet: Timestamps", RFC 3339, July 2002), written
+   like the existing RFC references. Add a ledger row with outcome `add` (a
+   definition, not a requirement). No schema change.
+4. **Attestation `form`.** In sec-6, the sentence "`attestation` is the
+   identity stamp the Runtime applied; a Connector surfaces it and does not
+   verify it." becomes:
+
+   > `attestation` is the identity stamp the Runtime applied: a `self-stamp`
+   > cannot be verified by a stranger, a `verifiable` one can. A Connector
+   > surfaces it and does not verify it.
+
+   If that sentence is normative-scoped, give it its ledger row and coverage.
+5. **`reason_code` SHOULD: keep** (row 08-23 unchanged).
+6. **The illustrative examples: unchanged in this step** (step 10 handles them).
+7. **MIME edges: leave as implemented** (dropping "text" resolved a
+   contradiction with "inline images ... count").
+
+Update the changes-appendix entry if needed so it stays accurate (for
+example, the timestamp definition and the header-field scoping are new in
+the -01). Acceptance: sections 5 to 9 stay at most 2132 words by the plan's
+measure (if they would not, stop and report rather than cut); the gate
+passes; every changed normative sentence has a ledger row; normdiff against
+origin/rev-01 is consistent with the ledger.
