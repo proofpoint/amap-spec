@@ -17,7 +17,7 @@ Stage 2 and Stage 3 (issue #49) are planned after Stage 1 is promoted to `main`.
 | 05 | Create IMPLEMENTING.md and point CONFORMANCE.md at it | 01 | auto | done |
 | 06 | Framing: a trust boundary, not a queue (#44) | 03 | operator | done |
 | 07 | Interop rewrite: Volume Layout | 05, 06 | operator | done |
-| 08 | Interop rewrite: Submit Request, Result, Notice, Correlation, Binding Record | 07 | operator | todo |
+| 08 | Interop rewrite: Submit Request, Result, Notice, Correlation, Binding Record | 07 | operator | done |
 | 09 | Interop rewrite: Versioning and Conformance, Security Considerations | 08 | operator | todo |
 | 10 | Non-goals (#48), #31, references (#30), editorial pass (#36) | 09, 04 | operator | todo |
 | 11 | Schema descriptions cite the right draft, and a gate keeps them right | 10 | auto | todo |
