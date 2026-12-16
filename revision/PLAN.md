@@ -200,11 +200,23 @@ with the system-call recipes in `IMPLEMENTING.md`.
 **Acceptance.** As step 07. The conformance suite appendix is cut to what a
 conformance claim needs.
 
+**Keep.** Two rules in "Versioning" are no longer restatements after step 08:
+they are the draft's only statement that a consumer ignores members it does
+not recognize (`3c4216a3c86e`) and tolerates unknown advisory values
+(`f85e8efed467`). They stay normative.
+
 ## Step 10: Non-goals (#48), #31, references (#30), editorial pass (#36)
 
 **Goal.** The finishing pass: Non-goals expanded (#48, including #42 step 1), the
 Fleet Roster sentence of #31 resolved in the companion, the reference fixes of #30,
 and the editorial pass of #36 across both drafts.
+
+**Examples.** Sections "Outbound: Submit Request", "Outbound: Result" and
+"Inbound: Deliver Notice and Inbound Message" show the suite fixture inline that
+"Golden Examples" uses today, as "Binding Record" already does, in place of the
+illustrative `draft/examples/` documents. "Golden Examples" keeps only the two
+rejections and points to the inline examples. The `draft/examples/` files the
+draft no longer uses leave the sync roster.
 
 **Acceptance.** The core rendering is at most 24,000 words (D1). The gate passes.
 The open-questions section is consistent with what moved to the companion.
@@ -222,12 +234,15 @@ five core schemas cite the core's section names as they stand after step 10.
 `draft/tools/check_render.py` fails when an `AMMP, section "X"` citation names
 no section of the core, or an `AMMP-PEER, section "X"` citation names no
 section of the companion.
+The `submit-request` schema's `req_id` description says the value is never
+reused for the life of the Namespace's `outbound/` tree, not "monotonic per
+namespace", matching the draft since step 08.
 
 **Acceptance.** Only `description` text changes: no schema keyword, fixture or
 validation result changes, and the fixture gate's counts are unchanged. The
 synced blocks match (`make -C draft sync`). The new check fails on a deliberately
-wrong citation and passes on the tree. CLAUDE.md's known-open bullet about the
-five schema descriptions is removed.
+wrong citation and passes on the tree. CLAUDE.md's known-open bullets about the
+five schema descriptions and the `req_id` description are removed.
 
 ---
 
