@@ -244,11 +244,22 @@ The `submit-request` schema's `req_id` description says the value is never
 reused for the life of the Namespace's `outbound/` tree, not "monotonic per
 namespace", matching the draft since step 08.
 
-**Acceptance.** Only `description` text changes: no schema keyword, fixture or
-validation result changes, and the fixture gate's counts are unchanged. The
-synced blocks match (`make -C draft sync`). The new check fails on a deliberately
-wrong citation and passes on the tree. CLAUDE.md's known-open bullets about the
-five schema descriptions and the `req_id` description are removed.
+**Timestamps in fixtures.** Since step 08 the core defines every `ts` and
+`provisioned_ts` as an RFC 3339 date-time ("Conventions and Terminology"), but
+`valid/notice-unknown-member.json`, printed in "Golden Examples", and 22
+invalid fixtures (12 `notice-*`, 10 `peer-*`) carry `"ts": "t"`. Each of those
+values becomes an RFC 3339 date-time. An invalid fixture must still fail for
+the reason its name gives, not for its timestamp. The schemas stay at
+`minLength: 1`: enforcing the format is not part of this step.
+
+**Acceptance.** No schema keyword changes; schema `description` text and the
+fixtures' `ts` values are the only changes to `schemas/` and `fixtures/`. Every
+fixture keeps its validation result, and the fixture gate's counts are
+unchanged. No fixture carries a `ts` or `provisioned_ts` that is not an RFC 3339
+date-time. The synced blocks match (`make -C draft sync`). The new check fails
+on a deliberately wrong citation and passes on the tree. CLAUDE.md's known-open
+bullets about the five schema descriptions, the `req_id` description and the
+timestamp fixtures are removed.
 
 ---
 

@@ -368,7 +368,8 @@ not defects:
   Terminology"), but the schemas give them only `minLength: 1`, so nothing
   enforces it. `valid/notice-unknown-member.json`, printed in the Golden
   Examples, and 22 invalid `notice-*` and `peer-*` fixtures carry
-  `"ts": "t"`; fixing them is a fixture change, not yet scheduled.
+  `"ts": "t"`; fixing them is a fixture change, scheduled for step 11
+  of the -01 revision.
 - **`fixtures/validate.py` and `fixtures/peer-signed/` code comments still cite
   `spec/contract.md` / `spec/peer-origin.md` section numbers.** They resolve,
   because the frozen files stay. (The schema descriptions were remapped to the
