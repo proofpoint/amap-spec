@@ -205,6 +205,12 @@ they are the draft's only statement that a consumer ignores members it does
 not recognize (`3c4216a3c86e`) and tolerates unknown advisory values
 (`f85e8efed467`). They stay normative.
 
+**Header-field scope.** Step 08 scoped compose-time CR/LF/NUL handling to
+strings composed into a header field, with `body_text` placed after the header
+section (sections "Outbound: Submit Request" and "Recipient policy and header
+injection"). The conformance suite appendix's compose-time item still states
+the unscoped rule and is brought into line.
+
 ## Step 10: Non-goals (#48), #31, references (#30), editorial pass (#36)
 
 **Goal.** The finishing pass: Non-goals expanded (#48, including #42 step 1), the
