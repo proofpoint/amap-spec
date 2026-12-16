@@ -346,13 +346,48 @@ Nothing here yet.
 *Serves:* core draft, "Versioning and Conformance", "Conformance"; appendix
 "Conformance Suite", the list of what a green run does not prove.
 
-Nothing here yet.
+The draft prescribes one operational check by name: a Connector run against
+an inbound tree it cannot write. Cleared permission bits do not make such a
+tree, because an Agent that owns the files can set the bits again; the tree
+has to be mounted read-only. On Linux, one way is a bind mount of the
+Namespace's `inbound/` directory onto itself, remounted read-only
+(`mount --bind` followed by `mount -o remount,bind,ro`); in a container, a
+volume mounted read-only does the same. With the tree mounted so, start the
+Connector, let it relay every pending Notice and resolve their bodies, and
+have it submit a request. Any write it attempts under `inbound/` fails with
+`EROFS`; the check passes when everything it does still works.
+
+The other items on the draft's list of what a green run does not prove are
+checked the same way, against a real filesystem rather than a document. For
+example, plant a symbolic link, a FIFO or a second hard link at a name the
+Runtime is about to write or read, and confirm that the Runtime refuses it,
+does not stall, and changes nothing outside the Namespace (sections 2.1 to
+2.3).
 
 ### 10.2 Schema patterns on other regular-expression engines
 
 *Serves:* core draft, appendix "Conformance Suite".
 
-Nothing here yet.
+Every pattern in the schemas that ends in `$` is written `(?!\n)$`. In
+Python's `re`, in Java and in .NET, a bare `$` also matches before a single
+trailing newline, unlike the ECMA-262 dialect that JSON Schema specifies, and
+these patterns exist to keep control characters out of the values they
+check. The lookahead closes that gap in the schemas themselves, so it does
+not depend on any one validator.
+
+Engines without lookahead, such as RE2 (Go's `regexp`), Rust's `regex` crate
+and POSIX ERE, cannot compile `(?!`, so the schemas that carry the guard
+(every schema except result and binding-record) fail to load on them. Those
+engines already treat `$` as the end of the string and never had the gap. On
+one of them, remove the `(?!\n)` from each pattern rather than adding a check
+outside the pattern, which would be unnecessary. The failure is a compile
+error, never a silent acceptance.
+
+`fixtures/validate.py` implements only the keywords these schemas use:
+`type`, `const`, `enum`, `minLength`, `pattern`, `minItems`, `minimum`,
+`items`, `required`, `properties`, `additionalProperties`, `allOf`, and a
+single `if`/`then` pair. All of them are standard JSON Schema 2020-12, so a
+full validator gives the same results.
 
 ## 11. Minting task_id
 

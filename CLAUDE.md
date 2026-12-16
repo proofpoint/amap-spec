@@ -301,7 +301,7 @@ Changes enter this repo from both ends and the rules are not symmetric.
 **`draft/coverage.toml` is the guard, and its baseline is not an allowlist.**
 Every normative sentence in the protocol sections needs a class: fixture,
 operational or informative. The 128 sentences present at the switch were
-marked `baseline = true` and unclassified; 27 remain. Rewording a baseline
+marked `baseline = true` and unclassified; 6 remain. Rewording a baseline
 sentence changes its hash, so the reworded sentence gets its real class. Working that list down is real
 progress. **Never add an unclassified entry** to silence a new-sentence
 failure: give the sentence its real class, which is the point of the gate.
@@ -349,8 +349,8 @@ sidecar file existence and `size_bytes`/`sha256` matching real bytes; the
 `filename` never-a-path invariant; runtime-private staging; write-ordering and
 commit-sentinel atomicity; caps and allowlists; enforcement-by-absence for a
 quarantined message; **connector tolerance of a read-only `inbound/` tree**;
-ingest-by-copy; the three conjunctive legs of write-side path discipline;
-read-side open discipline; and single-writer/single-drainer.
+ingest-by-copy; write-side path discipline; read-side open discipline; and
+single-writer/single-drainer.
 
 §7.1 defines two conformance classes (runtime, connector) and states plainly:
 **claiming either without the fixture run AND the prescribed operational check
@@ -361,7 +361,7 @@ for that class's behavioral obligations is not conformance.**
 Nothing is currently known-wrong. Known-open items — deliberate, tracked, and
 not defects:
 
-- **`draft/coverage.toml` has a 27-sentence unclassified baseline.**
+- **`draft/coverage.toml` has a 6-sentence unclassified baseline.**
   Classifying each (fixture, operational, informative) is real progress.
 - **Some fixtures break the timestamp definition.** The -01 defines every
   `ts` and `provisioned_ts` as an RFC 3339 date-time ("Conventions and

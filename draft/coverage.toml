@@ -11,7 +11,8 @@
 # real class; 101 remain after the -01 revision moved the Peer Directory's 12
 # to the companion, classified; 78 after the -01 rewrite of Volume Layout gave
 # each sentence it reworded its real class; 27 after the -01 rewrite of the
-# message sections classified every sentence in them). Classify them — fixture,
+# message sections classified every sentence in them; 6 after the -01 rewrite
+# of Versioning and Conformance did the same). Classify them — fixture,
 # operational or informative — as they are reviewed; that is how this file
 # earns its keep. Never add an unclassified entry: a new sentence gets its real
 # class when it lands.
@@ -128,149 +129,57 @@ text = "Matching a task_id, by itself, MUST NOT grant a message entry into that 
 [[sentence]]
 id = "6f905975cfe8"
 section = "sec-10-1"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["invalid/notice-version-1.json"]
+note = "A notice of another major is refused; the fixture carries major 1."
 text = "A consumer that reads a higher major than it speaks MUST fail closed — refuse to process the artifact — and MUST NOT silently mis-parse it."
-
-[[sentence]]
-id = "db837b04d5bf"
-section = "sec-10-1"
-class = "unclassified"
-baseline = true
-text = "A consumer MUST implement the version check by reading contract_version before any schema validation, comparing majors as non-negative decimal integers."
-
-[[sentence]]
-id = "f28d9bc5a4ab"
-section = "sec-10-1"
-class = "unclassified"
-baseline = true
-text = "It does not reach the outbound direction: a Runtime version-refusing a Submit Request MAY carry that refusal on the ordinary request-rejection path — a top-level rejected Result with reason_code: \"unsupported_contract_version\" () — and, per the conformance classes below, MUST do so for the version-absent request fixture."
-
-[[sentence]]
-id = "f6cbedb9ad19"
-section = "sec-10-1"
-class = "unclassified"
-baseline = true
-text = "That is still a distinct, legible outcome rather than a fold into the malformed-request case: reason_code is exactly this protocol's mechanism for saying why a rejected fired, and a consumer MUST already tolerate a reason_code it does not otherwise interpret."
 
 [[sentence]]
 id = "3c4216a3c86e"
 section = "sec-10-1"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["valid/notice-unknown-member.json", "valid/message-unknown-member.json", "valid/result-unknown-member.json"]
+note = "Each fixture carries a member the schema does not define and must be accepted."
 text = "A consumer MUST ignore members it does not recognize, at every level of the document, and MUST NOT reject, drop, or fail the artifact on their account."
-
-[[sentence]]
-id = "685a7be1d43a"
-section = "sec-10-1"
-class = "unclassified"
-baseline = true
-text = "A Runtime MUST reject a request carrying unrecognized members."
 
 [[sentence]]
 id = "71e1e29504dc"
 section = "sec-10-2"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["valid/message-clean.json", "invalid/message-missing-body.json"]
+note = "Table row summarizing the inbound-message schema; that the artifact is optional is stated in Versioning and Conformance (the Runtime class MAY produce it)."
 text = "(the artifact itself is OPTIONAL — ); if present: contract_version, notice_id, body_text"
 
 [[sentence]]
 id = "e5c1d60f40fa"
 section = "sec-10-2"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["valid/identity-basic.json", "invalid/identity-missing-address.json"]
+note = "Table row summarizing the binding-record schema; that the file is optional is stated in Binding Record."
 text = "(the file itself is OPTIONAL — ); if present: agent_id, address, provisioned_ts"
-
-[[sentence]]
-id = "e93a0b375208"
-section = "sec-10-2"
-class = "unclassified"
-baseline = true
-text = "inbound/notices/processed/ is an OPTIONAL directory convention (), not a protocol artifact: it carries no schema, and no fixture exists or is needed for it."
 
 [[sentence]]
 id = "d03d5231fffd"
 section = "sec-10-3"
-class = "unclassified"
-baseline = true
+class = "informative"
+note = "A permission to claim both classes; it asks nothing checkable of an implementation."
 text = "An implementation MAY claim both."
 
 [[sentence]]
 id = "d9dd5972956a"
 section = "sec-10-3"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["valid/notice-minimal.json", "valid/result-accepted.json", "valid/message-clean.json", "valid/identity-basic.json"]
+note = "The shapes a Runtime produces are those the valid fixtures of each prefix satisfy."
 text = "MUST produce Deliver Notice documents valid against the deliver-notice schema () and Result documents valid against the result schema (); MAY produce Inbound Message documents, which when produced MUST be valid against the inbound-message schema (); and MAY produce a Binding Record valid against the binding-record schema ()."
 
 [[sentence]]
 id = "05bab06db4ea"
 section = "sec-10-3"
-class = "unclassified"
-baseline = true
+class = "fixture"
+fixtures = ["valid/request-minimal.json", "valid/request-attachments.json", "invalid/request-extra-field.json", "invalid/request-version-absent.json"]
+note = "The request-* fixtures are the documents a Runtime must accept or reject."
 text = "MUST consume Submit Request documents: it MUST accept every valid request-* fixture and MUST reject every invalid request-* fixture."
-
-[[sentence]]
-id = "6aee3e29744b"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "MUST demonstrate its producing side by confirming that its own emitted Notices, Results, and Inbound Messages satisfy the same schemas the suite's valid notice-*, result-*, and message-* fixtures satisfy — including the three fixtures carrying unrecognized members."
-
-[[sentence]]
-id = "8744fcb46179"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "A Runtime MUST NOT itself emit unrecognized members, but its parser, exercised by those fixtures, is what a Connector conformance run depends on it never having to special-case."
-
-[[sentence]]
-id = "d2ed3dfa8978"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "It MUST also confirm that any Binding Record it writes satisfies the valid identity-* shape."
-
-[[sentence]]
-id = "9cb9945556a1"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "MUST produce Submit Request documents valid against the submit-request schema (), and MUST NOT emit an outbound content_ref ()."
-
-[[sentence]]
-id = "48fdec845fb9"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "MUST consume Deliver Notice, Inbound Message, and Result documents: it MUST accept every valid notice-*, message-*, and result-* fixture — including those carrying unrecognized members or unrecognized advisory-enum values — and MUST reject, meaning drop rather than surface, every invalid notice-* fixture except the version-refusal one, which it MUST instead refuse via the distinct version-refusal path (): never folded into the drop path, and never surfaced to the Agent either."
-
-[[sentence]]
-id = "b9b51804f8b4"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "MUST return \"not resolved\" for a body whose Inbound Message is absent, and MUST NOT attempt any fallback fetch ()."
-
-[[sentence]]
-id = "bee2b3ffb909"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "MUST tolerate a Binding Record that is absent, and MUST NOT crash or otherwise misbehave on one that is hostile or malformed ()."
-
-[[sentence]]
-id = "4fb9ae48a08a"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "MUST NOT require write access anywhere under inbound/, demonstrated by the operational check below rather than by a fixture ()."
-
-[[sentence]]
-id = "36b8f36a7885"
-section = "sec-10-3"
-class = "unclassified"
-baseline = true
-text = "MUST demonstrate its producing side by confirming that its own emitted requests satisfy the same schema the suite's valid request-* fixtures satisfy, and MUST uphold the write-ordering, atomicity, and read-discipline obligations of , which the fixtures cannot check."
 
 [[sentence]]
 id = "fb781db6c125"
@@ -541,13 +450,6 @@ note = "Deletion rights are filesystem behaviour; the retention age is deploymen
 text = "Runtime-side deletion SHOULD be age-based and generous: nothing tells the Runtime that a Result has been read, and one deleted unread is a lost verdict."
 
 [[sentence]]
-id = "98b723a602db"
-section = "sec-10-3"
-class = "operational"
-note = "The class obligations no validator can observe; each is checked as the note on its own sentence says."
-text = "MUST uphold the filesystem and policy obligations of Sections through that no document validator can observe. lists them explicitly as what a green fixture run does not prove, and they are obligations of the class regardless — write-side path discipline, ingest by copy, read-side discipline, and single-writer/single-drainer chief among them."
-
-[[sentence]]
 id = "3ce0fb822ea2"
 section = "sec-5"
 class = "fixture"
@@ -734,3 +636,41 @@ section = "sec-9-1"
 class = "operational"
 note = "Check: run each side with no identity.json present and confirm normal operation."
 text = "The file is OPTIONAL: nothing in this protocol requires a Runtime to write it or a Connector to read it, and both sides MUST work correctly without it."
+
+[[sentence]]
+id = "981d3850511d"
+section = "sec-10-1"
+class = "fixture"
+fixtures = ["invalid/notice-version-1.json", "invalid/request-version-absent.json"]
+note = "Reworded for draft-rapp-ammp-01 (step 09) from \"MUST implement the version check by reading\"; the requirement is unchanged."
+text = "A consumer MUST check it before any schema validation, comparing majors as non-negative decimal integers."
+
+[[sentence]]
+id = "b4eed1d1ac42"
+section = "sec-10-1"
+class = "operational"
+note = "Which Result a Runtime writes for a version-refused request is behaviour no document shows; invalid/request-version-absent.json pins only that the request is refused. Reworded for draft-rapp-ammp-01 (step 09): \"the version-absent request fixture\" became \"a request that carries no contract_version\"."
+text = "A Runtime that refuses a Submit Request by version MAY carry the refusal on the ordinary rejection path, a top-level rejected Result with reason_code \"unsupported_contract_version\" (), and MUST do so for a request that carries no contract_version."
+
+[[sentence]]
+id = "dd44923cea45"
+section = "sec-10-3"
+class = "fixture"
+fixtures = ["valid/request-minimal.json", "valid/request-attachments.json", "invalid/request-extra-field.json", "invalid/request-attachment-content-ref.json"]
+note = "Reworded for draft-rapp-ammp-01 (step 09): \"MUST NOT emit an outbound content_ref\" is implied, because the closed schema has no such member."
+text = "MUST produce Submit Request documents valid against the submit-request schema ()."
+
+[[sentence]]
+id = "0c898320edc6"
+section = "sec-10-3"
+class = "fixture"
+fixtures = ["valid/notice-unknown-member.json", "valid/notice-provenance-unrecognized-value.json", "valid/message-unknown-member.json", "valid/result-unknown-member.json", "invalid/notice-attachment-ref-index-mismatch.json", "invalid/notice-version-1.json"]
+note = "Reworded for draft-rapp-ammp-01 (step 09): the explanation of the two drop checks is in the drop rule and the Conformance Suite appendix."
+text = "MUST accept every valid notice-*, message-*, and result-* fixture, including those carrying unrecognized members or unrecognized advisory values, and MUST drop every invalid notice-* fixture under the rule of , except invalid/notice-version-1.json, which it MUST refuse by version instead ()."
+
+[[sentence]]
+id = "f31f9fcdce6a"
+section = "sec-10-3"
+class = "operational"
+note = "Validating one's own output, and the obligations no validator can observe (the Conformance Suite appendix lists them), are checked by running the implementation, not by the fixtures. Merged for draft-rapp-ammp-01 (step 09) from the four producing-side and behavioral bullets of the two classes."
+text = "An implementation claiming either class MUST validate the documents it emits against their schemas, and MUST meet the obligations of Sections through that no document validator can observe, which lists."
