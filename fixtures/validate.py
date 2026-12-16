@@ -88,28 +88,26 @@ validator can see:
     and message composition running over a runtime-private snapshot taken
     before any of those steps, rather than re-reading an agent-writable
     path — a filesystem/timing invariant no document validator can see.
-  - write-side path discipline (v3.0.0, contract.md §2), the three
-    conjunctive requirements: (a) full parent-chain resolution through
-    pinned directory descriptors from the namespace root, (b) each
-    directory component opened `O_NOFOLLOW|O_DIRECTORY` at the moment it is
-    added to that pinned chain, and (c) the final `.tmp` component created
-    `O_EXCL` and never followed, failing closed on `EEXIST`/`ELOOP` — a
-    filesystem invariant no document validator can see, and one where all
-    three legs must hold together (any one alone is a known-insufficient
-    partial mitigation, per contract.md §2).
-  - read-side open discipline (v3.0.0, contract.md §2): per-component
-    no-symlink-follow opens, non-blocking opens, fstat-based regular-file
-    verification on the open descriptor, and bounded reads/caps on every
+  - write-side path discipline (the draft's "Volume Layout", "Obligations"):
+    every runtime write, rename, directory creation or archive move in a
+    namespace reaches the object the runtime resolved from the namespace
+    root, following no symbolic link at any path component, and every file
+    it creates is new — a filesystem invariant no document validator can
+    see. IMPLEMENTING.md section 2.1 describes one way to meet it.
+  - read-side open discipline (the same section): no symbolic link followed
+    at any path component, no blocking on a special file, only a regular
+    file read, judged on the object opened, and bounded reads/caps on every
     agent-influenced path — a filesystem invariant no document validator can
-    see.
-  - single writer, single drainer per namespace (v3.0.0, contract.md §2) — an
-    operational/deployment invariant (e.g. an OS-level lock held for the
-    process lifetime) no document validator can see.
-  - compose-time header-boundary stripping (v3.0.0, contract.md §3): even
-    where the schema's control-character patterns below are somehow
-    bypassed upstream, the runtime MUST still reject or strip CR/LF/NUL
-    before composing the outbound message — a runtime-side belt-and-braces
-    obligation, not something this document-level gate re-checks.
+    see (IMPLEMENTING.md sections 2.3 and 2.4).
+  - single writer, single drainer per namespace (the same section) — an
+    operational/deployment invariant no document validator can see
+    (IMPLEMENTING.md section 4).
+  - compose-time header protection (the draft's "Outbound: Submit Request"):
+    even where the schema's control-character patterns below are bypassed
+    upstream, the runtime rejects or strips CR/LF/NUL in each agent-authored
+    string it composes into a header field, and places body_text after the
+    header section it terminated — a runtime-side obligation, not something
+    this document-level gate re-checks.
   - peer-origin profile (v3.1.0; the draft's "The Peer-Origin Profile
     (Optional)", formerly spec/peer-origin.md, now frozen) — all operational,
     none visible to a document validator:
