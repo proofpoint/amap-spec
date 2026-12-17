@@ -61,6 +61,19 @@ issue tracker can be found at <eref target="https://github.com/proofpoint/amap-s
 shapes and the conformance classes defined there, and it defines a profile
 that an implementation may choose to support. An implementation that does
 not support the profile is unaffected by this document.</t>
+      <section anchor="sec-open-questions" removeInRFC="true">
+        <name>Open Questions</name>
+        <t><strong>Identity between Runtimes.</strong> This document signs
+traffic between hosts with Ed25519 keys configured per Runtime
+(<xref target="sec-peer-keys"/>). Whether that identity should instead be carried
+by an existing mechanism is open, and the candidates differ in what they would
+replace: a workload-identity system such as SPIFFE would replace the configured
+keys (distribution and attestation), while a standard signed envelope such as
+JWS with EdDSA (RFC 7515, RFC 8037) or COSE (RFC 9052) would replace the
+statement's own encoding, which is close to a detached JWS already. DKIM and
+ARC sign on behalf of a mail domain rather than a Runtime, so they neither
+bind a message to the issuing Runtime nor carry the statement's members.</t>
+      </section>
     </section>
     <section anchor="sec-conventions">
       <name>Conventions and Terminology</name>
@@ -68,13 +81,18 @@ not support the profile is unaffected by this document.</t>
 "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
 document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/>
 when, and only when, they appear in all capitals, as shown here.</t>
+      <t>Long lines in the JSON examples and schemas in this document are folded
+using the single-backslash strategy of <xref target="RFC8792"/>. Each folded
+block begins with that strategy's header line, which is part of the folded
+content: it is what allows the original to be reconstituted mechanically, so
+it is kept inside the block.</t>
       <t>This document uses the terms defined in <xref target="AMMP" section="2.1" relative="#terminology"/>, and the following.</t>
       <ul spacing="normal">
         <li>
           <t><strong>Admitting Component</strong> — in the peer-origin profile, a Runtime component that
 admits messages from a transport not restricted to authorized peer senders; a
 mail deliverer is the usual example. It does not hold write authority over the
-peer tree (<xref target="sec-peer-origin"/>).</t>
+<tt>peer/</tt> Tree (<xref target="sec-peer-origin"/>).</t>
         </li>
 
         <li>
@@ -156,7 +174,7 @@ Agent; <tt>mail_to</tt> is empty in a delegation-only deployment. Absent and emp
 MUST NOT be conflated.</t>
         </li>
         <li>
-          <t><strong>Written whole and atomically.</strong> A Runtime MUST NOT publish a newly adopted
+          <t><strong>Adopted before published.</strong> A Runtime MUST NOT publish a newly adopted
 instance's address to others before it has adopted that instance itself.</t>
         </li>
         <li>
@@ -231,7 +249,7 @@ the roster back, for any purpose, for the reasons given for the directory in
 <xref target="sec-directory"/>.</t>
         </li>
         <li>
-          <t><strong>Written whole and atomically.</strong> A Runtime MUST NOT list a newly
+          <t><strong>Adopted before listed.</strong> A Runtime MUST NOT list a newly
 admitted instance before it has adopted that instance itself.
 <tt>router</tt> is the publishing Runtime's own address and MUST NOT appear in
 <tt>members</tt>. Every address is one bare addr-spec.</t>
@@ -253,9 +271,10 @@ judgement, made against <tt>interval_s</tt> where it is present.</t>
           <t><strong>Readability is split between the parties that can observe it.</strong>
 A Runtime cannot observe a mount. It MUST publish the roster only into a
 location the deployment designates for it, and MUST NOT create that location.
-The deployment MUST expose that location read-only to each Agent it points at
-the roster, and SHOULD stop pointing Agents at the roster before, or together
-with, ceasing to expose it. A roster written where nothing is exposed is inert,
+Exposing that location, read-only, to each Agent it points at the roster is
+the deployment's part, and so is ceasing to point Agents at the roster before,
+or together with, ceasing to expose it; neither is an obligation of a
+conformance class. A roster written where nothing is exposed is inert,
 not a violation: an Agent is only ever pointed at a roster its deployment
 exposes.</t>
         </li>
@@ -1036,7 +1055,8 @@ backwards cannot re-admit a statement whose record has been pruned.</t>
             </li>
             <li>
               <t><strong>floor</strong> is set only by recovery and by window changes, both
-below.</t>
+below. Until one of them sets it, there is no floor, and <tt>lower</tt> is
+<tt>H − P</tt>.</t>
             </li>
           </ul>
           <t><strong>Records.</strong> Replay identity is scoped to the pair (configured
@@ -1227,8 +1247,9 @@ per peer. A rotation proceeds as follows:</t>
             </li>
             <li>
               <t>If the sender stops using the old key at time T, receivers keep the
-old key valid until at least T + F + P, because a statement signed at T can carry
-a <tt>ts</tt> up to T + F, and arrive up to P after that.</t>
+old key valid until at least T + F + P: a receiver accepts a <tt>ts</tt> up to F
+ahead of its own clock, to allow for clock skew, so a statement signed at T can
+carry a <tt>ts</tt> up to T + F, and it can arrive up to P after that.</t>
             </li>
           </ol>
           <t>Validity is inclusive at both ends. Revocation is removing a key or ending
@@ -1502,8 +1523,8 @@ inbound ones: written by the Runtime, and deleted by the Runtime only.</t>
 presentation obligations of <xref target="AMMP" section="7.1" relative="#sec-7-1"/>, with one prohibition and
 two additions. It MUST NOT convey that the sender is unauthenticated: on this
 tree, <tt>message.from</tt> is asserted by the Runtime from the restricted write
-path (<xref target="sec-peer-addr"/>), and saying otherwise contradicts the
-mechanism the tree exists to provide. It SHOULD convey that an authenticated
+path or from a verified statement (<xref target="sec-peer-addr"/>), and saying
+otherwise contradicts the mechanism the tree exists to provide. It SHOULD convey that an authenticated
 request is still bounded by what the receiving Agent is authorized to do: a
 verified sender can ask for something the receiver may not perform, and a
 framing that reads as a grant invites the reader to treat verified identity as
@@ -1849,20 +1870,29 @@ whether IANA should govern them.</t>
           <seriesInfo name="RFC" value="8259"/>
           <seriesInfo name="DOI" value="10.17487/RFC8259"/>
         </reference>
-        <reference anchor="JSON-SCHEMA-2020-12" target="https://json-schema.org/draft/2020-12/json-schema-core">
-          <front>
-            <title>JSON Schema: A Media Type for Describing JSON Documents</title>
-            <author fullname="Austin Wright" initials="A." surname="Wright" role="editor"/>
-            <author fullname="Henry Andrews" initials="H." surname="Andrews" role="editor"/>
-            <author fullname="Ben Hutton" initials="B." surname="Hutton" role="editor"/>
-            <author fullname="Greg Dennis" initials="G." surname="Dennis"/>
-            <date month="June" day="10" year="2022"/>
-          </front>
-          <seriesInfo name="Internet-Draft" value="draft-bhutton-json-schema-01"/>
-        </reference>
-      </references>
-      <references anchor="sec-informative-references">
-        <name>Informative References</name>
+        <referencegroup anchor="JSON-SCHEMA-2020-12" target="https://json-schema.org/specification">
+          <reference anchor="JSON-SCHEMA-CORE" target="https://json-schema.org/draft/2020-12/json-schema-core">
+            <front>
+              <title>JSON Schema: A Media Type for Describing JSON Documents</title>
+              <author fullname="Austin Wright" initials="A." surname="Wright" role="editor"/>
+              <author fullname="Henry Andrews" initials="H." surname="Andrews" role="editor"/>
+              <author fullname="Ben Hutton" initials="B." surname="Hutton" role="editor"/>
+              <author fullname="Greg Dennis" initials="G." surname="Dennis"/>
+              <date month="June" day="16" year="2022"/>
+            </front>
+            <refcontent>JSON Schema 2020-12</refcontent>
+          </reference>
+          <reference anchor="JSON-SCHEMA-VALIDATION" target="https://json-schema.org/draft/2020-12/json-schema-validation">
+            <front>
+              <title>JSON Schema Validation: A Vocabulary for Structural Validation of JSON</title>
+              <author fullname="Austin Wright" initials="A." surname="Wright" role="editor"/>
+              <author fullname="Henry Andrews" initials="H." surname="Andrews" role="editor"/>
+              <author fullname="Ben Hutton" initials="B." surname="Hutton" role="editor"/>
+              <date month="June" day="16" year="2022"/>
+            </front>
+            <refcontent>JSON Schema 2020-12</refcontent>
+          </reference>
+        </referencegroup>
         <reference anchor="RFC3864" target="https://www.rfc-editor.org/info/rfc3864">
           <front>
             <title>Registration Procedures for Message Header Fields</title>
@@ -1874,6 +1904,21 @@ whether IANA should govern them.</t>
           <seriesInfo name="BCP" value="90"/>
           <seriesInfo name="RFC" value="3864"/>
           <seriesInfo name="DOI" value="10.17487/RFC3864"/>
+        </reference>
+      </references>
+      <references anchor="sec-informative-references">
+        <name>Informative References</name>
+        <reference anchor="RFC8792" target="https://www.rfc-editor.org/info/rfc8792">
+          <front>
+            <title>Handling Long Lines in Content of Internet-Drafts and RFCs</title>
+            <author fullname="K. Watsen" initials="K." surname="Watsen"/>
+            <author fullname="E. Auerswald" initials="E." surname="Auerswald"/>
+            <author fullname="A. Farrel" initials="A." surname="Farrel"/>
+            <author fullname="Q. Wu" initials="Q." surname="Wu"/>
+            <date month="June" year="2020"/>
+          </front>
+          <seriesInfo name="RFC" value="8792"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8792"/>
         </reference>
       </references>
     </references>
@@ -2603,7 +2648,7 @@ NOTE: '\' line wrapping per RFC 8792
     </section>
     <section anchor="app-roster">
       <name>Fleet-Roster Schema</name>
-      <t><em>(Normative.)</em> JSON Schema 2020-12; governs the fleet roster defined in
+      <t><em>(Normative.)</em> JSON Schema 2020-12 <xref target="JSON-SCHEMA-2020-12"/>; governs the fleet roster defined in
 <xref target="sec-roster"/>. The document is Runtime-authored and therefore open
 (<xref target="AMMP" section="10.1" relative="#sec-10-1"/>), and it pins shape only: whether a member exists
 says nothing about whether it may be addressed.</t>
@@ -2709,7 +2754,7 @@ conformance suite (<xref target="app-h"/>).</t>
         <name>Invalid Peer Notice — a deliver-kind document under the peer tree</name>
         <t>Origin class comes from the tree a notice arrived in, never from a self-declared field: a kind: "deliver" document found under peer/notices/ fails the peer-notice schema, the profile's cross-lock (<xref target="sec-peer-tree"/>).</t>
         <t>kind is const "peer" in the peer-notice schema; a document carrying "deliver" fails that const check.</t>
-        <t>The conformance gate's own errors for this document:</t>
+        <t>The validator's own errors for this document:</t>
         <sourcecode type="text"><![CDATA[
 $.kind: 'deliver' != const 'peer'
 ]]></sourcecode>
@@ -3150,7 +3195,7 @@ retention.</t>
       <t><tt>check_cases.py</tt> models only the state that
 <xref target="sec-peer-replay"/> makes normative. It is a self-check of the
 fixtures, not a Runtime, and its Ed25519 implementation, which is slow and not
-constant-time, exists for the gate alone.</t>
+constant-time, exists for this self-check alone.</t>
       <t><strong>What a green run does NOT prove</strong>, in addition to the list in
 <xref target="AMMP" section="G" relative="#app-h"/>:</t>
       <ul spacing="normal">
@@ -3168,7 +3213,7 @@ write authority that hashes body and attachment bytes itself;
 <tt>in_reply_to</tt> only when the placing Runtime resolved it from its own
 record, an unresolvable key being refused rather than stripped; and
 at-most-once action by the Connector, with an ambiguous target held
-rather than fanned out. Also invisible to the gate: the durability of the
+rather than fanned out. Also invisible to the validator: the durability of the
 replay store, of H, of each record's disposition and of pending Control Notices
 across restarts; the closing of admission when H is lost; and the protection of
 the signing key (<xref target="sec-peer-xhost"/>).</t>
@@ -3182,10 +3227,35 @@ the signing key (<xref target="sec-peer-xhost"/>).</t>
 The peer-origin profile, the Peer Directory and the Fleet Roster, with their
 schemas, conformance requirements and conformance cases, were part of
 draft-rapp-ammp-00, the revision of <xref target="AMMP"/> before this one.
-They are carried here without change to their requirements; what changed is
-that they cite the core document instead of being part of it. Their history
+They are carried here with their requirements unchanged except as listed
+below, citing the core document instead of being part of it. Their history
 before draft-rapp-ammp-00 is recorded where the core's is (see the appendix
 "Changes since draft-rapp-ammp-00" of <xref target="AMMP"/>).</t>
+      <ul spacing="normal">
+        <li>
+          <t><strong>The Fleet Roster no longer requires anything of the
+deployment.</strong> A deployment is neither conformance class, so that
+requirement could be neither claimed nor tested. Exposing the roster's
+location to Agents is described as the deployment's part
+(<xref target="sec-roster"/>).</t>
+        </li>
+        <li>
+          <t><strong>Corrections.</strong> The replay floor's initial state is
+stated; the key-retirement bound gives clock skew as the reason for F;
+Presentation names a verified statement as the other source of
+<tt>message.from</tt>; and two bullets titled "Written whole and atomically"
+are titled for the ordering rule they state.</t>
+        </li>
+        <li>
+          <t><strong>References.</strong> RFC 3864 is normative, since IANA
+Considerations follows its procedure; JSON Schema 2020-12 is cited as in
+<xref target="AMMP"/>; and RFC 8792 is cited for the folded blocks.</t>
+        </li>
+        <li>
+          <t><strong>The open question on identity between Runtimes</strong> moved
+here from <xref target="AMMP"/> (<xref target="sec-open-questions"/>).</t>
+        </li>
+      </ul>
     </section>
   </back>
 </rfc>
