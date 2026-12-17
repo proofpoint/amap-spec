@@ -243,10 +243,15 @@ section of the companion.
 The `submit-request` schema's `req_id` description says the value is never
 reused for the life of the Namespace's `outbound/` tree, not "monotonic per
 namespace", matching the draft since step 08.
+The `peer-notice` schema's `message.in_reply_to` description drops "REQUIRED
+on a result by prose" (#36) and states the companion's rule in section
+"Correlation and Replies": a Peer Notice carries `in_reply_to` if and only if
+the placing Runtime resolved it from its own ledger to a peer message id it
+issued or placed.
 
 **Timestamps in fixtures.** Since step 08 the core defines every `ts` and
 `provisioned_ts` as an RFC 3339 date-time ("Conventions and Terminology"), but
-`valid/notice-unknown-member.json`, printed in "Golden Examples", and 22
+`valid/notice-unknown-member.json` (no longer printed in the draft since step 10) and 22
 invalid fixtures (12 `notice-*`, 10 `peer-*`) carry `"ts": "t"`. Each of those
 values becomes an RFC 3339 date-time. An invalid fixture must still fail for
 the reason its name gives, not for its timestamp. The schemas stay at
