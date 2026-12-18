@@ -1272,7 +1272,8 @@ Internet-Draft                    AMMP                      October 2026
       absent, lower, or higher major (Section 10.1).
 
    *  *req_id* MUST NOT be reused for the life of the Namespace's
-      outbound/ tree.
+      outbound/ tree, including after that tree is restored from an
+      older copy.
 
    *  *agent_id* is a cross-check, never the source of attribution
       (Section 4.1).
@@ -1281,7 +1282,6 @@ Internet-Draft                    AMMP                      October 2026
       notice_id, or a mail message identifier [RFC5322].  It is a hint
       from an untrusted party and MUST NOT by itself widen what the
       request is permitted to do (Section 8).
-
 
 
 
@@ -3144,14 +3144,15 @@ Internet-Draft                    AMMP                      October 2026
       without requirements.
 
    *  *Two rules changed scope.* A req_id is never reused for the life
-      of a Namespace's outbound/ tree.  It need not be monotonic, and
-      the formula that derived it from the directory contents is gone,
-      because any value that is never reused interoperates; the Submit-
-      Request Schema (Appendix A) says the same.  Rejecting or stripping
-      CR, LF and NUL now applies to each Agent-authored string composed
-      into a header field, with body_text placed only after the header
-      section the Runtime terminated, since a plain-text body carries
-      line breaks.
+      of a Namespace's outbound/ tree, including after a restore from an
+      older copy, which can lack identifiers already used.  It need not
+      be monotonic, and the formula that derived it from the directory
+      contents is gone, because any value that is never reused
+      interoperates; the Submit-Request Schema (Appendix A) says the
+      same.  Rejecting or stripping CR, LF and NUL now applies to each
+      Agent-authored string composed into a header field, with body_text
+      placed only after the header section the Runtime terminated, since
+      a plain-text body carries line breaks.
 
    *  *Conformance.* A claim of either class covers validating the
       documents the implementation emits and every obligation of
@@ -3184,8 +3185,7 @@ Authors' Addresses
    Email: drapp@proofpoint.com
 
 
-   J. Trent Adams
-   Proofpoint, Inc.
+
 
 
 
@@ -3194,9 +3194,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 57]
 Internet-Draft                    AMMP                      October 2026
 
 
+   J. Trent Adams
+   Proofpoint, Inc.
    Email: tadams@proofpoint.com
-
-
 
 
 

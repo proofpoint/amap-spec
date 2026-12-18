@@ -997,7 +997,8 @@ validation and MUST fail closed on an absent, lower, or higher major
           </li>
           <li>
             <t><strong><tt>req_id</tt></strong> MUST NOT be reused for the life of the
-Namespace's <tt>outbound/</tt> tree.</t>
+Namespace's <tt>outbound/</tt> tree, including after that tree is
+restored from an older copy.</t>
           </li>
           <li>
             <t><strong><tt>agent_id</tt></strong> is a cross-check, never the source of
@@ -2709,7 +2710,9 @@ describes the mechanism, without requirements.</t>
         </li>
         <li>
           <t><strong>Two rules changed scope.</strong> A <tt>req_id</tt> is never
-reused for the life of a Namespace's <tt>outbound/</tt> tree. It need not be
+reused for the life of a Namespace's <tt>outbound/</tt> tree, including
+after a restore from an older copy, which can lack identifiers already
+used. It need not be
 monotonic, and the formula that derived it from the directory contents is
 gone, because any value that is never reused interoperates; the
 Submit-Request Schema (<xref target="app-a"/>) says the same. Rejecting or

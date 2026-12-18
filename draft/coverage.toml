@@ -458,11 +458,11 @@ note = "Reworded for draft-rapp-ammp-01 (step 08): the closed-direction rational
 text = "The envelope is closed at every level: a Runtime MUST reject a request carrying a member the schema does not define ()."
 
 [[sentence]]
-id = "cb720990a0c6"
+id = "82169b416424"
 section = "sec-5-1"
 class = "operational"
-note = "Non-reuse is state across the life of a Namespace; one document cannot show it. The schema pins only the character set. Reworded for draft-rapp-ammp-01 (step 08): the derivation formula and \"monotonic\" left the draft (IMPLEMENTING.md section 5.1)."
-text = "req_id MUST NOT be reused for the life of the Namespace's outbound/ tree."
+note = "Non-reuse is state across the life of a Namespace, including across a restore of its outbound/ tree from an older copy; one document cannot show it. The schema pins only the character set. Reworded for draft-rapp-ammp-01: step 08 removed the derivation formula and \"monotonic\", and step 12 added the restore (IMPLEMENTING.md section 5.1)."
+text = "req_id MUST NOT be reused for the life of the Namespace's outbound/ tree, including after that tree is restored from an older copy."
 
 [[sentence]]
 id = "560e8812bb2c"
