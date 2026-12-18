@@ -249,6 +249,14 @@ on a result by prose" (#36) and states the companion's rule in section
 the placing Runtime resolved it from its own ledger to a peer message id it
 issued or placed.
 
+**The companion's `in_reply_to` summary.** The companion's conformance table
+(section "Conformance", anchor `sec-peer-conformance`) says "`in_reply_to` is
+REQUIRED on a reply". That is looser than its own rule in "Correlation and
+Replies", which the schema description above states. The table's wording is
+brought into line with that rule, or points to it. This is the one companion
+prose edit in this step. Its normative sentence gets a ledger row, and its
+entry in `draft/peer/coverage.toml` is re-keyed with its real class.
+
 **Timestamps in fixtures.** Since step 08 the core defines every `ts` and
 `provisioned_ts` as an RFC 3339 date-time ("Conventions and Terminology"), but
 `valid/notice-unknown-member.json` (no longer printed in the draft since step 10) and 22
@@ -258,7 +266,9 @@ the reason its name gives, not for its timestamp. The schemas stay at
 `minLength: 1`: enforcing the format is not part of this step.
 
 **Acceptance.** No schema keyword changes; schema `description` text and the
-fixtures' `ts` values are the only changes to `schemas/` and `fixtures/`. Every
+fixtures' `ts` values are the only changes to `schemas/` and `fixtures/`. The
+only change to either draft's prose is the companion's `in_reply_to` summary,
+with its ledger row, apart from blocks resynced from the changed files. Every
 fixture keeps its validation result, and the fixture gate's counts are
 unchanged. No fixture carries a `ts` or `provisioned_ts` that is not an RFC 3339
 date-time. The synced blocks match (`make -C draft sync`). The new check fails
