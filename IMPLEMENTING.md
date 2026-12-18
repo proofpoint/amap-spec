@@ -287,6 +287,19 @@ to do that:
 The companion draft's peer-origin profile requires one of these two for the
 peer tree (companion draft, "The Peer Tree").
 
+**After a restore.** The draft's uniqueness rule holds for the life of a
+tree, including after the tree is restored from an older copy, whether the
+tree has one writer or several. A Runtime that derives the next `notice_id`
+from the identifiers the tree holds, for example one more than the highest
+under `notices/`, goes backwards after such a restore: the copy lacks the
+identifiers minted after it was taken, so the derivation gives one already
+used. A Connector that keys its record of relayed Notices on the tree and
+`notice_id` (section 9.1) then takes the new Notice for one it has already
+handled, and the Agent never sees the new message. Random identifiers of
+128 bits, as above, do not depend on what the tree holds. A writer that
+counts, with or without a prefix, keeps its counter where a restore of the
+Volume does not roll it back, such as the Runtime's own storage.
+
 ## 6. Retention
 
 ### 6.1 Results
@@ -341,10 +354,12 @@ age threshold is needed, and no rule of the draft depends on file
 timestamps. The places each party writes are:
 
 - the Connector: `outbound/` itself, each `req-<id>.attachments/`
-  directory, and its own `outbound/ext/<name>/` directory;
-- the Runtime: `outbound/results/`, `outbound/processed/`, everything under
-  `inbound/` (and `peer/`, under the peer-origin profile), `audit/`, and
-  the Namespace root, where it publishes `directory.json`.
+  directory, its own `outbound/ext/<name>/` directory, and, where a
+  deployment leaves `inbound/` writable and the Connector archives Notices,
+  `inbound/notices/processed/` (core draft, "Deletion rights");
+- the Runtime: `outbound/results/`, `outbound/processed/`, everything else
+  under `inbound/` (and `peer/`, under the peer-origin profile), `audit/`,
+  and the Namespace root, where it publishes `directory.json`.
 
 Where a tree has more than one writer (core draft, "Volume Layout",
 "Obligations": "Tree rules"), a writer that starts removes only the `.tmp`
@@ -472,12 +487,19 @@ no recorded answer. The provider may or may not have accepted the message.
 **At most once.** The Runtime does not hand the message off again. If the
 provider can say whether it accepted the message, for example by looking it
 up by its `message_id`, the Runtime asks and writes the Result that follows.
-If it cannot find out, it cannot truthfully write `accepted`, and `rejected`
-would tell the Agent that nothing was sent, which invites the Agent to send
-it again. `queued_for_human` claims neither: with a reason code of the
-Runtime's own (the vocabulary is open) and a `detail` saying that the send
-could not be confirmed, it hands the question to a person who can check the
-provider's records. A message can then be lost, but it is never sent twice.
+If it cannot find out, it writes no Result yet. `accepted` would be untrue,
+and `rejected` would tell the Agent that nothing was sent. So would
+`queued_for_human`: the draft pairs that outcome with a request the Runtime
+does not send, so a Connector reads it as "not sent", and a person who
+approves it can send the message twice. Instead the Runtime leaves the
+request where it is, reports the unconfirmed send to its operator by a
+channel that does not depend on the Volume (section 7.2), and writes
+`accepted` or `rejected` once the provider's records have been checked. The
+draft allows the wait: it requires exactly one Result for each request the
+Runtime consumes, sets no deadline for it, and gives the Agent no signal
+that distinguishes "not yet" from "never". A message can then be lost, but
+the Runtime never sends it twice; an Agent that stops waiting and submits
+the message again under a new `req_id` can still cause a duplicate.
 
 **At least once.** The Runtime hands the message off again, from the same
 staged copy, to the same recipients and with the same `message_id`. A

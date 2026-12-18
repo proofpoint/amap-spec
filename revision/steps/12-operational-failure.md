@@ -734,3 +734,57 @@ send again, which is the duplicate the at-most-once choice exists to avoid.
   plan's text, which says a `.tmp` entry a party finds at startup in a place
   it writes was left by that party, would have told a writer to remove
   another writer's in-progress `.tmp`. The sentence carries no keyword.
+
+## Operator answers (2026-12-18)
+
+The editor reviewed #70 and decided the following. They are added to this
+step as a second commit on the same pull request.
+
+1. **Section 7.4, an unconfirmed send (supersedes the `queued_for_human`
+   paragraph).** An at-most-once Runtime that cannot find out whether the
+   provider accepted a message does not write `queued_for_human`: the core
+   pairs that outcome with "MUST NOT send", so a Connector reads it as "not
+   sent", and a person approving it can send the message twice. Instead the
+   Runtime leaves the request pending and writes no Result yet, reports the
+   uncertainty to its operator by a channel that does not depend on the
+   Volume (as section 7.2 does), and writes `accepted` or `rejected` once
+   the provider's records have been checked. The core already allows this:
+   exactly one Result per consumed request, with no deadline, and no signal
+   distinguishes "not yet" from "never". The guide may note that an Agent
+   which times out and resubmits under a new `req_id` can still cause a
+   duplicate. No keyword. (The orchestrator files a GitHub issue asking
+   whether a later revision needs an outcome meaning "may have been sent";
+   that is not part of this step.)
+2. **`notice_id` after a restore (in scope now).** The core's tree rule
+   "notice_id uniqueness is per tree" gains the same scope as `req_id`: for
+   the life of the tree, including after it is restored from an older copy.
+   Keep the change to that clause; do not otherwise reword the tree rules.
+   `IMPLEMENTING.md` gains an "After a restore" paragraph where it covers
+   minting inbound notice identifiers (or, if no section does, in section 7
+   as a new subsection 7.5), mirroring section 5.1: a derivation from what
+   the tree holds goes backwards; a Connector keying state on the tree and
+   `notice_id` then treats new mail as already handled. One ledger row,
+   `keep`, with the same reasoning as 12-1. Re-key the sentence in
+   `draft/coverage.toml` with its existing class.
+3. **Security Considerations, one keyword-free sentence** at the end of
+   "Symlinks, descriptors, and open discipline": the size and count caps do
+   not stop an Agent filling the filesystem under its Namespace; where that
+   filesystem is shared, the Agent can deny space to other Namespaces and to
+   the Runtime's audit log, which a per-Namespace quota prevents. It may
+   point to the guide's section 7.3 informatively. No ledger row (no
+   keyword).
+4. **Ledger: 12-1 is `keep`**, and so is the new `notice_id` row. Remove
+   "Editor: `keep` or `add` (plan 8.1)" from 12-1. The core's changes entry
+   titled "Two rules changed scope" is retitled "Two rules state their
+   scope" and names both identifiers' restore clause. The appendix stays at
+   or under 600 words: tighten older entries to fit, without changing what
+   they say.
+5. **Defaults the editor accepted.** No Deletion-rights row for `.tmp`
+   entries. Fix section 7.1's list of places each party writes: it counts
+   all of `inbound/` as Runtime-written, but where a deployment leaves
+   `inbound/` writable the Connector may move or delete under
+   `inbound/notices/processed/` (core "Deletion rights" table). Steps 13 and
+   14 tighten the changes appendix for their own entries.
+
+Section 9's two out-of-scope bullets on Volume exhaustion and `notice_id`
+are superseded by answers 2 and 3.

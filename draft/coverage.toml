@@ -373,11 +373,11 @@ note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: ingest by c
 text = "Before validating, evaluating policy on, or composing from any Agent-authored artifact — req-<id>.json and every Sidecar ordinal — the Runtime MUST copy the bytes into Staging and MUST perform every check, including size and sha256 verification, and all composition on that copy alone."
 
 [[sentence]]
-id = "f80abbe1823d"
+id = "6d31265f67de"
 section = "sec-4-1"
 class = "operational"
-note = "Tree rules: how a consumer derives class and keys state, and how writers mint, are behaviour; per-tree content_ref confinement for the peer tree is also pinned by invalid/peer-attachment-ref-index-mismatch.json."
-text = "Every Runtime-owned inbound-class tree is an origin class: a consumer MUST derive the class of a document from the tree it was read from, and MUST NOT derive it from any member of the document. notice_id uniqueness is per tree; where a tree has more than one writer, each MUST mint so that a collision between writers is negligible, and a consumer keying state across trees MUST include the tree in that key. content_ref resolves only within the notices/ directory of the tree the enclosing document was read from."
+note = "Tree rules: how a consumer derives class and keys state, and how writers mint, are behaviour, and uniqueness across a restore of a tree from an older copy is state no document can show; per-tree content_ref confinement for the peer tree is also pinned by invalid/peer-attachment-ref-index-mismatch.json. Step 12 added the restore (IMPLEMENTING.md section 5.2)."
+text = "Every Runtime-owned inbound-class tree is an origin class: a consumer MUST derive the class of a document from the tree it was read from, and MUST NOT derive it from any member of the document. notice_id uniqueness is per tree, for the life of the tree, including after it is restored from an older copy; where a tree has more than one writer, each MUST mint so that a collision between writers is negligible, and a consumer keying state across trees MUST include the tree in that key. content_ref resolves only within the notices/ directory of the tree the enclosing document was read from."
 
 [[sentence]]
 id = "d5c40828447a"

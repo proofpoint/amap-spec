@@ -834,7 +834,8 @@ only for bytes it has published as clean (<xref target="sec-7-2"/>).</t>
         <t><strong>Tree rules.</strong> Every Runtime-owned inbound-class tree is an <strong>origin
 class</strong>: a consumer MUST derive the class of a document from the tree it was
 read from, and MUST NOT derive it from any member of the document. <tt>notice_id</tt> uniqueness
-is per tree; where a tree has more than one writer, each MUST mint so that a
+is per tree, for the life of the tree, including after it is restored from an
+older copy; where a tree has more than one writer, each MUST mint so that a
 collision between writers is negligible, and a consumer keying state across
 trees MUST include the tree in that key.
 <tt>content_ref</tt> resolves only within the <tt>notices/</tt> directory of the tree the
@@ -1604,7 +1605,11 @@ directory redirects a write as surely as one at the final name, and a FIFO, not
 being a link, can block an open that refuses links.
 <xref target="sec-4-1"/> counters each of these with a property of the object
 the Runtime acts on. Its size and count caps are not optional hardening: without
-them an Agent can exhaust the Runtime with an unbounded Sidecar or request.</t>
+them an Agent can exhaust the Runtime with an unbounded Sidecar or request.
+The caps do not stop an Agent filling the filesystem under its Namespace;
+where that filesystem is shared, the Agent can deny space to other Namespaces
+and to the Runtime's audit log, which a quota for each Namespace prevents
+(<xref target="AMMP-IMPL"/>, section 7.3).</t>
       </section>
       <section anchor="sec-11-3">
         <name>Time-of-check to time-of-use, and ingest by copy</name>
@@ -2694,25 +2699,25 @@ support the profile is unaffected.</t>
         <li>
           <t><strong>Requirements state properties, not mechanism.</strong>
 Reviewers found the -00 too long, and much of it was detail a second
-implementation does not need in order to interoperate. Each requirement now
+implementation does not need to interoperate. Each requirement now
 states what interoperability or safety needs, and any means that achieves it
 conforms. <xref target="sec-4"/> states what a Runtime's writes and reads in a
 Namespace achieve (no symbolic link followed, no special file blocked on, a
-created file always new, bounded reads) instead of the system calls that
-achieve them, and no longer prescribes how each side keeps to a single
+created file always new, bounded reads) instead of system calls, and no longer prescribes how each side keeps to a single
 instance or how writers sharing a tree keep notice identifiers distinct.
 Sections <xref format="counter" target="sec-5"/> to
 <xref format="counter" target="sec-9"/> state only what a schema cannot.
 <xref target="sec-10"/> and <xref target="sec-11"/> no longer repeat
-requirements of earlier sections: Security Considerations describes each
+earlier requirements: Security Considerations describes each
 threat and names the section that counters it. <xref target="AMMP-IMPL"/>
 describes the mechanism, without requirements.</t>
         </li>
         <li>
-          <t><strong>Two rules changed scope.</strong> A <tt>req_id</tt> is never
-reused for the life of a Namespace's <tt>outbound/</tt> tree, including
-after a restore from an older copy, which can lack identifiers already
-used. It need not be
+          <t><strong>Two rules state their scope.</strong> A <tt>req_id</tt> is never
+reused for the life of a Namespace's <tt>outbound/</tt> tree, and a
+<tt>notice_id</tt> is unique for the life of its tree, both including after
+a restore from an older copy, which can lack identifiers already used. A
+<tt>req_id</tt> need not be
 monotonic, and the formula that derived it from the directory contents is
 gone, because any value that is never reused interoperates; the
 Submit-Request Schema (<xref target="app-a"/>) says the same. Rejecting or
@@ -2731,11 +2736,11 @@ which the filename prefixes already determine, is gone.</t>
         </li>
         <li>
           <t><strong>Framing and scope.</strong> <xref target="sec-3-3"/> and the
-Introduction say that the Volume is a trust boundary and not a queue, and why
+Introduction say the Volume is a trust boundary and not a queue, and why
 ingest is by copy. The Non-goals now also exclude what readers had taken to
 be in scope: high-throughput queueing, several writers or drainers,
 object-store backends, streaming, mailbox folders, backup coordination,
-journaling, and dependence on file timestamps. They also say that a message
+journaling, and dependence on file timestamps. They also say a message
 carries no execution semantics.</t>
         </li>
         <li>
@@ -2744,8 +2749,8 @@ defines every timestamp as an <xref target="RFC3339"/> date-time, and every
 timestamp in the conformance fixtures is one. Sections
 <xref format="counter" target="sec-5"/> to
 <xref format="counter" target="sec-7"/> show conformance fixtures instead of
-hand-written examples, so every example in this document is checked by the
-suite.</t>
+hand-written examples, so the suite checks every example in this
+document.</t>
         </li>
         <li>
           <t><strong>References.</strong> JSON Schema 2020-12 is cited as the JSON
