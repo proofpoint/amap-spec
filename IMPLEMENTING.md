@@ -223,6 +223,54 @@ reuse an identifier, which the draft forbids. A Connector that deletes there
 keeps its own durable record of the highest `req_id` it has used, such as a
 counter in its own storage, and takes the next identifier from that record.
 
+**After a restore.** The draft's rule holds across a restore: a `req_id`
+used before the Namespace's `outbound/` tree was restored from an older copy
+counts as used. The formula `max(pending, processed, results) + 1` goes
+backwards after such a restore. The copy holds only the identifiers that
+were present when it was taken, so the highest of them can be lower than the
+last one used, and the formula then gives an identifier that has already
+been used. A Connector's own counter goes backwards in the same way when it
+is restored together with the tree, for example because it is kept under
+`outbound/` (section 9.1) or on the same snapshot.
+
+A reused identifier does damage on both sides. The new request's Result
+lands at the same `results/<id>.json` as the earlier one's, so the Connector
+cannot tell the two verdicts apart. A Runtime that keeps a record of the
+requests it has handled, or that gives a provider a duplicate-suppression
+key derived from the `req_id`, can take the new request for the earlier one
+and never send it.
+
+Ways for a Connector to avoid it:
+
+- Keep the high-water mark where a restore of the Volume does not roll it
+  back, such as the Connector's own storage, and take the next identifier
+  from it rather than from the tree.
+- Use identifiers that do not depend on history: 128 bits of randomness
+  written as 32 hexadecimal digits, or a counter behind a prefix the
+  Connector chooses afresh each time it starts, such as
+  `k7f3a9c2.00000001`. The schema's character set allows both, and the
+  draft does not require identifiers to increase.
+
+An operator who restores a tree, and whose Connector uses a counter, can
+move that counter past every identifier that could have been used since the
+copy was taken before the Connector starts again.
+
+A Runtime can also protect itself without relying on the Connector. It
+keeps its own durable record of the requests it has consumed, outside the
+Volume, keyed by Namespace and `req_id`, with the SHA-256 digest of each
+staged request (section 7.4). When a pending request carries an identifier
+already in that record, the same digest means the restore brought back a
+request the Runtime has already handled: it does not send it again, and
+writes the recorded Result again. A different digest means the identifier
+was reused: the Runtime does not treat the request as the earlier one, and
+answers it by its own policy. A key the Runtime gives a provider to suppress
+duplicates is better derived from a value the Runtime minted for that
+request, such as the `message_id` it assigned, than from the `req_id` alone.
+
+The companion draft's peer-origin profile has a rule of the same kind for a
+receiver's replay store that is lost or restored (companion draft, "The
+Replay Store, Windows and Recovery").
+
 ### 5.2 Minting notice_id when a tree has several writers
 
 *Serves:* core draft, "Volume Layout", "Obligations": "Tree rules".
@@ -238,6 +286,19 @@ to do that:
 
 The companion draft's peer-origin profile requires one of these two for the
 peer tree (companion draft, "The Peer Tree").
+
+**After a restore.** The draft's uniqueness rule holds for the life of a
+tree, including after the tree is restored from an older copy, whether the
+tree has one writer or several. A Runtime that derives the next `notice_id`
+from the identifiers the tree holds, for example one more than the highest
+under `notices/`, goes backwards after such a restore: the copy lacks the
+identifiers minted after it was taken, so the derivation gives one already
+used. A Connector that keys its record of relayed Notices on the tree and
+`notice_id` (section 9.1) then takes the new Notice for one it has already
+handled, and the Agent never sees the new message. Random identifiers of
+128 bits, as above, do not depend on what the tree holds. A writer that
+counts, with or without a prefix, keeps its counter where a restore of the
+Volume does not roll it back, such as the Runtime's own storage.
 
 ## 6. Retention
 
@@ -263,21 +324,201 @@ Nothing here yet.
 
 ## 7. Operational failure
 
-How a Runtime or a Connector behaves when the system under it fails: a full
-disk or an exhausted quota, stale `.tmp` entries that an interrupted writer
-left behind, and a Runtime that stops partway through a drain.
+How a Runtime or a Connector behaves when the system under it fails: a
+write that stops partway, a full disk or an exhausted quota, an Agent that
+fills a shared Volume, and a Runtime that stops partway through a drain. A
+restore of a Namespace from an older copy is covered in section 5.1.
 
-*Serves:* core draft, "Volume Layout", "Obligations": "All writes are atomic"
-and "Commit sentinel".
+### 7.1 Atomic publication and stale .tmp entries
+
+*Serves:* core draft, "Volume Layout", "Obligations": "All writes are
+atomic", "Single writer, single drainer" and "Commit sentinel"; "Volume
+Layout", "Deletion rights".
 
 Every artifact is published by writing a `.tmp` sibling in the same
 directory and renaming it into place (`renameat`, or `os.replace` in
-Python), so a reader sees either no file or the complete one. A writer that
-stops partway leaves a `.tmp` entry behind. Readers ignore `*.tmp` entries,
-and the writer that left one can remove it when it next starts.
+Python), so a reader sees either no file or the complete one. Check the
+result of every write, and of closing the file, before the rename: a short
+write or a failed close means the `.tmp` file is incomplete, and it is
+removed, not renamed. For the published file to survive a power failure as
+well as a crash, flush the file (`fsync`) before the rename and its
+directory after it; otherwise some filesystems can keep the rename and lose
+the contents.
 
-Nothing else here yet: full disks, exhausted quotas and a Runtime that stops
-partway through a drain are not covered so far.
+A writer that stops partway leaves a `.tmp` entry behind. Readers ignore
+`*.tmp` entries, and the writer that left one removes it. Each Namespace has
+one Connector instance and one Runtime instance (section 4), so a `.tmp`
+entry that a party finds when it starts, in a place only it writes, was left
+by that party, and it can remove such entries before it writes anything. No
+age threshold is needed, and no rule of the draft depends on file
+timestamps. The places each party writes are:
+
+- the Connector: `outbound/` itself, each `req-<id>.attachments/`
+  directory, its own `outbound/ext/<name>/` directory, and, where a
+  deployment leaves `inbound/` writable and the Connector archives Notices,
+  `inbound/notices/processed/` (core draft, "Deletion rights");
+- the Runtime: `outbound/results/`, `outbound/processed/`, everything else
+  under `inbound/` (and `peer/`, under the peer-origin profile), `audit/`,
+  and the Namespace root, where it publishes `directory.json`.
+
+Where a tree has more than one writer (core draft, "Volume Layout",
+"Obligations": "Tree rules"), a writer that starts removes only the `.tmp`
+entries it can tell are its own, for example by a prefix in their names.
+
+Neither party removes the other's `.tmp` entries: it cannot tell an
+abandoned write from one in progress, and the draft's "Deletion rights"
+give no such right. The same holds for a Sidecar directory with no
+`req-<id>.json` beside it, left by a Connector that stopped before
+publishing. Nothing is published until the JSON file appears, so the
+Runtime ignores the directory; the Connector removes it when it starts,
+unless it goes on to publish that request.
+
+The Agent can create `.tmp` entries too, including in `outbound/results/`.
+One planted at the name the Runtime is about to create makes the create fail
+(section 2.1). A Runtime that gives its `.tmp` files unpredictable names, or
+takes a fresh name after a failed create, is not stalled by it.
+
+### 7.2 A full disk or an exhausted quota
+
+*Serves:* core draft, "Volume Layout", "Obligations": "All writes are
+atomic" and "Commit sentinel"; "Outbound: Result", "Field semantics and
+obligations".
+
+A write that fails for lack of space (`ENOSPC`) or of quota (`EDQUOT`)
+fails like any other: the `.tmp` file is removed, nothing is renamed into
+place, and nothing is published partially (section 7.1). What remains is to
+leave nothing half done, and to make the failure visible.
+
+**A Connector.** Sidecars are written before the request, so a failure can
+come after some of them are in place. The Connector removes what it wrote
+for that request, its `.tmp` entries and the Sidecar directory, and does not
+write `req-<id>.json`. It tells the Agent that the submission failed and
+that nothing was submitted, rather than returning a `req_id` for which no
+Result will ever come, and it does not retry in a loop the Agent cannot see.
+
+**A Runtime, outbound.** If it cannot copy a request into Staging, it has
+not consumed the request: it leaves the request where it is and tries again
+later. If it cannot write a Result, it keeps the verdict in its own record
+(section 7.4), leaves the request where it is, and writes the Result once
+there is space, without deciding or sending again. Until then the Agent sees
+no Result, as for any request still being handled.
+
+**A Runtime, inbound.** Writing a message's Sidecars and its Inbound
+Message before its Deliver Notice is one way to make sure that a failure
+leaves no Notice pointing at parts that are not there. If any of those
+writes fails, the Runtime removes what it wrote for that message, keeps the
+message in its own store, and publishes it later.
+
+**Making it visible.** The Runtime reports the failure to its operator by
+a channel that does not depend on the Volume, because `audit/log.jsonl` is
+on the Volume that is full. Whether it goes on sending while it cannot
+append to the audit log is its own policy; its record of what it sent is
+kept outside the protocol (core draft, "Retention, deletion, and lost
+verdicts").
+
+### 7.3 Per-Namespace quotas
+
+*Serves:* core draft, "Security Considerations": "Symlinks, descriptors,
+and open discipline"; appendix "Conformance Suite", the list of what a green
+run does not prove.
+
+An Agent can write to its Namespace until the filesystem under it is full.
+If every Namespace is on one filesystem, the Runtime then cannot write
+Results or Notices for any Agent, and, if it keeps its own state there,
+cannot work at all. The draft's per-file size cap and per-request Sidecar
+count cap bound what one request costs, not how many files an Agent writes.
+
+A limit for each Namespace keeps a full Namespace from affecting anyone but
+its own Agent:
+
+- a separate filesystem for each Namespace, such as one volume per Agent;
+  or
+- a directory quota on each `<agent-id>/` directory, such as an XFS or ext4
+  project quota. It counts every file in the Namespace, the Runtime's as
+  well as the Agent's, so when it runs out the Runtime cannot write that
+  Agent's Results either; only that Agent is affected.
+
+A per-user quota helps only where each Agent writes as a user of its own,
+and it counts only the Agent's files. Limit the number of files as well as
+their size: an Agent can exhaust a filesystem's inodes with empty files.
+
+Keep the Runtime's own state, its Staging, its records and its logs, on
+storage that no Agent can fill (section 3.1). Staging stays bounded if the
+Runtime stages one request at a time for each Namespace and removes each
+staged copy once the request is answered.
+
+### 7.4 A Runtime that stops partway through a drain
+
+*Serves:* core draft, "Outbound: Result", "Field semantics and
+obligations"; "Volume Layout", "Deletion rights"; "Security
+Considerations": "Concurrency" and "Retention, deletion, and lost verdicts";
+"Runtimes Built from Several Components (Informative)".
+
+A Runtime can stop at any point while it handles a request: after staging
+it, after deciding, while it hands the message to the provider, after the
+provider accepted it but before the Runtime recorded that, or after writing
+the Result but before archiving the request. The draft fixes what the Agent
+sees: exactly one Result for each request the Runtime consumes, and
+`accepted` only once the provider has accepted the message for relay. It
+does not say whether a message is sent at most once or at least once; that
+is the Runtime's choice.
+
+**A record outside the Volume.** Either choice needs a durable record of
+each request in the Runtime's own storage, keyed by Namespace and `req_id`,
+holding the digest of the staged request, the verdict, the `message_id` the
+Runtime assigned, and how far the hand-off got. `outbound/processed/` cannot
+serve, because the Connector may delete there (core draft, "Deletion
+rights"). The staged copy is kept until the Result is written. One order of
+work that lets the record answer every question after a restart:
+
+1. Stage the request, decide, and record the verdict.
+2. For a request that is to be sent, assign the `message_id` and record
+   that the hand-off is starting.
+3. Hand the message to the provider, and record its answer.
+4. Write the Result.
+5. Move the request to `processed/`, or delete it.
+
+After a restart, a pending request with no record is handled from the
+start. One whose record holds a verdict that is not a send, or the
+provider's answer, gets the Result that follows from it, without deciding
+or sending again. One state is uncertain: a hand-off that started and has
+no recorded answer. The provider may or may not have accepted the message.
+
+**At most once.** The Runtime does not hand the message off again. If the
+provider can say whether it accepted the message, for example by looking it
+up by its `message_id`, the Runtime asks and writes the Result that follows.
+If it cannot find out, it writes no Result yet. `accepted` would be untrue,
+and `rejected` would tell the Agent that nothing was sent. So would
+`queued_for_human`: the draft pairs that outcome with a request the Runtime
+does not send, so a Connector reads it as "not sent", and a person who
+approves it can send the message twice. Instead the Runtime leaves the
+request where it is, reports the unconfirmed send to its operator by a
+channel that does not depend on the Volume (section 7.2), and writes
+`accepted` or `rejected` once the provider's records have been checked. The
+draft allows the wait: it requires exactly one Result for each request the
+Runtime consumes, sets no deadline for it, and gives the Agent no signal
+that distinguishes "not yet" from "never". A message can then be lost, but
+the Runtime never sends it twice; an Agent that stops waiting and submits
+the message again under a new `req_id` can still cause a duplicate.
+
+**At least once.** The Runtime hands the message off again, from the same
+staged copy, to the same recipients and with the same `message_id`. A
+provider that suppresses duplicates, by an idempotency key or by
+`Message-ID`, then delivers it once; the key comes from the record, not from
+the `req_id` alone (section 5.1). Otherwise some recipients can receive two
+copies: receiving mail systems do not reliably discard a repeated
+`Message-ID`. A message can then be sent twice, but it is never lost.
+
+Which is right depends on the deployment: where a lost message costs more
+than a duplicate, at least once; where a duplicate would do harm, at most
+once.
+
+A Runtime built from several components (core draft, "Runtimes Built from
+Several Components") keeps this record where the component that hands
+messages to the provider can update it, so that an inner component that
+fails or never answers still leads to exactly one Result. The same record
+recognizes a pending request that a restore of the Volume brought back
+after the Runtime had already handled it (section 5.1).
 
 ## 8. Composing outbound mail
 

@@ -23,7 +23,7 @@ issue #49, is planned once the operator has decided #25 and #50.
 | 09 | Interop rewrite: Versioning and Conformance, Security Considerations | 08 | operator | done |
 | 10 | Non-goals (#48), #31, references (#30), editorial pass (#36) | 09, 04 | operator | done |
 | 11 | Schema descriptions cite the right draft, and a gate keeps them right | 10 | auto | done |
-| 12 | Operational failure: restored filesystems, full disks, interrupted drains (#45) | 11 | operator | todo |
+| 12 | Operational failure: restored filesystems, full disks, interrupted drains (#45) | 11 | operator | done |
 | 13 | Nested attachments and DNS exfiltration (#47) | 12 | operator | todo |
 | 14 | How a Connector learns its own agent_id (#24) | 13 | operator | todo |
 | 15 | Stage 1 leftovers | 14 | auto | todo |
