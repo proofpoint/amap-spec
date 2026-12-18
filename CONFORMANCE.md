@@ -15,6 +15,7 @@ specification is mounted read-only in this container at:
                           draft took it in. Not authoritative.
   spec/contract.md        FROZEN history: the text the draft replaced. Not authoritative.
   CONFORMANCE.md          this file
+  IMPLEMENTING.md         non-normative implementation guidance. Never a requirement.
 ```
 
 **Since 2026-09-24 the Internet-Draft is the specification's prose.** It is
@@ -30,8 +31,9 @@ and `spec/peer-origin.md` is frozen.
 **Implementation guidance is not part of the spec.** `IMPLEMENTING.md`, at the
 root of the amap-spec repository, describes ways to meet the drafts'
 requirements (path handling, ingest and staging, single-instance operation, and
-similar mechanism). It is not normative, and it is not mounted here. Never cite it
-as a requirement: where it and a draft differ, the draft is right.
+similar mechanism). It is mounted here at `~/.amap-spec/IMPLEMENTING.md`, but it
+is not normative. Never cite it as a requirement: where it and a draft differ, the
+draft is right.
 
 These are **live bind mounts of the amap-spec checkout on the host**, read-only.
 They are not a snapshot: a change the operator renders appears here immediately,
