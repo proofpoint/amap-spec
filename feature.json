@@ -20,7 +20,8 @@
     { "name": "spec",           "from": "spec",           "mode": "ro" },
     { "name": "schemas",        "from": "schemas",        "mode": "ro" },
     { "name": "fixtures",       "from": "fixtures",       "mode": "ro" },
-    { "name": "CONFORMANCE.md", "from": "CONFORMANCE.md", "mode": "ro" }
+    { "name": "CONFORMANCE.md", "from": "CONFORMANCE.md", "mode": "ro" },
+    { "name": "IMPLEMENTING.md", "from": "IMPLEMENTING.md", "mode": "ro" }
   ],
 
   "agent_args": {
