@@ -844,11 +844,11 @@ note = "Presentation behaviour of the Connector."
 text = "A Connector presenting a peer body MUST meet the presentation obligations of , with one prohibition and two additions."
 
 [[sentence]]
-id = "6f7ddfd9708b"
+id = "037f2b87993f"
 section = "sec-peer-presentation"
 class = "operational"
 note = "Presentation behaviour of the Connector."
-text = "It MUST NOT convey that the sender is unauthenticated: on this tree, message.from is asserted by the Runtime from the restricted write path (), and saying otherwise contradicts the mechanism the tree exists to provide."
+text = "It MUST NOT convey that the sender is unauthenticated: on this tree, message.from is asserted by the Runtime from the restricted write path or from a verified statement (), and saying otherwise contradicts the mechanism the tree exists to provide."
 
 [[sentence]]
 id = "499cee2e41af"
@@ -1088,13 +1088,6 @@ section = "sec-roster"
 class = "operational"
 note = "Filesystem placement: which location is written, and that it is never created, is invisible to a document validator."
 text = "It MUST publish the roster only into a location the deployment designates for it, and MUST NOT create that location."
-
-[[sentence]]
-id = "cbdca96264c7"
-section = "sec-roster"
-class = "operational"
-note = "A deployment obligation (mounts and exposure), checked operationally."
-text = "The deployment MUST expose that location read-only to each Agent it points at the roster, and SHOULD stop pointing Agents at the roster before, or together with, ceasing to expose it."
 
 [[sentence]]
 id = "6e9aa8a5b268"

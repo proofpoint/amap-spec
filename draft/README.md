@@ -6,7 +6,6 @@
 draft-amap.xml          THE SOURCE of the core draft: xml2rfc v3 XML, hand-edited. The file you edit.
 coverage.toml           the class of every normative sentence in the core's protocol sections
 fixtures.toml           which fixtures the core shows inline, and why (data)
-examples/               the core's illustrative JSON shapes (hand-written)
 peer/                   the companion draft (the peer-origin profile, the Peer Directory and
                         the Fleet Roster): draft-ammp-peer.xml, its own coverage.toml,
                         fixtures.toml and examples/
@@ -146,8 +145,8 @@ no longer needed.
 - **Committed:** `draft-amap.xml` (the core source), `dist/draft-rapp-ammp-01.xml`
   (its copy) and `.txt`; `peer/draft-ammp-peer.xml` (the companion source),
   `dist/draft-rapp-ammp-peer-00.xml` (its copy) and `.txt`; each draft's
-  `coverage.toml`, `fixtures.toml` and `examples/`; `bib/`. `make check` fails
-  if `dist/` holds any other `.xml` or `.txt`.
+  `coverage.toml` and `fixtures.toml`, and the companion's `examples/`;
+  `bib/`. `make check` fails if `dist/` holds any other `.xml` or `.txt`.
 - **Gitignored:** `dist/*.html` and `dist/*.pdf`.
 - **Never written by the build:** `schemas/`, `fixtures/`, `spec/`.
 

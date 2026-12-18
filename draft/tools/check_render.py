@@ -38,13 +38,12 @@ Checks:
   7. Every illustrative JSON shape in the draft's examples/ directory (the "ex-*" figures
      exempted from check 1's disk comparison) still validates against its
      schema. The schema and the applicable named post-check are picked from
-     an explicit map below, never inferred from the example's own filename —
-     none of "deliver-notice.json", "inbound-message.json", "result.json",
-     or "submit-request.json" carries the `notice-`/`message-`/`result-`
-     prefix fixtures/validate.py's own dispatch keys on, and CLAUDE.md is
-     explicit that picking a schema by filename for a real artifact is the
-     wrong move. A map entry is stale only if no draft's examples/
-     directory holds the file, so an example can move between drafts.
+     an explicit map below, never inferred from the example's own filename.
+     An example's filename need not carry the prefix fixtures/validate.py
+     dispatches on, and CLAUDE.md is explicit that picking a schema by
+     filename for a real artifact is the wrong move. A map entry is stale
+     only if no draft's examples/ directory holds the file, so an example can
+     move between drafts.
   8. With --core CORE_XML: the companion's citations of the core. Every
      <xref target="AMMP" section="N" relative="#A"/> must name an anchor A
      that exists in the core, and N must be the number the core gives A
@@ -303,10 +302,6 @@ def check_no_system_entities(xml_text: str) -> list[str]:
 # own explicit classification of what the document IS, not a string sniffed
 # off its name; see the module docstring's check 7.
 EXAMPLE_SCHEMAS = {
-    "deliver-notice.json": ("deliver-notice.schema.json", "notice"),
-    "inbound-message.json": ("inbound-message.schema.json", "message"),
-    "result.json": ("result.schema.json", "result"),
-    "submit-request.json": ("submit-request.schema.json", "request"),
     "directory.json": ("directory.schema.json", "directory"),
 }
 

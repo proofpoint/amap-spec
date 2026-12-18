@@ -366,9 +366,8 @@ not defects:
 - **Some fixtures break the timestamp definition.** The -01 defines every
   `ts` and `provisioned_ts` as an RFC 3339 date-time ("Conventions and
   Terminology"), but the schemas give them only `minLength: 1`, so nothing
-  enforces it. `valid/notice-unknown-member.json`, printed in the Golden
-  Examples, and 22 invalid `notice-*` and `peer-*` fixtures carry
-  `"ts": "t"`; fixing them is a fixture change, scheduled for step 11
+  enforces it. `valid/notice-unknown-member.json` and 22 invalid
+  `notice-*` and `peer-*` fixtures carry `"ts": "t"`; fixing them is a fixture change, scheduled for step 11
   of the -01 revision.
 - **`fixtures/validate.py` and `fixtures/peer-signed/` code comments still cite
   `spec/contract.md` / `spec/peer-origin.md` section numbers.** They resolve,

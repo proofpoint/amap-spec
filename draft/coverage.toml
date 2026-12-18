@@ -602,12 +602,12 @@ note = "Reworded for draft-rapp-ammp-01 (step 08) from 3d94692fe6ea; same fixtur
 text = "The array index is the binding authority (): a consumer that resolves bytes MUST derive the path from the enclosing notice_id and the index, and MUST NOT use the content_ref text as the path."
 
 [[sentence]]
-id = "14fd39c68c4a"
+id = "1179040d9242"
 section = "sec-7-2"
 class = "fixture"
 fixtures = ["invalid/notice-attachment-traversal-ref.json", "invalid/notice-attachment-content-ref-trailing-newline.json"]
-note = "The fixtures pin the pattern; confining resolution to the Connector's own inbound/notices/ tree is read behaviour, checked operationally."
-text = "A Connector MUST resolve published bytes only within its own Namespace's inbound/notices/ tree and MUST reject any content_ref that does not match the pinned pattern."
+note = "The fixtures pin the pattern; confining resolution to the notices/ directory of the tree the Notice was read from is read behaviour, checked operationally."
+text = "A Connector MUST resolve published bytes only within the notices/ directory of the tree it read the Notice from, in its own Namespace, and MUST reject any content_ref that does not match the pinned pattern."
 
 [[sentence]]
 id = "09e23accea7c"
