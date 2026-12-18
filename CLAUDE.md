@@ -93,7 +93,8 @@ file. Gates in `make -C draft`:
 - a byte comparison: `dist/draft-rapp-ammp-01.xml` and `dist/draft-rapp-ammp-peer-00.xml` must equal their sources (never edit `dist/`);
 - `sync_sources.py`: blocks equal disk, and no schema or listed fixture lacks a block;
 - `check_render.py`: the same, plus per-draft roster counts, docName, no host
-  paths, and the companion's section numbers for the core;
+  paths, the companion's section numbers for the core, and that every section
+  a schema description cites exists, once, in the draft it names;
 - `check_coverage.py`: every RFC 2119 sentence in the core's protocol
   sections (Architecture through Versioning and Conformance) is classified in
   `draft/coverage.toml`; those of the Peer Directory, the Fleet Roster and the
@@ -118,7 +119,11 @@ its part of the suite in its "Conformance Suite" appendix. Its shapes are
 `statement-*` and `control-*` fixtures, and `fixtures/peer-signed/`. The core
 keeps the tree rules and the `outbound/ext/<name>/` convention in Volume
 Layout, and cites the companion informatively. The schema descriptions
-cite the draft's section **names**; they and the draft must agree — a
+cite sections by **name**: `AMMP, section "..."` for
+the core, `AMMP-PEER, section "..."` for the companion, and a bare
+`section "..."` for the draft that prints the schema. `check_render.py` fails
+on a name that is in no section of that draft, or in more than one. Whether
+the section says what the description claims is still a reader's check: a
 disagreement is a finding, report it.
 
 **The Peer Directory and the Fleet Roster are in the companion too**: its
@@ -363,31 +368,10 @@ not defects:
 
 - **`draft/coverage.toml` has a 6-sentence unclassified baseline.**
   Classifying each (fixture, operational, informative) is real progress.
-- **Some fixtures break the timestamp definition.** The -01 defines every
-  `ts` and `provisioned_ts` as an RFC 3339 date-time ("Conventions and
-  Terminology"), but the schemas give them only `minLength: 1`, so nothing
-  enforces it. `valid/notice-unknown-member.json` and 22 invalid
-  `notice-*` and `peer-*` fixtures carry `"ts": "t"`; fixing them is a fixture change, scheduled for step 11
-  of the -01 revision.
 - **`fixtures/validate.py` and `fixtures/peer-signed/` code comments still cite
   `spec/contract.md` / `spec/peer-origin.md` section numbers.** They resolve,
   because the frozen files stay. (The schema descriptions were remapped to the
   draft's section names for draft-rapp-ammp-00, then named AMAP.)
-- **Five schemas' descriptions cite the core for sections that are now in
-  the companion.** `peer-notice`, `peer-statement` and `peer-control` cite
-  `AMMP, section "..."` for sections such as "The Peer-Origin Profile
-  (Optional)", "Peer Traffic Between Hosts" and "Control Notices", which moved
-  to the companion draft in step 02 of the -01 revision. `directory` and
-  `roster` cite `AMMP, section "The Peer Directory"` and `"The Fleet Roster"`,
-  which moved in step 03. Fixing it changes the
-  descriptions (not their validation) and their synced blocks; it is a schema
-  change, scheduled separately.
-- **The `submit-request` schema's `req_id` description says "monotonic per
-  namespace".** Since step 08 of the -01 revision the draft requires only
-  that a `req_id` is never reused. The description says more than the draft;
-  fixing it changes a description, not validation, and is a schema change,
-  proposed for step 11 of the -01 revision, which changes schema
-  descriptions (its brief does not name this one yet).
 - **CI changes are proposed, not applied.** `.github/workflows/` is read-only
   from agent sessions, so a workflow change is handed to the operator to apply.
 - **The `attestation` field name collides with IETF RATS usage** (RFC 9334):

@@ -2068,9 +2068,10 @@ NOTE: '\' line wrapping per RFC 8792
     "req_id": {
       "type": "string",
       "minLength": 1,
-      "description": "monotonic per namespace; filename-safe (path a\
-    uthority is the filename, not this field — the filename-authorit\
-    y-for-paths obligation of section \"Obligations\").",
+      "description": "never reused for the life of the Namespace's o\
+    utbound/ tree; filename-safe (path authority is the filename, no\
+    t this field — the filename-authority-for-paths obligation of se\
+    ction \"Obligations\").",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
     },
     "agent_id": { "type": "string", "minLength": 1, "pattern": "^[^\\
@@ -2710,7 +2711,8 @@ describes the mechanism, without requirements.</t>
           <t><strong>Two rules changed scope.</strong> A <tt>req_id</tt> is never
 reused for the life of a Namespace's <tt>outbound/</tt> tree. It need not be
 monotonic, and the formula that derived it from the directory contents is
-gone, because any value that is never reused interoperates. Rejecting or
+gone, because any value that is never reused interoperates; the
+Submit-Request Schema (<xref target="app-a"/>) says the same. Rejecting or
 stripping CR, LF and NUL now applies to each Agent-authored string composed
 into a header field, with <tt>body_text</tt> placed only after the header
 section the Runtime terminated, since a plain-text body carries line
@@ -2735,7 +2737,8 @@ carries no execution semantics.</t>
         </li>
         <li>
           <t><strong>Definitions and examples.</strong> <xref target="sec-2"/>
-defines every timestamp as an <xref target="RFC3339"/> date-time. Sections
+defines every timestamp as an <xref target="RFC3339"/> date-time, and every
+timestamp in the conformance fixtures is one. Sections
 <xref format="counter" target="sec-5"/> to
 <xref format="counter" target="sec-7"/> show conformance fixtures instead of
 hand-written examples, so every example in this document is checked by the

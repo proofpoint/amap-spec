@@ -26,6 +26,11 @@ ROSTER_PREFIXES = {
     PEER: ("control", "directory", "peer", "roster", "statement"),
 }
 
+# The name each draft goes by when a schema's description cites it, as in
+# 'AMMP, section "Versioning"': the anchor the other draft's <reference>
+# gives it. check_render.py resolves each cited section name in that draft.
+CITATION_NAMES = {CORE: "AMMP", PEER: "AMMP-PEER"}
+
 
 def coverage_toml(xml) -> Path:
     return Path(xml).resolve().parent / "coverage.toml"
@@ -42,6 +47,11 @@ def examples_dir(xml) -> Path:
 def roster_prefixes(xml) -> tuple[str, ...]:
     """The fixture prefixes the draft's roster counts (empty if none)."""
     return ROSTER_PREFIXES.get(Path(xml).resolve(), ())
+
+
+def citation_name(xml) -> str | None:
+    """The name schema descriptions cite the draft by (None if it has none)."""
+    return CITATION_NAMES.get(Path(xml).resolve())
 
 
 def rel(xml) -> str:

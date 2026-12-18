@@ -89,7 +89,8 @@ $(REPO)/dist/%.html: $(REPO)/dist/%.xml
 #                    omission a comparison can't see)
 #   check_render.py  the same equality re-derived from the XML, plus roster
 #                    counts (each draft, by prefix), the companion's section
-#                    numbers for the core, the docName, and no host paths or
+#                    numbers for the core, the section names the schema
+#                    descriptions cite, the docName, and no host paths or
 #                    personal identifiers
 #   check_coverage.py every normative sentence is classified in the draft's
 #                    own coverage.toml: covered by a fixture,
