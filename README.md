@@ -19,6 +19,8 @@ people and versioned independently.
 major track different things as of 3.0.0; see the draft's Versioning and
 Conformance section). The -00 was posted on 2026-10-22 as an individual
 Internet-Draft: <https://datatracker.ietf.org/doc/draft-rapp-ammp/>.
+The source here is being revised toward `draft-rapp-ammp-01`, with a companion
+draft `draft-rapp-ammp-peer-00`; neither is posted.
 Conformance gate: **121 fixtures**, 0 unexpected, plus the signed peer cases in `fixtures/peer-signed/`.
 
 ## Motivation
@@ -131,18 +133,23 @@ which actions are allowed.
 ```
 draft/draft-amap.xml  the normative prose, as an IETF Internet-Draft - actors,
                       invariant, directory layout, message shapes, correlation,
-                      versioning, and the optional peer-origin profile;
-                      hand-edited, and the source of dist/
+                      versioning; hand-edited, and the source of dist/
+draft/peer/           the companion draft (the peer-origin profile, the Peer
+                      Directory and the Fleet Roster), built and gated with
+                      the core
 schemas/              JSON Schema (2020-12) for each message
 fixtures/             golden valid + invalid artifacts, and the validator
-dist/                 the draft rendered: draft-rapp-ammp-00.txt to read, .xml to submit
+dist/                 the drafts rendered: draft-rapp-ammp-01.txt and
+                      draft-rapp-ammp-peer-00.txt to read, .xml to submit
+IMPLEMENTING.md       non-normative implementation guidance; the drafts are
+                      the authority
 spec/contract.md      FROZEN - the prose the draft was reconciled against
 spec/peer-origin.md   FROZEN - the peer-origin profile's prose before it moved
                       into the draft
 ```
 
 The Internet-Draft (`draft/draft-amap.xml`), together with `schemas/` and
-`fixtures/`, is the normative contract. Read it as `dist/draft-rapp-ammp-00.txt`.
+`fixtures/`, is the normative contract. Read it as `dist/draft-rapp-ammp-01.txt`.
 The JSON the draft shows is written into it from `schemas/` and `fixtures/`,
 never copied by hand, and the build fails if the two ever differ.
 
@@ -181,6 +188,8 @@ Some obligations are behavioral rather than wire-shaped - for example, that a
 connector must not require write access to the inbound tree. Those sit outside
 the fixture gate by construction, and the draft's Conformance section
 names the operational check for each. `fixtures/validate.py`'s docstring lists what a green run does *not* prove.
+[IMPLEMENTING.md](IMPLEMENTING.md) collects non-normative ways to meet such
+obligations; it is guidance, and the drafts are the authority.
 
 ## Status
 
@@ -195,8 +204,10 @@ The contract remains a draft. Review and implementation experience are welcome,
 particularly on the trust boundary, independently enforced obligations, and
 interoperability between separately developed runtimes and connectors.
 
-The version history is the draft's Historical Background appendix; the
-history before 2026-09-24 is in the frozen `spec/contract.md`, section 7.
+Each draft lists what changed since its last posted revision in its final
+appendix. The history before the IETF is in the frozen `spec/contract.md`,
+section 7, and in the Historical Background appendix of the posted
+draft-rapp-ammp-00.
 
 ## Reference implementations
 

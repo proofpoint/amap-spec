@@ -1,10 +1,15 @@
 # Contributing to amap-spec
 
-This repository is a **wire contract** and nothing else: the Internet-Draft
-(`draft/draft-amap.xml`, the canonical prose), `schemas/`, `fixtures/`, and the
+This repository is a **wire contract** and nothing else: the Internet-Drafts
+(`draft/draft-amap.xml` and its companion `draft/peer/draft-ammp-peer.xml`, the
+canonical prose), `schemas/`, `fixtures/`, and the
 `dist/` renderings. It is not a
 connector, not a runtime, not a transport. If you are about to write code that
 *does* something with mail, the change belongs in an implementation.
+
+`IMPLEMENTING.md` describes, non-normatively, ways to meet the drafts'
+requirements. It is not part of the contract, and a change to it never changes
+what an implementation must do.
 
 That makes contributing here different from contributing to a library, in one
 way that costs people real work if nobody says it first:
@@ -63,15 +68,17 @@ If you add a keyword, extend the validator in the same change. The subset is
 listed at the top of `fixtures/validate.py`.
 
 **`dist/` is generated, never hand-edited.** If a diff to `dist/` is not the
-output of `make -C draft`, it is wrong. The canonical source is
-`draft/draft-amap.xml`. `spec/contract.md` and `spec/peer-origin.md` are frozen,
+output of `make -C draft`, it is wrong. The canonical sources are
+`draft/draft-amap.xml` and `draft/peer/draft-ammp-peer.xml`. `spec/contract.md` and `spec/peer-origin.md` are frozen,
 kept only as the record the draft was reconciled against.
 
-**Version history is recorded, not rewritten.** The draft's Historical Background
-appendix (and the
-frozen `spec/contract.md` §7 before it) leaves a wrong bullet standing and
-attaches a *Correction*, because what shipped is a fact.
-Please follow it rather than editing history into agreement with the present.
+**Posted text is recorded, not rewritten.** Each draft's changes appendix
+says what changed since its last posted revision. A correction to a posted
+revision is a new entry there that names what was wrong, never a quiet edit.
+The history before the -00, in the frozen `spec/contract.md` §7, leaves a
+wrong bullet standing and attaches a *Correction*, because what shipped is
+a fact. Please follow it rather than editing history into agreement with the
+present.
 
 ## Changes that travel the other way
 

@@ -1,12 +1,14 @@
-# draft/ — the Internet-Draft, the canonical source of AMAP's prose
+# draft/ — the Internet-Drafts, the canonical source of AMAP's prose
 
 ## 0. Layout
 
 ```
-draft-amap.xml          THE SOURCE: xml2rfc v3 XML, hand-edited. The file you edit.
-coverage.toml           the class of every normative sentence in the protocol sections
-fixtures.toml           which fixtures the draft shows inline, and why (data)
-examples/               the illustrative JSON shapes (hand-written)
+draft-amap.xml          THE SOURCE of the core draft: xml2rfc v3 XML, hand-edited. The file you edit.
+coverage.toml           the class of every normative sentence in the core's protocol sections
+fixtures.toml           which fixtures the core shows inline, and why (data)
+peer/                   the companion draft (the peer-origin profile, the Peer Directory and
+                        the Fleet Roster): draft-ammp-peer.xml, its own coverage.toml,
+                        fixtures.toml and examples/
 bib/                    RFC <reference> entries, for adding a citation offline
 Makefile                the entry point: `make -C draft`
 tools/                  the build and gate machinery; nothing here is content
@@ -14,29 +16,41 @@ tools/                  the build and gate machinery; nothing here is content
 
 ## 1. What this is
 
-`draft-amap.xml` is the canonical normative prose of AMAP (since 2026-09-24).
-Together with `schemas/` and `fixtures/`, it *is* the contract. It is not
-generated from anything. The standards editor edits it directly, and a change
-made there is the change (`WORKFLOWS.md`, "Editor-first").
+`draft-amap.xml` is the canonical normative prose of AMAP (since 2026-09-24),
+and `peer/draft-ammp-peer.xml`, the companion, is the canonical prose of the
+peer-origin profile, the Peer Directory and the Fleet Roster. Together with `schemas/` and `fixtures/`, they *are* the
+contract. They are not
+generated from anything. The standards editor edits them directly, and a
+change made there is the change (`WORKFLOWS.md`, "Editor-first").
+Mechanism the drafts leave to the implementer is described, non-normatively, in
+`../IMPLEMENTING.md`; it is not part of the contract.
 
 `spec/contract.md` is frozen: the record of the text this draft was reconciled
 against. Its header maps its old sections to the draft's. The peer-origin
-profile's prose is now in this draft, as "The Peer-Origin Profile (Optional)",
-and `spec/peer-origin.md` is frozen in the same way, as of the text the draft
-took in.
+profile's prose is now in the companion draft, `peer/draft-ammp-peer.xml`, as
+"The Peer-Origin Profile (Optional)", and `spec/peer-origin.md` is frozen in
+the same way, as of the text the draft took in.
 
 The draft no longer carries the contract's own version number in its body:
 its revisions are draft revisions, and `-00` corresponds to contract 3.1.0.
-The wire `contract_version` is still `"2"`. The version history is the
-"Historical Background" appendix, which is removed before RFC publication.
+The wire `contract_version` is still `"2"`. The core's last appendix, "Changes since draft-rapp-ammp-00", and the
+companion's, "Changes", list what changed since the last posted revision;
+both are removed before RFC publication. The history before the -00 is in the
+posted -00's "Historical Background" appendix, in the frozen
+`spec/contract.md` §7, and in git.
 
-The build renders `dist/draft-rapp-ammp-00.xml` (a byte copy of the source) and
-`dist/draft-rapp-ammp-00.txt`, and on demand `.html` and `.pdf`.
+The build renders two drafts: the core, `dist/draft-rapp-ammp-01.xml` (a byte
+copy of `draft-amap.xml`) and `dist/draft-rapp-ammp-01.txt`; and the companion,
+`dist/draft-rapp-ammp-peer-00.xml` (a byte copy of `peer/draft-ammp-peer.xml`)
+and `dist/draft-rapp-ammp-peer-00.txt`. On demand it also renders `.html` and
+`.pdf`.
 
 ## 2. What a tool writes, and what you write
 
 **You write every byte**, except the body of each JSON `<sourcecode>` block.
-Those are written from disk by `tools/sync_sources.py`:
+Those are written from disk by `tools/sync_sources.py`. The table applies to
+each draft, and a draft's fixtures and examples are the ones beside its XML. A
+schema block may sit in either draft, but must be in at least one:
 
 | draft anchor | file |
 |---|---|
@@ -53,12 +67,14 @@ folding long lines per RFC 8792 exactly as the old kramdown-rfc build did
   and commit both.
 - **To add a schema or a listed fixture:** add a `<figure anchor="…">` with an
   empty `<sourcecode type="json"><![CDATA[]]></sourcecode>` and run
-  `make sync`. `make check` fails if a schema or listed fixture has no block.
+  `make sync`. `make check` fails if a listed fixture has no block in its
+  draft, or a schema has no block in either draft.
 - **Never paste JSON into the XML by hand.** The check fails on any difference.
-- **Never edit `dist/draft-rapp-ammp-00.xml`.** It is a byte copy of the source and
+- **Never edit `dist/draft-rapp-ammp-01.xml`** (or the companion's
+  `dist/draft-rapp-ammp-peer-00.xml`). Each is a byte copy of its source and
   looks identical to it. A direct edit there is not lost silently: `make`
   leaves the edited copy alone and `make check` fails on the mismatch. Move the
-  edit into `draft/draft-amap.xml`.
+  edit into `draft/draft-amap.xml` (or `draft/peer/draft-ammp-peer.xml`).
 
 Why not xml2rfc's own `<sourcecode src="…">`: xml2rfc 3.34.1 crashes on any
 non-ASCII UTF-8 in a `src` file (the schemas carry `§` and `—`), and it does no
@@ -75,20 +91,29 @@ make -C draft diff OTHER=theirs.xml       # local diff against another copy
 make -C draft reproducible    # two text renders, byte-compared
 ```
 
-`make -C draft` runs:
+`make -C draft` runs these for each draft:
 
 - `tools/sync_sources.py`: JSON blocks equal disk; every block maps to a
   file; every schema and listed fixture has a block.
 - `tools/check_render.py`: the same equality re-derived from the XML, plus the
-  fixture roster counts, the pinned `docName`, and no host paths or personal
-  identifiers.
+  fixture roster counts (each draft counts the fixtures whose prefix it owns,
+  per `tools/drafts.py`, and every fixture belongs to exactly one draft), the
+  pinned `docName`, and no host paths or personal identifiers. For the
+  companion it also checks every section number it gives for the core against
+  the core's own numbering. For each schema a draft prints, it checks that
+  every section the schema's description cites is the name of exactly one
+  section of the draft it cites (`AMMP` or `AMMP-PEER`, or, bare, the draft
+  that prints it).
 - `tools/check_coverage.py`: every RFC 2119 sentence in the protocol sections
-  (Architecture through Versioning and Conformance, including the Peer
-  Directory, the Fleet Roster and the peer-origin profile) has a class in
-  `coverage.toml` (fixture, operational, informative). The 128 sentences
-  present at the switch were an unclassified **baseline**; 113 of the 295 now
-  in scope are still unclassified. Classify them as you review them, and never
-  add a new unclassified entry. `--emit` prints stubs for new sentences.
+  (Architecture through Versioning and Conformance in the core; the Peer
+  Directory, the Fleet Roster and the peer-origin profile in the companion)
+  has a class in its draft's `coverage.toml` (fixture, operational, informative). The 128 sentences
+  present at the switch were an unclassified **baseline**; 6 of the 91 now
+  in the core's scope are still unclassified. Classify them as you review
+  them, and never add a new unclassified entry. `--emit` prints stubs for new
+  sentences. The companion has its own `peer/coverage.toml`, which holds the
+  sentences of the Peer Directory, the Fleet Roster and the peer-origin
+  profile; the check refuses a baseline entry there.
 - `fixtures/validate.py`: the conformance suite.
 
 `tools/normdiff.py` is not a gate. It lists the normative sentences added,
@@ -120,8 +145,11 @@ no longer needed.
 
 ## 5. What is committed, and what is not
 
-- **Committed:** `draft-amap.xml` (the source), `dist/draft-rapp-ammp-00.xml` (its
-  copy) and `.txt`, `coverage.toml`, `fixtures.toml`, `examples/`, `bib/`.
+- **Committed:** `draft-amap.xml` (the core source), `dist/draft-rapp-ammp-01.xml`
+  (its copy) and `.txt`; `peer/draft-ammp-peer.xml` (the companion source),
+  `dist/draft-rapp-ammp-peer-00.xml` (its copy) and `.txt`; each draft's
+  `coverage.toml` and `fixtures.toml`, and the companion's `examples/`;
+  `bib/`. `make check` fails if `dist/` holds any other `.xml` or `.txt`.
 - **Gitignored:** `dist/*.html` and `dist/*.pdf`.
 - **Never written by the build:** `schemas/`, `fixtures/`, `spec/`.
 
@@ -134,7 +162,8 @@ Proofpoint products are explicitly out of scope and remain unpublished.
 **Posted, 2026-10-22: `draft-rapp-ammp-00` is an active individual
 Internet-Draft** (<https://datatracker.ietf.org/doc/draft-rapp-ammp/>), with
 no stream assigned yet. The paragraphs below are the history up to that
-point.
+point. The companion draft carries the core's front matter as it stands; its
+own counsel review is deferred until it is to be posted.
 
 **Status, 2026-09-24: the operator confirmed that counsel's gates are clear.**
 The front matter carries `ipr="trust200902"` and `submissionType="independent"`,

@@ -1,7 +1,7 @@
 {
   "contract_version": "2",
   "notice_id": "n-bad-disposition",
-  "ts": "t",
+  "ts": "2026-07-20T04:00:00Z",
   "kind": "deliver",
   "message": {
     "id": "1", "from": "a@b", "subject": "s", "preview": "p", "mailbox": "inbox",

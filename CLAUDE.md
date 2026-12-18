@@ -8,9 +8,12 @@ conformance against the fixtures here rather than against each other.
 
 **It is not an implementation.** No connector, no runtime, no transport. If you
 are about to write code that *does* something with mail, you are in the wrong
-repo. What lives here is the Internet-Draft (`draft/draft-amap.xml`, the
-canonical prose, including the peer-origin profile), `schemas/`, `fixtures/`,
-the `dist/` renderings, the frozen `spec/contract.md` and
+repo. What lives here is the Internet-Drafts (`draft/draft-amap.xml`, the
+core, and `draft/peer/draft-ammp-peer.xml`, the companion carrying the
+peer-origin profile, the Peer Directory and the Fleet Roster; both canonical
+prose), `schemas/`, `fixtures/`,
+the `dist/` renderings, the non-normative implementation guide
+`IMPLEMENTING.md`, the frozen `spec/contract.md` and
 `spec/peer-origin.md`, and the
 explainer website: source in `site/`, generated into `docs/` (GitHub Pages
 serves `docs/` from `main`). **Never edit `docs/` by hand**; run
@@ -55,15 +58,18 @@ language** — README's "What AMAP is not" says this normatively; keep it true.
 | | |
 |---|---|
 | Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml`, the `amap-*` names and the `AMAP-Peer-*` header fields are not renamed yet |
+| Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion, `draft/peer/draft-ammp-peer.xml`, now carrying the peer-origin profile, the Peer Directory and the Fleet Roster); neither is posted |
 | Wire `contract_version` | **`"2"`** — the draft's Versioning section says why it is not reset to `"1"` |
 | `README.md` claims | **121 fixtures** — matches the gate |
 | Actual gate result | **121 fixtures (42 valid, 79 invalid), 0 unexpected**, then **114 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
-| Canonical prose | `draft/draft-amap.xml`, hand-edited; `make -C draft` renders and gates |
+| Canonical prose | `draft/draft-amap.xml` (core) and `draft/peer/draft-ammp-peer.xml` (companion), hand-edited; `make -C draft` renders and gates both |
 
 The draft's body no longer carries the contract's own version number: before
 the IETF the contract had its own SemVer (1.0.0 to 3.1.0), separate from the
-wire major, and that history is now the draft's "Historical Background"
-appendix. Revisions are draft revisions (-00, -01, ...). Do not collapse the
+wire major. That history is in the frozen `spec/contract.md` §7, in the
+posted -00's "Historical Background" appendix, and in git; the working draft's
+last appendix, "Changes since draft-rapp-ammp-00", lists only what the -01
+changes. Revisions are draft revisions (-00, -01, ...). Do not collapse the
 two axes: a draft revision is not a wire version, and `"2"` is what goes on
 the wire and what a consumer version-checks.
 
@@ -71,25 +77,29 @@ the wire and what a consumer version-checks.
 `draft/draft-amap.xml` is xml2rfc v3, hand-edited by the standards editor, and
 generated from nothing. It was converted from the last kramdown-rfc rendering
 with a byte-identical text rendering, so nothing a reader sees changed. The
-contract is now **`draft/draft-amap.xml` + `schemas/` + `fixtures/`**.
+contract is now **`draft/draft-amap.xml` + `draft/peer/draft-ammp-peer.xml` +
+`schemas/` + `fixtures/`**; the companion is hand-edited the same way.
 `spec/contract.md` is **FROZEN**: never edit it; its header maps its sections
 to the draft's. `spec/peer-origin.md` is **FROZEN too** (2026-10-18, at §5
-revision s5-r4): its prose is now the draft's section "The Peer-Origin Profile
-(Optional)", and its header maps its sections and lists what the draft changed
-since. Never edit either file.
+revision s5-r4): its prose is now the companion draft's section "The
+Peer-Origin Profile (Optional)", and its header maps its sections and lists
+what the draft changed since. Never edit either file.
 
 The draft's JSON is never hand-copied. `draft/tools/sync_sources.py`
 (`make -C draft sync`) writes each schema, listed fixture and example into its
 `<sourcecode>` block, rewriting only that CDATA body and folding per RFC 8792.
 xml2rfc's own `src=` can't do it: 3.34.1 crashes on non-ASCII UTF-8 in a src
 file. Gates in `make -C draft`:
-- a byte comparison: `dist/draft-rapp-ammp-00.xml` must equal the source (never edit `dist/`);
+- a byte comparison: `dist/draft-rapp-ammp-01.xml` and `dist/draft-rapp-ammp-peer-00.xml` must equal their sources (never edit `dist/`);
 - `sync_sources.py`: blocks equal disk, and no schema or listed fixture lacks a block;
-- `check_render.py`: the same, plus roster counts, docName, no host paths;
-- `check_coverage.py`: every RFC 2119 sentence in the protocol sections
-  (Architecture through Versioning and Conformance, including the Peer
-  Directory, the Fleet Roster and the peer-origin profile, anchors `sec-peer*`)
-  is classified in `draft/coverage.toml`;
+- `check_render.py`: the same, plus per-draft roster counts, docName, no host
+  paths, the companion's section numbers for the core, and that every section
+  a schema description cites exists, once, in the draft it names;
+- `check_coverage.py`: every RFC 2119 sentence in the core's protocol
+  sections (Architecture through Versioning and Conformance) is classified in
+  `draft/coverage.toml`; those of the Peer Directory, the Fleet Roster and the
+  peer-origin profile (anchors `sec-directory`, `sec-roster`, `sec-peer*`) are
+  classified in `draft/peer/coverage.toml`, which may not carry a baseline;
 - the fixture gate.
 
 `normdiff.py` (`make -C draft normdiff BASE=<ref>`) lists the normative
@@ -99,15 +109,28 @@ kramdown-rfc and Ruby are gone. `draft/tools/preflight.sh` checks the artifact,
 never the mechanism. **Never invoke `kdrfc`**: it POSTs the XML to
 author-tools.ietf.org when it cannot exec a local xml2rfc.
 
-**The peer-origin profile is part of the draft.** Its prose (tree,
+**The peer-origin profile is in the companion draft.** Its prose (tree,
 origin-class rule, addressing, correlation, signed traffic between hosts,
-`sender_exposure`, conformance sub-classes) is the draft's section "The
-Peer-Origin Profile (Optional)"; its shapes are `schemas/peer-notice`,
-`peer-statement` and `peer-control`, the `peer-*`, `statement-*` and
-`control-*` fixtures, and `fixtures/peer-signed/`. The core tree rules and the
-`outbound/ext/<name>/` convention are in Volume Layout. The schema descriptions
-cite the draft's section **names**; they and the draft must agree — a
+`sender_exposure`) is the companion's section "The Peer-Origin Profile
+(Optional)"; its conformance sub-classes are in the companion's
+"Conformance", its schemas in its "Peer-Origin Profile Schemas" appendix, and
+its part of the suite in its "Conformance Suite" appendix. Its shapes are
+`schemas/peer-notice`, `peer-statement` and `peer-control`, the `peer-*`,
+`statement-*` and `control-*` fixtures, and `fixtures/peer-signed/`. The core
+keeps the tree rules and the `outbound/ext/<name>/` convention in Volume
+Layout, and cites the companion informatively. The schema descriptions
+cite sections by **name**: `AMMP, section "..."` for
+the core, `AMMP-PEER, section "..."` for the companion, and a bare
+`section "..."` for the draft that prints the schema. `check_render.py` fails
+on a name that is in no section of that draft, or in more than one. Whether
+the section says what the description claims is still a reader's check: a
 disagreement is a finding, report it.
+
+**The Peer Directory and the Fleet Roster are in the companion too**: its
+sections "The Peer Directory" and "The Fleet Roster", its appendices
+"Peer-Directory Schema" and "Fleet-Roster Schema", its example
+`draft/peer/examples/directory.json`, and the `directory-*` and `roster-*`
+fixtures in its part of the suite.
 
 ## The -01 revision loop
 
@@ -117,6 +140,9 @@ operator's decisions and the interop test), `revision/PLAN.md` (the steps) and
 `revision/ledger.md` (one row per changed normative sentence). Steps merge into
 `rev-01`, never `main`. The loop does not edit `.claude/`; a change to the loop
 goes through an ordinary reviewed PR.
+Mechanism a step demotes from the draft goes to `IMPLEMENTING.md`
+(non-normative, public): its section numbers are fixed so ledger rows can cite
+them, a new section goes at the end, and it carries no uppercase BCP 14 keyword.
 
 ## Running the gate
 
@@ -231,7 +257,7 @@ The two schemas **cross-lock**, and this is the profile's second lock: a
 `peer-kind-deliver.json` and `peer-mailbox-inbox.json` pin all three legs.
 
 The draft's Volume Layout block shows the `peer/` tree beside `inbound/`,
-marked OPTIONAL; the profile's "The Peer Tree" section carries the same block
+marked OPTIONAL; the companion's "The Peer Tree" section carries the same block
 with the sidecar paths spelled out.
 
 What the peer profile pins that mail does not:
@@ -280,7 +306,7 @@ Changes enter this repo from both ends and the rules are not symmetric.
 **`draft/coverage.toml` is the guard, and its baseline is not an allowlist.**
 Every normative sentence in the protocol sections needs a class: fixture,
 operational or informative. The 128 sentences present at the switch were
-marked `baseline = true` and unclassified; 113 remain. Rewording a baseline
+marked `baseline = true` and unclassified; 6 remain. Rewording a baseline
 sentence changes its hash, so the reworded sentence gets its real class. Working that list down is real
 progress. **Never add an unclassified entry** to silence a new-sentence
 failure: give the sentence its real class, which is the point of the gate.
@@ -297,11 +323,15 @@ failure: give the sentence its real class, which is the point of the gate.
    mis-parses.
 3. Add the fixtures in the same change. The fixtures *are* the other side — a
    field with no fixture is a field no implementer can prove they handle.
-4. Record it in the draft's "Historical Background" appendix (the frozen
-   `spec/contract.md` §7 holds the history before the switch). The appendix is
-   marked for removal before RFC publication. The house style is to **leave a wrong
-   bullet standing and attach a Correction**, because what shipped is a fact;
-   see the v2.1.0 bullet.
+4. Add an entry to its draft's changes appendix ("Changes since
+   draft-rapp-ammp-00" in the core, "Changes" in the companion). Both are
+   marked for removal before RFC publication. The history before the -00 is in
+   the frozen `spec/contract.md` §7 and in git, and each posted revision is on
+   the Datatracker. That history's house style, a wrong bullet left standing
+   with a **Correction** attached (see the v2.1.0 bullet in §7), is never
+   edited. In the changes lists, an entry may be rewritten until its revision
+   is posted. Once posted, the revision's text is fixed, and a correction to
+   it is a new entry in the next revision's list, saying what was wrong.
 5. `dist/` is **generated, never patched**: `make -C draft` copies the source
    XML and renders the text.
 
@@ -324,8 +354,8 @@ sidecar file existence and `size_bytes`/`sha256` matching real bytes; the
 `filename` never-a-path invariant; runtime-private staging; write-ordering and
 commit-sentinel atomicity; caps and allowlists; enforcement-by-absence for a
 quarantined message; **connector tolerance of a read-only `inbound/` tree**;
-ingest-by-copy; the three conjunctive legs of write-side path discipline;
-read-side open discipline; and single-writer/single-drainer.
+ingest-by-copy; write-side path discipline; read-side open discipline; and
+single-writer/single-drainer.
 
 §7.1 defines two conformance classes (runtime, connector) and states plainly:
 **claiming either without the fixture run AND the prescribed operational check
@@ -336,7 +366,7 @@ for that class's behavioral obligations is not conformance.**
 Nothing is currently known-wrong. Known-open items — deliberate, tracked, and
 not defects:
 
-- **`draft/coverage.toml` has a 113-sentence unclassified baseline.**
+- **`draft/coverage.toml` has a 6-sentence unclassified baseline.**
   Classifying each (fixture, operational, informative) is real progress.
 - **`fixtures/validate.py` and `fixtures/peer-signed/` code comments still cite
   `spec/contract.md` / `spec/peer-origin.md` section numbers.** They resolve,

@@ -10,16 +10,17 @@ Stage 2 and Stage 3 (issue #49) are planned after Stage 1 is promoted to `main`.
 
 | Step | Title | Depends on | Merge | Status |
 |---|---|---|---|---|
-| 01 | Build and gate two drafts | — | auto | todo |
-| 02 | Move the peer-origin profile to the companion | 01 | auto | todo |
-| 03 | Move the Peer Directory and Fleet Roster to the companion | 02 | auto | todo |
-| 04 | Cut Historical Background to "Changes since -00" | 01 | auto | todo |
-| 05 | Create IMPLEMENTING.md and point CONFORMANCE.md at it | 01 | auto | todo |
-| 06 | Framing: a trust boundary, not a queue (#44) | 03 | operator | todo |
-| 07 | Interop rewrite: Volume Layout | 05, 06 | operator | todo |
-| 08 | Interop rewrite: Submit Request, Result, Notice, Correlation, Binding Record | 07 | operator | todo |
-| 09 | Interop rewrite: Versioning and Conformance, Security Considerations | 08 | operator | todo |
-| 10 | Non-goals (#48), #31, references (#30), editorial pass (#36) | 09, 04 | operator | todo |
+| 01 | Build and gate two drafts | — | auto | done |
+| 02 | Move the peer-origin profile to the companion | 01 | auto | done |
+| 03 | Move the Peer Directory and Fleet Roster to the companion | 02 | auto | done |
+| 04 | Cut Historical Background to "Changes since -00" | 01 | auto | done |
+| 05 | Create IMPLEMENTING.md and point CONFORMANCE.md at it | 01 | auto | done |
+| 06 | Framing: a trust boundary, not a queue (#44) | 03 | operator | done |
+| 07 | Interop rewrite: Volume Layout | 05, 06 | operator | done |
+| 08 | Interop rewrite: Submit Request, Result, Notice, Correlation, Binding Record | 07 | operator | done |
+| 09 | Interop rewrite: Versioning and Conformance, Security Considerations | 08 | operator | done |
+| 10 | Non-goals (#48), #31, references (#30), editorial pass (#36) | 09, 04 | operator | done |
+| 11 | Schema descriptions cite the right draft, and a gate keeps them right | 10 | auto | done |
 
 Status is `todo` or `done`. A step inserted later takes a letter suffix (`07a`) so
 existing numbers never move. Only the operator adds a row or changes a Merge value.
@@ -62,6 +63,10 @@ after the step. A token count the runtime does not report is `null`.
 - **Documentation moves with the text.** A step that changes a file name, a version
   or a count updates README, CLAUDE.md's version table, `draft/README.md` and
   `CONFORMANCE.md` in the same change.
+- **Each step writes its own changes entry.** A step that changes a requirement,
+  or what a section means, adds or updates its entry in the draft's changes
+  appendix ("Changes since draft-rapp-ammp-00" in the core, "Changes" in the
+  companion), saying what changed and why. Step 10 consolidates the entries.
 - **Stay inside the step.**
 
 ---
@@ -195,11 +200,93 @@ with the system-call recipes in `IMPLEMENTING.md`.
 **Acceptance.** As step 07. The conformance suite appendix is cut to what a
 conformance claim needs.
 
+**Keep.** Two rules in "Versioning" are no longer restatements after step 08:
+they are the draft's only statement that a consumer ignores members it does
+not recognize (`3c4216a3c86e`) and tolerates unknown advisory values
+(`f85e8efed467`). They stay normative.
+
+**Header-field scope.** Step 08 scoped compose-time CR/LF/NUL handling to
+strings composed into a header field, with `body_text` placed after the header
+section (sections "Outbound: Submit Request" and "Recipient policy and header
+injection"). The conformance suite appendix's compose-time item still states
+the unscoped rule and is brought into line.
+
 ## Step 10: Non-goals (#48), #31, references (#30), editorial pass (#36)
 
 **Goal.** The finishing pass: Non-goals expanded (#48, including #42 step 1), the
 Fleet Roster sentence of #31 resolved in the companion, the reference fixes of #30,
 and the editorial pass of #36 across both drafts.
 
+**Examples.** Sections "Outbound: Submit Request", "Outbound: Result" and
+"Inbound: Deliver Notice and Inbound Message" show the suite fixture inline that
+"Golden Examples" uses today, as "Binding Record" already does, in place of the
+illustrative `draft/examples/` documents. "Golden Examples" keeps only the two
+rejections and points to the inline examples. The `draft/examples/` files the
+draft no longer uses leave the sync roster.
+
 **Acceptance.** The core rendering is at most 24,000 words (D1). The gate passes.
 The open-questions section is consistent with what moved to the companion.
+The changes appendices are consolidated into one voice, without overlap: the
+core's is at most 600 words. Each entry still says what changed and why.
+
+---
+
+## Step 11: Schema descriptions cite the right draft, and a gate keeps them right
+
+**Goal.** Each schema's `description` cites a section that exists in the draft
+it names. The five peer-lane schemas (`peer-notice`, `peer-statement`,
+`peer-control`, `directory`, `roster`) cite `AMMP-PEER, section "..."`. The
+five core schemas cite the core's section names as they stand after step 10.
+`draft/tools/check_render.py` fails when an `AMMP, section "X"` citation names
+no section of the core, or an `AMMP-PEER, section "X"` citation names no
+section of the companion.
+The `submit-request` schema's `req_id` description says the value is never
+reused for the life of the Namespace's `outbound/` tree, not "monotonic per
+namespace", matching the draft since step 08.
+The `peer-notice` schema's `message.in_reply_to` description drops "REQUIRED
+on a result by prose" (#36) and states the companion's rule in section
+"Correlation and Replies": a Peer Notice carries `in_reply_to` if and only if
+the placing Runtime resolved it from its own ledger to a peer message id it
+issued or placed.
+
+**The companion's `in_reply_to` summary.** The companion's conformance table
+(section "Conformance", anchor `sec-peer-conformance`) says "`in_reply_to` is
+REQUIRED on a reply". That is looser than its own rule in "Correlation and
+Replies", which the schema description above states. The table's wording is
+brought into line with that rule, or points to it. This is the one companion
+prose edit in this step. Its normative sentence gets a ledger row, and its
+entry in `draft/peer/coverage.toml` is re-keyed with its real class.
+
+**Timestamps in fixtures.** Since step 08 the core defines every `ts` and
+`provisioned_ts` as an RFC 3339 date-time ("Conventions and Terminology"), but
+`valid/notice-unknown-member.json` (no longer printed in the draft since step 10) and 22
+invalid fixtures (12 `notice-*`, 10 `peer-*`) carry `"ts": "t"`. Each of those
+values becomes an RFC 3339 date-time. An invalid fixture must still fail for
+the reason its name gives, not for its timestamp. The schemas stay at
+`minLength: 1`: enforcing the format is not part of this step.
+
+**Acceptance.** No schema keyword changes; schema `description` text and the
+fixtures' `ts` values are the only changes to `schemas/` and `fixtures/`. The
+only change to either draft's prose is the companion's `in_reply_to` summary,
+with its ledger row, apart from blocks resynced from the changed files and
+the step's own changes entries. Every
+fixture keeps its validation result, and the fixture gate's counts are
+unchanged. No fixture carries a `ts` or `provisioned_ts` that is not an RFC 3339
+date-time. The synced blocks match (`make -C draft sync`). The new check fails
+on a deliberately wrong citation and passes on the tree. CLAUDE.md's known-open
+bullets about the five schema descriptions, the `req_id` description and the
+timestamp fixtures are removed.
+
+---
+
+## At promotion to `main`
+
+Not a step. When the operator promotes `rev-01` to `main`, one PR, merged by the
+operator, also:
+
+- mounts `IMPLEMENTING.md` read-only in `feature.json` (`{ "name":
+  "IMPLEMENTING.md", "from": "IMPLEMENTING.md", "mode": "ro" }`), and
+- changes CONFORMANCE.md's "it is not mounted here" to say where it is mounted,
+  keeping the rule that it is never cited as a requirement.
+
+Sandboxes pick up a new mount at their next launch.

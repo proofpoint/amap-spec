@@ -5,14 +5,17 @@ specification is mounted read-only in this container at:
 
 ```
 ~/.amap-spec/
-  dist/draft-rapp-ammp-00.txt  THE NORMATIVE PROSE: the AMAP Internet-Draft, rendered.
+  dist/draft-rapp-ammp-01.txt  THE NORMATIVE PROSE: the AMAP Internet-Draft, rendered.
                           Cite it by section number.
+  dist/draft-rapp-ammp-peer-00.txt  the companion draft: the peer-origin profile,
+                          the Peer Directory and the Fleet Roster. Normative too.
   schemas/                JSON Schema documents the spec's artifacts must validate against
   fixtures/               canonical example artifacts, valid and invalid
   spec/peer-origin.md     FROZEN history: the peer-origin profile's prose before the
                           draft took it in. Not authoritative.
   spec/contract.md        FROZEN history: the text the draft replaced. Not authoritative.
   CONFORMANCE.md          this file
+  IMPLEMENTING.md         non-normative implementation guidance. Never a requirement.
 ```
 
 **Since 2026-09-24 the Internet-Draft is the specification's prose.** It is
@@ -20,8 +23,17 @@ hand-edited as `draft/draft-amap.xml` in the amap-spec repository and rendered t
 `dist/`. `spec/contract.md` is frozen: it says so in its first lines, and its
 header maps each of its old sections to the draft's. Do not conform to it, or
 cite it, as current. Where it and the draft differ, the draft is right.
-The same now holds for the peer lane: the draft's "The Peer-Origin Profile
-(Optional)" section is canonical, and `spec/peer-origin.md` is frozen.
+The same now holds for the peer lane: the companion draft's sections "The
+Peer-Origin Profile (Optional)", "The Peer Directory" and "The Fleet Roster"
+(`dist/draft-rapp-ammp-peer-00.txt`) are canonical,
+and `spec/peer-origin.md` is frozen.
+
+**Implementation guidance is not part of the spec.** `IMPLEMENTING.md`, at the
+root of the amap-spec repository, describes ways to meet the drafts'
+requirements (path handling, ingest and staging, single-instance operation, and
+similar mechanism). It is mounted here at `~/.amap-spec/IMPLEMENTING.md`, but it
+is not normative. Never cite it as a requirement: where it and a draft differ, the
+draft is right.
 
 These are **live bind mounts of the amap-spec checkout on the host**, read-only.
 They are not a snapshot: a change the operator renders appears here immediately,
@@ -37,9 +49,10 @@ rather than inventing one.
 
 **Read the spec before changing behaviour that the spec governs.** Do not work
 from memory of what amap "usually" does, and do not infer a rule from other
-code in this workspace — other code may itself be non-conformant. The draft at
-`~/.amap-spec/dist/draft-rapp-ammp-00.txt`, with `schemas/` and `fixtures/`, is the
-only authority here, for the peer lane as well as the mail lane.
+code in this workspace — other code may itself be non-conformant. The drafts (the
+core, `~/.amap-spec/dist/draft-rapp-ammp-01.txt`, and, for the peer lane, the
+companion, `~/.amap-spec/dist/draft-rapp-ammp-peer-00.txt`), with `schemas/` and
+`fixtures/`, are the only authority here.
 
 **When you touch a spec-governed surface, verify conformance rather than
 asserting it.** In order of strength:
@@ -67,7 +80,7 @@ need different handling, so name which one you believe it is:
   invented rule as a spec requirement.
 
 **A missing mount is not permission to proceed.** If
-`~/.amap-spec/dist/draft-rapp-ammp-00.txt` is absent, the feature is not installed,
+`~/.amap-spec/dist/draft-rapp-ammp-01.txt` is absent, the feature is not installed,
 the operator's checkout has moved, or this sandbox launched before the `dist`
 mount existed and needs a relaunch. Say so and stop, rather than falling back to
 the frozen `spec/contract.md` or `spec/peer-origin.md`, or guessing at the

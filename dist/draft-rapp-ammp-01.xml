@@ -1,0 +1,2755 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE rfc [
+  <!ENTITY nbsp    "&#160;">
+  <!ENTITY zwsp   "&#8203;">
+  <!ENTITY nbhy   "&#8209;">
+  <!ENTITY wj     "&#8288;">
+]>
+<rfc 
+	xmlns:xi="http://www.w3.org/2001/XInclude" 
+	ipr="trust200902" 
+	docName="draft-rapp-ammp-01" 
+	category="std" 
+	submissionType="IETF" 
+	tocInclude="true" 
+	sortRefs="true" 
+	symRefs="true" 
+	version="3">
+  <front>
+    <title abbrev="AMMP">The Agent Mediated Messaging Protocol (AMMP)</title>
+    <seriesInfo name="Internet-Draft" value="draft-rapp-ammp-01"/>
+    <author initials="D." surname="Rapp" fullname="Daniel Rapp">
+      <organization>Proofpoint, Inc.</organization>
+      <address>
+        <email>drapp@proofpoint.com</email>
+      </address>
+    </author>
+    <author initials="T." surname="Adams" fullname="J. Trent Adams">
+      <organization>Proofpoint, Inc.</organization>
+      <address>
+        <email>tadams@proofpoint.com</email>
+      </address>
+    </author>
+    <date year="2026" month="October" day="21"/>
+    <abstract>
+
+<t>The Agent Mediated Messaging Protocol (AMMP) is a wire contract, carried over a
+filesystem namespace, between an untrusted per-agent connector and a trusted,
+credentialed, store-and-forward messaging runtime. It gives a sandboxed AI
+agent the ability to send and receive messages (email, and under an optional
+profile, messages to other agents) through a runtime that does not trust it:
+every outbound
+message begins as an inert request file that the runtime copies into private
+staging, validates independently, and applies policy to before anything is
+transmitted, and every inbound message is authenticated and screened by the
+runtime before a notice describing it appears in the agent's namespace. </t>
+
+<t>This document specifies the directory layout and its filesystem obligations —
+ownership, write and delete rights, and the path, symlink, and concurrency
+discipline a runtime observes; the JSON document shapes for submit requests,
+results, deliver notices, spooled message bodies, and an optional binding
+record; the correlation and versioning rules, including a direction-aware
+unknown-member tolerance rule; and two conformance classes. An optional
+profile, specified in a companion document, gives agent-to-agent traffic
+within one principal its own tree.</t>
+
+<t>AMMP is deliberately not a mail protocol: it neither defines nor replaces 
+SMTP, IMAP, or provider-side infrastructure, and composes with them rather 
+than displacing them. Its single design center is that no security property
+depends on the agent — or on the connector speaking for it — behaving
+correctly.</t>
+
+    </abstract>
+    <note>
+      <name>About This Draft</name>
+      <t>This document and the accompanying schemas and conformance fixtures are
+published under the Apache License 2.0.</t>
+    </note>
+    <note removeInRFC="true">
+      <name>Discussion Venues</name>
+      <t>Source for this draft, its schemas, its conformance fixtures and an
+issue tracker can be found at <eref target="https://github.com/proofpoint/amap-spec"/>.</t>
+    </note>
+
+  </front>
+  <middle>
+
+<section anchor="sec-1">
+      <name>Introduction — Motivation and Problem Statement</name>
+      <t>AI agents increasingly need to correspond, by email above all. They are
+tasked over it, they return
+results over it, and they correspond over it with people and with systems
+that speak no other protocol. An agent is nonetheless an untrusted process: it
+can be prompt-injected by the very content it is asked to read, it can be
+defective, and it can be compromised outright. Granting such a process email
+capability directly is dangerous along three concrete axes.</t>
+      <t><strong>Inbound.</strong> Delivered mail is untrusted content routed directly into the
+agent's reasoning. A message body, a subject line, a sender display name, or
+an attachment filename can carry instructions the agent was never meant to
+follow. The delivery path is therefore an injection vector by construction,
+and no amount of care inside the agent removes that property.</t>
+      <t><strong>Outbound.</strong> An agent that can send mail can exfiltrate anything it has
+read, to any address it chooses, and can do so under an identity that
+recipients associate with its operator. Outbound mail is simultaneously a
+data-loss channel and an impersonation channel.</t>
+      <t><strong>Credentials and identity.</strong> Any mailbox credential, API token, or send
+endpoint held inside the agent's sandbox can be read, copied, or abused by
+whatever compromises the agent. Worse, an agent holding a credential has no
+identity of its own that a recipient — or its own operator — can verify
+independently of that credential.</t>
+      <section anchor="sec-why-the-existing-options-are-insufficient">
+        <name>Why the existing options are insufficient</name>
+        <t>Handing the agent mailbox credentials, or a mail-send API, makes the agent a
+<em>trusted</em> participant in the mail system. That is precisely the wrong posture
+for a component whose defining risk is that it may be compromised: the trust
+must be withdrawn exactly when it is least possible to detect that it should
+be. Wrapping the credential in a helper process that the agent calls does not
+change the analysis by itself, because a callable send capability is still a
+capability the agent holds; what matters is whether the capability crosses
+the boundary at all.</t>
+        <t>The common alternative is per-deployment glue: a bespoke script or service
+wired between one agent harness and one mail system. Such glue may even be
+correct, but it produces no reviewable contract, no interoperability, and no
+shared conformance bar. Nothing tells a second implementer what the first one
+guarantees, and nothing tells either of them what a third-party reviewer
+should check.</t>
+        <t>Adjacent agent protocols do not fill the gap, because they are solving a
+different problem: integration and interoperation <em>among credentialed
+participants</em>, rather than isolation of an <em>untrusted</em> one. <xref target="sec-3-4"/>
+positions AMMP against that landscape in detail.</t>
+      </section>
+      <section anchor="sec-the-approach">
+        <name>The approach</name>
+        <t>The premise is isolation. The agent runs in a sandbox, and the only
+path from that sandbox to its correspondence is the one this document
+specifies. Isolation is what makes an agent safe to connect, and it is also
+what makes it operable: a process that is contained can be replaced, replayed
+and audited as a unit. This document specifies what crosses the boundary, not
+the sandbox itself.</t>
+        <t>AMMP interposes a <strong>trusted runtime</strong> between the agent and the systems
+that carry its messages, holding each message before forwarding it.
+The runtime holds every credential, owns the agent's sending identity, and
+makes every policy decision. The agent interacts with the runtime only
+through a channel that carries <strong>no capability</strong>: it writes an inert request
+file into a directory, and the runtime — independently, on its own schedule,
+over its own private copy of those bytes — decides what, if anything, happens
+next. In the other direction the runtime authenticates and screens each
+message before writing a notice describing it into the agent's namespace, and
+withholds the bytes of anything it will not vouch for.</t>
+        <t>The payoff, which the rest of this document formalizes, is the load-bearing
+invariant:</t>
+        <ul empty="true">
+          <li>
+            <t>No security property depends on the agent — or on the connector speaking
+for it — behaving correctly. Enforcement is entirely runtime-side. A
+compromised agent or connector can at most write a well-formed request that
+the runtime then refuses.</t>
+          </li>
+        </ul>
+        <t>AMMP is the wire contract at exactly that trust boundary, and is
+owned by neither side of it. That ownership choice is what allows a runtime
+and a connector built by different parties, on different schedules, to
+interoperate and to co-evolve against a versioned contract with an offline
+conformance suite.</t>
+      </section>
+      <section anchor="sec-why-a-filesystem-namespace-rather-than-an-api-rpc-or-queue">
+        <name>Why a filesystem namespace rather than an API, RPC, or queue</name>
+        <t>The medium <em>is</em> the boundary. An API, an RPC endpoint, or a message queue is
+a live capability: something the agent invokes, whose invocation is itself
+the grant. Its security therefore rests on authenticating and authorizing
+each call, on the client library behaving, and on the transport being what it
+claims to be. A file written into a directory grants nothing at all. It has
+no callee, no session, and no side effect until a separate, trusted process
+chooses to read it — at a time of that process's choosing, into memory of its
+own, under validation of its own. The runtime is free to ignore the file, to
+refuse it, to hold it for human review, or to consume it and answer with a
+verdict. The volume is therefore a trust boundary, not a transport or a message
+queue: it is where a trusted runtime meets a hostile writer, and throughput is
+not among its goals. Each agent has its own namespace with a single reader on
+the trusted side, and a deployment grows by adding agents, not by pushing more
+traffic through one namespace. <xref target="sec-3-3"/> develops this point, along with the obligations it puts
+on the runtime in exchange.</t>
+      </section>
+      <section anchor="sec-design-goals">
+        <name>Design goals</name>
+        <ul spacing="normal">
+          <li>
+            <t><strong>Capability-free isolation.</strong> The channel available to an untrusted agent
+grants no send capability, no credential, and no reach outside its own
+namespace.</t>
+          </li>
+          <li>
+            <t><strong>Vendor-neutral interoperability.</strong> A runtime and a connector built
+independently interoperate because both are built against this contract
+rather than against each other.</t>
+          </li>
+          <li>
+            <t><strong>Versioned co-evolution with offline conformance.</strong> Either side proves
+conformance against a fixture suite with no counterpart present, and
+version changes are deliberate, legible, and fail closed rather than
+silent.</t>
+          </li>
+          <li>
+            <t><strong>Composition with real email.</strong> Interactions remain federated, of-record,
+and human-inclusive, rather than confined to a closed agent-only channel.</t>
+          </li>
+          <li>
+            <t><strong>Portability across agent runtimes.</strong> Nothing in the contract presumes a
+particular agent harness, language, or tool interface.</t>
+          </li>
+        </ul>
+      </section>
+      <section anchor="sec-non-goals">
+        <name>Non-goals</name>
+        <ul spacing="normal">
+          <li>
+            <t><strong>AMMP is not a mail transport.</strong> It neither defines nor replaces SMTP,
+IMAP, or any provider-side mail infrastructure. It describes what a runtime
+and a connector exchange <em>locally</em>; whatever the runtime does with a mail
+provider is out of scope.</t>
+          </li>
+          <li>
+            <t><strong>AMMP is not agent-to-agent RPC.</strong> It defines no remote
+task execution or capability invocation, and it does not replace direct
+agent-interaction protocols such as A2A (<xref target="sec-3-4"/>). A message
+carries no execution semantics: its recipient, a person or an agent, decides
+what to do with it under its own runtime's policy. Agents can write to one
+another through their runtimes, as messages. The optional peer-origin profile
+(<xref target="AMMP-PEER"/>) gives messages between agents of one principal
+their own tree, and carries them between hosts as ordinary mail signed by the
+sending runtime; it defines no call or return semantics and no transport of
+its own.</t>
+          </li>
+          <li>
+            <t><strong>AMMP is not a policy language.</strong> What a runtime's policy decides — which
+recipients are permitted, which content is held for review, how a sender's
+standing is computed — is deliberately out of scope. The wire defines only
+the shapes of requests and verdicts, never the computation that produces
+them.</t>
+          </li>
+          <li>
+            <t><strong>AMMP is not a high-throughput queue.</strong> Throughput is not
+a goal (<xref target="sec-3-3"/>): millions of pending requests, deep or
+date-sharded directory trees, and requests bundled into archives are out of
+scope.</t>
+          </li>
+          <li>
+            <t><strong>One writer and one drainer.</strong> Several writers or drainers
+on one namespace, parallel processing, failover and redundant storage
+locations are out of scope: the safety argument rests on a single writer and a
+single drainer per namespace (<xref target="sec-4-1"/>). High availability
+belongs inside the runtime, not at this boundary.</t>
+          </li>
+          <li>
+            <t><strong>No object-store or remote-file backends.</strong> The volume
+needs a filesystem with atomic rename, on which the runtime can refuse
+symbolic links and special files (<xref target="sec-4-1"/>). Object stores and
+remote-file protocols, such as S3-style storage or SFTP, do not in general
+provide these.</t>
+          </li>
+          <li>
+            <t><strong>No streaming.</strong> Long-running writes and sparse files are
+out of scope: each document and attachment is written whole before it is
+published, and the runtime caps sizes (<xref target="sec-4-1"/>).</t>
+          </li>
+          <li>
+            <t><strong>No mailbox folders.</strong> This document does not map a mail
+store's folders onto the tree.</t>
+          </li>
+          <li>
+            <t><strong>No backup coordination.</strong> Pausing or synchronizing either
+side for a backup is an operator concern outside this protocol.</t>
+          </li>
+          <li>
+            <t><strong>No journaling or compliance archive.</strong> The volume is not
+the record of what was exchanged; a runtime that needs one keeps it outside
+this protocol (<xref target="sec-11-13"/>).</t>
+          </li>
+          <li>
+            <t><strong>No dependence on file timestamps.</strong> No rule in this
+document depends on a file's creation, access or modification time. Where a
+rule depends on age, as retention does (<xref target="sec-4-2"/>), how the
+runtime measures it is its own choice.</t>
+          </li>
+        </ul>
+        <t>Every obligation in this document is grounded in what the contract actually
+provides. Where a capability is sketched but not in force, it is marked as
+such (<xref target="app-i"/>), and where a property is a runtime obligation rather than a
+wire-verifiable fact, this document says so (<xref target="sec-11-14"/>).</t>
+      </section>
+      <section anchor="sec-why-ietf" removeInRFC="true">
+        <name>Why This Work Is Brought to the IETF</name>
+        <t>AMMP began as an implementation: a runtime and connectors built
+separately against a shared contract, with an offline conformance suite
+so that each side could be tested without the other. It has been exercised in
+deployments of several cooperating agents from more than one vendor, but every
+deployment so far has run under a single operator. The authors bring it to the
+IETF for the things that implementation alone cannot supply:</t>
+        <ul spacing="normal">
+          <li>
+            <t><strong>Review.</strong> The design rests on a security argument
+(<xref target="sec-3-2"/>), and that argument needs review by people who did not
+make it, particularly from the mail, security and identity communities.</t>
+          </li>
+          <li>
+            <t><strong>Interoperation.</strong> A contract owned by neither side is useful
+only if independent implementers build both sides. The authors are looking for
+implementers and for interoperation testing across organizations.</t>
+          </li>
+          <li>
+            <t><strong>Collaborators.</strong> The work should be shaped by more than one
+organization, and by the people who operate mail at scale.</t>
+          </li>
+          <li>
+            <t><strong>Alignment with related work.</strong> AMMP deliberately adds no new
+transport and no new identity scheme: email stays SMTP, and how an agent's
+identity is established is left to work designed for that purpose. Where AMMP
+touches such work, it should follow it rather than invent its own.</t>
+          </li>
+        </ul>
+        <t>Where this document records why a rule is the way it is, it does so
+because the reasoning is what a reviewer needs in order to disagree with it. None of it is
+offered as settled. The questions below are ones the authors already know are
+open; others will surely be raised, and every one of them deserves a fresh
+look now that more people are reading the work.</t>
+        <ul spacing="normal">
+          <li>
+            <t><strong>The wire version.</strong> The wire version starts at
+<tt>"2"</tt> rather than <tt>"1"</tt>, because implementations already emit and
+check <tt>"2"</tt> (<xref target="sec-10-1"/>). Whether to reset it is a fair
+question.</t>
+          </li>
+          <li>
+            <t><strong>Registries.</strong> Whether the wire version or the Result
+<tt>reason_code</tt> vocabulary should be governed by IANA
+(<xref target="sec-12"/>). <xref target="AMMP-PEER"/> asks the same of its own
+vocabularies.</t>
+          </li>
+          <li>
+            <t><strong>The name of the <tt>attestation</tt> member.</strong> In this
+document it is the identity stamp a runtime applied to an outbound message
+(<xref target="sec-6-1"/>). In IETF usage, attestation usually means remote
+attestation of platform state, and the member may need another name.</t>
+          </li>
+          <li>
+            <t><strong>Internationalized addresses.</strong> Addresses are restricted to a
+narrow ASCII addr-spec (<xref target="sec-5-1"/>), and internationalized
+addresses are out of scope for now.</t>
+          </li>
+          <li>
+            <t><strong>A consumption signal.</strong> Whether a connector should be able to
+tell its runtime that a notice has been handled
+(<xref target="app-i"/>).</t>
+          </li>
+        </ul>
+      </section>
+    </section>
+    <section anchor="sec-2">
+      <name>Conventions and Terminology</name>
+      <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
+"SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
+document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/>
+when, and only when, they appear in all capitals, as shown here.</t>
+
+	      <t>Each document defined in Sections <xref format="counter" target="sec-5"/> to <xref format="counter" target="sec-9"/> is a JSON text as defined by
+	<xref target="RFC8259"/>, encoded in UTF-8 <xref target="RFC3629"/>. The schemas in <xref target="app-a"/> through
+	<xref target="app-e"/> are written in the JSON Schema 2020-12 dialect
+	<xref target="JSON-SCHEMA-2020-12"/>.</t>
+      <t>Every timestamp member (<tt>ts</tt>, <tt>provisioned_ts</tt>) is a
+date-time as defined in <xref target="RFC3339" section="5.6"/>.</t>
+      <t>Long lines in the JSON examples and schemas in this document are folded
+using the single-backslash strategy of <xref target="RFC8792"/>. Each folded
+block begins with that strategy's header line, which is part of the folded
+content: it is what allows the original to be reconstituted mechanically, so
+it is kept inside the block.</t>
+	      <t>Sections and subsections explicitly marked <em>(informative)</em> or
+	<em>(non-normative)</em> carry no requirements; <xref target="sec-3-4"/>, <xref target="sec-3-5"/>, <xref target="app-i"/>,
+	and <xref target="app-history"/> are the only such parts of this document.</t>
+
+    <section anchor="terminology">
+      <name>Terminology</name>
+
+      <ul spacing="normal">
+        <li>
+          <t><strong>Agent</strong> — the untrusted process whose messaging capability this
+protocol mediates: email, and under the peer-origin profile, messages to other
+Agents. It holds no credential, has no send path of its own, and reaches
+the protocol only through its Connector. Nothing in this document places a
+requirement on the Agent, because no security property may depend on it.</t>
+        </li>
+
+        <li>
+          <t><strong>Binding Record</strong> — the optional, informational artifact at the Volume
+root naming which mailbox the Volume is bound to (<xref target="sec-9"/>).</t>
+        </li>
+
+        <li>
+          <t><strong>Connector</strong> — the per-Agent component that speaks the Agent-side half of
+this contract: it writes Submit Requests, reads Results and Notices, and
+surfaces them to its Agent in whatever form its harness uses. It is
+semi-trusted at best; for the purpose of every security property in this
+document it is treated as untrusted, and the requirements placed on it are
+well-formedness and non-crashing obligations, never obligations another
+party's safety rests on.</t>
+        </li>
+
+        <li>
+          <t><strong>Descriptor</strong> — one entry in an <tt>attachments[]</tt> array, describing an
+attachment (its display filename, media type, size, and — depending on
+direction — digest, Disposition, or content reference). A Descriptor is
+metadata, not a path.</t>
+        </li>
+
+        <li>
+          <t><strong>Disposition</strong> — the Runtime's assertion about an inbound attachment's
+handling: <tt>clean</tt>, <tt>stripped</tt>, <tt>quarantined</tt>, or <tt>unscanned</tt> (<xref target="sec-7-2"/>).</t>
+        </li>
+
+        <li>
+          <t><strong>Drop</strong> — to discard an artifact without surfacing it. Where this
+document says a consumer drops an artifact, the consumer MUST NOT surface the
+artifact to its Agent and MUST NOT act on it. A drop is a consumer's decision
+about one artifact; it is unrelated to the outbound tree, into which a Connector
+writes requests.</t>
+        </li>
+
+        <li>
+          <t><strong>Fail Closed</strong> — to refuse to process an artifact rather than proceed on a
+partial or guessed interpretation of it.</t>
+        </li>
+
+        <li>
+          <t><strong>Inbound Message</strong> — the Runtime-authored artifact carrying a delivered
+message's body text and headers, spooled under a Notice's identifier and
+fetched on demand (<xref target="sec-7-3"/>).</t>
+        </li>
+
+        <li>
+          <t><strong>Lane</strong> — one class of traffic between an Agent and its
+Runtime, or between two Agents: the mail lane (<tt>inbound/</tt> and outbound
+mail) and, under the peer-origin profile, the peer lane (<tt>peer/</tt>). The
+Peer Directory states, per peer, which lanes are open.</t>
+        </li>
+
+        <li>
+          <t><strong>Namespace</strong> — the per-Agent subtree <tt>&lt;volume-root&gt;/&lt;agent-id&gt;/</tt>, mounted
+into that Agent's sandbox. It is the unit of isolation and the sole
+authority for attributing an artifact to an Agent.</t>
+        </li>
+
+        <li>
+          <t><strong>Notice</strong> (Deliver Notice) — the Runtime-authored artifact announcing that
+a message was delivered to the Agent's mailbox (<xref target="sec-7"/>). It is a
+pointer and summary, not the message.</t>
+        </li>
+
+        <li>
+          <t><strong>Ordinal</strong> — the integer naming a Sidecar blob. It equals the index of the
+corresponding Descriptor in its array, and is the sole binding authority
+between a Descriptor and its bytes.</t>
+        </li>
+
+        <li>
+          <t><strong>Origin Class</strong> — the class of origin a consumer assigns to an inbound
+document, derived only from the Tree it was read from: mail for
+<tt>inbound/</tt>, and same-principal peer origin for <tt>peer/</tt>
+(<xref target="sec-4-1"/>, <xref target="AMMP-PEER"/>).</t>
+        </li>
+
+        <li>
+          <t><strong>Result</strong> — the Runtime-authored verdict for one consumed Submit Request
+(<xref target="sec-6"/>).</t>
+        </li>
+
+        <li>
+          <t><strong>Runtime</strong> — the trusted, credentialed, Agent-agnostic,
+store-and-forward messaging component that speaks the other half: it holds
+the messaging credentials, owns each Agent's identity, makes every policy
+decision, and is the only party that transmits or receives messages. It holds
+each message before forwarding it: an outbound message is copied into private
+staging and checked before anything is transmitted, and an inbound message is
+screened before a Notice describing it appears.</t>
+        </li>
+
+        <li>
+          <t><strong>Sandbox</strong> — the isolation boundary within which an Agent and its
+Connector run. The Runtime mounts the Agent's Namespace into it and nothing
+else of the Volume; no credential, send path or other messaging capability
+exists inside it. This document does not specify the sandbox mechanism: it
+presumes one, and every property it states holds only as well as the Sandbox
+holds.</t>
+        </li>
+
+        <li>
+          <t><strong>Sidecar</strong> — attachment bytes stored beside a Submit Request or a Notice,
+in a directory named after that artifact, with each blob named by its
+Ordinal.</t>
+        </li>
+
+        <li>
+          <t><strong>Staging</strong> — Runtime-private storage outside the Volume, unreachable from
+any Agent's mount, into which the Runtime copies Agent-authored bytes
+before acting on them (<xref target="sec-4-1"/>).</t>
+        </li>
+
+        <li>
+          <t><strong>Submit Request</strong> — the Connector-authored artifact requesting that a
+message be sent (<xref target="sec-5"/>). It is inert: it carries no capability and
+effects nothing by existing.</t>
+        </li>
+
+        <li>
+          <t><strong>Tree</strong> — one of the Runtime-owned inbound-class subtrees of a
+Namespace: <tt>inbound/</tt>, and, under the peer-origin profile,
+<tt>peer/</tt>. Each Tree is an Origin Class.</t>
+        </li>
+
+        <li>
+          <t><strong>Volume</strong> — the Runtime-owned filesystem tree carrying this protocol,
+containing one Namespace per Agent plus an optional Binding Record at its
+root. Its mount path is a deployment choice; this document writes
+<tt>&lt;volume-root&gt;/</tt> for it and nothing in the protocol derives from its name.</t>
+        </li>
+
+      </ul>
+
+
+</section>
+
+    </section>
+    <section anchor="sec-3">
+      <name>Architecture and Trust Model</name>
+      <section anchor="sec-3-1">
+        <name>Actors</name>
+        <table>
+          <thead>
+            <tr>
+              <th align="left">Actor</th>
+              <th align="left">Trust</th>
+              <th align="left">Holds</th>
+              <th align="left">Reaches</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td align="left">
+                <strong>Runtime</strong> (host-side)</td>
+              <td align="left">trusted</td>
+              <td align="left">messaging credentials, Agent identity, policy, the record of what was sent</td>
+              <td align="left">the mail provider, the Volume</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <strong>Connector</strong> (per Agent)</td>
+              <td align="left">semi-trusted, Agent-side</td>
+              <td align="left">nothing credentialed</td>
+              <td align="left">its own Namespace on the Volume; its Agent's input and output</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <strong>Agent</strong></td>
+              <td align="left">
+                <strong>untrusted</strong></td>
+              <td align="left">only what the Connector surfaces</td>
+              <td align="left">the Connector; its sandbox</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>The Runtime is trusted by construction: it is the party holding the
+credentials, and a compromise of it is a compromise of the messaging
+capability itself. The Connector is the interesting case. It runs Agent-side, is
+reachable by whatever compromises the Agent, and is therefore treated as
+untrusted for every property that protects the Runtime, other Agents, or the
+outside world. Requirements this document places on a Connector fall into
+two distinct classes, and the difference matters when reading them:</t>
+        <ul spacing="normal">
+          <li>
+            <t><strong>Well-formedness and liveness obligations</strong> — emit valid documents,
+tolerate a missing artifact, do not crash on hostile input. A Connector
+that violates one harms itself and its own Agent, not any other party.</t>
+          </li>
+          <li>
+            <t><strong>Obligations that protect an Agent from its own inbox</strong> — the
+untrusted-content posture of <xref target="sec-7"/>. These are necessarily
+Connector-implemented, because the Connector is the only component on the
+Agent's side of the boundary, and they are stated as such rather than as
+properties the Runtime relies on.</t>
+          </li>
+        </ul>
+        <t>No requirement in this document places a Runtime-side, other-Agent-side, or
+outside-world safety property in a Connector's hands. The Connector's
+obligation not to rewrite a published Submit Request might appear to be one;
+<xref target="sec-4-1"/>'s ingest-by-copy rule removes that dependency, leaving
+the obligation as pure well-formedness.</t>
+      </section>
+      <section anchor="sec-3-2">
+        <name>The load-bearing invariant</name>
+        <ul empty="true">
+          <li>
+            <t><strong>Invariant.</strong> No security property depends on the Agent — or
+on the Connector speaking for it — behaving correctly. Enforcement is entirely
+Runtime-side. A compromised Agent or Connector can at most write a well-formed
+request that the Runtime then refuses.</t>
+          </li>
+        </ul>
+        <t>Everything else in this document is downstream of that sentence. It is why
+the Agent's declared identity is a cross-check rather than an attribution
+source (<xref target="sec-4-1"/>); why the Runtime re-derives every path from data it
+controls rather than from a file's contents (<xref target="sec-4-1"/>); why recipient
+policy is evaluated Runtime-side over the exact recipient set that will be
+transmitted to (<xref target="sec-5-1"/>); why the digest an Agent supplies for its own
+attachment bytes is an integrity aid and not a trust boundary
+(<xref target="sec-5-1"/>); and why the absence of bytes, rather than a flag inside a
+document, is the access gate on inbound attachments (<xref target="sec-7-2"/>).</t>
+        <t>The invariant also bounds what this document can promise. A wire contract
+cannot make a Runtime honest, and a fixture suite cannot observe a
+filesystem. <xref target="sec-11-14"/> states which properties are
+wire-verifiable and which are Runtime obligations that a green conformance
+run does not prove.</t>
+      </section>
+      <section anchor="sec-3-3">
+        <name>Why a filesystem namespace</name>
+        <t>The Runtime mounts each Agent's Namespace into that Agent's sandbox, and
+the Agent's entire protocol surface is that directory.
+The Volume is a trust boundary, where a trusted party meets a hostile writer
+(<xref target="sec-11"/>). The filesystem is used chiefly for two things it
+enforces: the mount confines each Agent to its own Namespace, and an atomic
+rename decides when a document becomes visible. It is not a transport or a
+message queue, and throughput is not a goal. Each Agent has its own Namespace,
+with a single writer and a single drainer (<xref target="sec-4-1"/>); a
+deployment grows by adding Agents, not by pushing more traffic through one
+Namespace or adding readers to it. This is a deliberate choice of medium, with
+three consequences.</t>
+        <t><strong>Writing a file carries no capability.</strong> It invokes nothing. There
+is no callee to authenticate, no session to hijack, no method whose mere
+reachability is a grant. The request exists as bytes until a trusted process
+elects to look at them. Compare an API or queue, where the act of enqueuing
+is itself the privileged act and every security property depends on the
+authorization check in front of it being correct and unbypassable.</t>
+        <t><strong>Isolation is structural rather than enforced by policy.</strong> A Connector
+scoped to <tt>&lt;volume-root&gt;/&lt;agent-id&gt;/</tt> cannot name another Agent's Namespace
+at all. Attribution follows from <em>where a file appeared</em>, not from what the
+file says about itself, so spoofing attribution requires defeating the mount
+rather than lying in a JSON member.</t>
+        <t><strong>The medium's costs are real and are paid explicitly.</strong> A shared filesystem
+between a trusted and an untrusted party is itself an attack surface:
+symlinks, directory swaps, special files, hard links, and unbounded sizes are
+all available to the untrusted side, and every path-based check the trusted
+side performs is racy against a concurrent rename. The Agent can still write
+to a file it created after the Runtime has checked it, through a descriptor it
+kept open or a second link it made beforehand. Moving or hard-linking the file
+changes its name, not the Agent's access to its bytes, so at ingest the Runtime
+acts only on a private copy. This document therefore
+does not treat "it is just a directory" as a simplification. <xref target="sec-4-1"/>
+states the path, open, copy, and concurrency discipline a Runtime observes
+in exchange for the medium's advantages, and <xref target="sec-11"/> revisits each as a
+threat.</t>
+      </section>
+      <section anchor="sec-3-4">
+        <name>Relationship to Other Agent Protocols (Informative)</name>
+        <t><em>This subsection is informative. It contains no requirements and creates no
+dependency on any external protocol. Nothing here claims that AMMP replaces,
+subsumes, or competes with any protocol named below.</em></t>
+        <t>AMMP occupies a narrow position: it is the local seam at a single trust
+boundary, where one side holds every credential and the other holds none.
+The adjacent protocols in the agent ecosystem sit at different layers, and
+the common question of "why not use one of them here" has a specific answer
+in each case.</t>
+        <t><strong>Model Context Protocol (MCP)</strong> <xref target="MCP"/> connects an agent host to tools and
+context through JSON-RPC servers. It is an integration interface: live
+capabilities are exposed across it and exercised by the agent through it.
+That makes MCP complementary to AMMP rather than an alternative. A Connector
+often surfaces AMMP's operations to its Agent through MCP, or through
+whatever tool interface its harness uses natively; AMMP is the
+capability-free seam sitting behind that surface. The contrast worth stating
+is exactly the one that motivates the two coexisting: an MCP-style interface
+grants live capability across the boundary it spans, while AMMP's channel
+deliberately grants none — the Agent-side surface can be as rich as the
+harness likes, because what crosses the trust boundary underneath it is an
+inert file. MCP originated at Anthropic.</t>
+        <t><strong>Agent2Agent (A2A)</strong> <xref target="A2A"/> is networked agent-to-agent RPC between
+mutually authenticated services, with agent cards, tasks, and HTTP/SSE/JSON-RPC
+transport. It presumes both endpoints are credentialed participants that can
+authenticate to each other. AMMP's design center is the opposite: an
+untrusted agent that holds no credentials at all, with enforcement placed
+entirely on the trusted side of a local boundary. The two are orthogonal, and
+compose without friction — an agent that speaks A2A to its peers can use
+AMMP for its mail capability, and neither protocol needs to know about the
+other. A2A originated at Google and is hosted by the Linux Foundation.</t>
+        <t><strong>The two protocols abbreviated "ACP" are not the same protocol</strong>, and the
+collision is worth disambiguating in a document a reviewer may arrive at
+with one of them in mind.</t>
+        <ul spacing="normal">
+          <li>
+            <t>The <strong>Agent Communication Protocol</strong> (IBM/BeeAI) is of historical interest
+here: it merged into A2A under the Linux Foundation, announced in August
+2025, with its repository archived <xref target="ACP-MERGER"/>.</t>
+          </li>
+          <li>
+            <t>The <strong>Agent Client Protocol</strong> <xref target="ACP-CLIENT"/> is a distinct and currently
+active protocol at a different layer — an interface between a host or
+editor and an agent — originated by Zed Industries. It is unrelated to the
+merged Agent Communication Protocol and unrelated to AMMP.</t>
+          </li>
+        </ul>
+      </section>
+      <section anchor="sec-3-5">
+        <name>Runtimes Built from Several Components (Informative)</name>
+        <t><em>This subsection is informative. It contains no requirements.</em></t>
+        <t>The Runtime is defined by its role, not as a single process. A Runtime may
+be built from several trusted components: for example, one that drains Agent
+Namespaces and applies policy, and another that holds the mail credentials
+and talks to the provider. Every obligation this document places on the
+Runtime binds the composite as seen from the Agent's Namespace. How the
+components divide the work, and how they communicate, is Runtime mechanism
+and out of scope. They may communicate by any means, for example SMTP
+<xref target="RFC5321"/> between hosts or LMTP <xref target="RFC2033"/> within one; this document
+specifies only the Agent boundary.</t>
+        <t>Some existing obligations are easy to lose when the work is divided:</t>
+        <ul spacing="normal">
+          <li>
+            <t>exactly one Result per consumed request, including when an inner
+component fails or never answers (<xref target="sec-6-1"/>);</t>
+          </li>
+          <li>
+            <t><tt>accepted</tt> only once the provider has accepted the message for relay
+(<xref target="sec-6-1"/>);</t>
+          </li>
+          <li>
+            <t>the recipient set handed to the provider is exactly the set on which
+recipient policy was evaluated (<xref target="sec-5"/>);</t>
+          </li>
+          <li>
+            <t>nothing quarantined or unverified becomes a Notice (<xref target="sec-7"/>), and
+<tt>clean</tt> is asserted only for bytes the publishing component has verified,
+with every <tt>content_ref</tt> bound to the Notice it sits in (<xref target="sec-7-2"/>);</t>
+          </li>
+          <li>
+            <t>attribution is carried between components by Runtime configuration,
+never by anything the Agent wrote (<xref target="sec-4-1"/>); and</t>
+          </li>
+          <li>
+            <t>only the component facing the Agent's Namespace writes the Agent's
+lanes.</t>
+          </li>
+        </ul>
+      </section>
+    </section>
+    <section anchor="sec-4">
+      <name>Volume Layout</name>
+      <t>The Runtime owns the Volume. A Connector has access <strong>only</strong> within its own
+<tt>&lt;agent-id&gt;/</tt>, and only to the paths below. The <tt>inbound/</tt> subtree is Runtime-owned and MAY
+be mounted read-only.</t>
+      <figure anchor="ex-volume-layout">
+        <name>Volume layout (illustrative — not a fixture)</name>
+        <sourcecode type="text"><![CDATA[
+<volume-root>/
+  identity.json           # runtime/provisioner: Binding Record
+  <agent-id>/
+    outbound/
+      req-<id>.json          # agent -> runtime: Submit Request
+      req-<id>.attachments/  # agent -> runtime: Sidecar bytes,
+                             #   ordinals 0 1 2 ...
+      results/<id>.json      # runtime -> agent: verdict for req <id>
+      processed/req-<id>.json  # runtime: consumed requests
+      ext/<name>/            # connector-owned side channel;
+                             #   <name> is a stable connector id
+    inbound/
+      notices/notice-<id>.json  # runtime -> agent: delivered event
+      notices/<notice-id>.attachments/  # bytes asserted clean,
+                                        #   ordinals 0 1 2 ...
+      notices/processed/     # OPTIONAL - connector archive,
+                             #   writable-inbound deployments only
+      messages/notice-<id>.json  # runtime -> agent: full message
+      cursor.json            # runtime: inbound poll cursor
+    peer/                    # OPTIONAL - peer-origin profile:
+                             #   same layout as inbound/
+    directory.json           # OPTIONAL - runtime: Peer Directory
+    audit/
+      log.jsonl              # runtime: append-only action log
+]]></sourcecode>
+      </figure>
+      <section anchor="sec-4-1">
+        <name>Obligations</name>
+        <t><strong>Attribution by Namespace.</strong> Attribution is <em>the Namespace a file
+arrived in</em>. A Runtime MUST reject a Submit Request whose
+<tt>agent_id</tt>, when present, does not match the Namespace it was found in, and
+MUST NOT use that member to attribute the request. A Runtime MUST know the
+<tt>&lt;agent-id&gt;</tt> of every Namespace it serves: from its own configuration
+or, where its own layout carries it, from the Namespace's path, and MUST NOT
+take it from anything the Agent writes. A Runtime that cannot name the
+Namespace in which it found a Submit Request MUST reject that request.</t>
+        <t><strong>All writes are atomic.</strong> Every artifact in the tree above is published by
+writing a <tt>.tmp</tt> sibling and then renaming it into place. Readers MUST ignore <tt>*.tmp</tt> entries.</t>
+        <t><strong>Single writer, single drainer.</strong> A Runtime MUST NOT run two
+concurrent drains of one Namespace, and a Connector MUST NOT run two
+concurrent writers into one. Behavior under violation is unspecified
+(<xref target="sec-11-4"/>).</t>
+        <t><strong>Filename identifiers are the authority for paths.</strong> An identifier taken
+from a file's <em>contents</em> MUST NOT determine a write path. The Runtime derives identifiers
+from the validated filename, on a restricted character set.</t>
+        <t><strong>Write-side path discipline.</strong> Every write, rename, directory
+creation, or archive move a Runtime makes into or within a Namespace MUST
+reach the object the Runtime resolved from the Namespace root, following no
+symbolic link at any path component at the moment of the act
+(<xref target="sec-11-2"/>). A file the Runtime creates, including each
+<tt>.tmp</tt> sibling and each Sidecar blob, MUST be new: if anything already
+exists at that name, the write MUST fail. Where the Runtime appends to an
+existing file, as it does to <tt>audit/log.jsonl</tt>, it MUST write only to a
+regular file and MUST NOT block on a special file found there, and it SHOULD
+refuse a file with more than one link.</t>
+        <t><strong>Read-side discipline.</strong> When a Runtime opens a path the Agent
+can influence — every <tt>req-&lt;id&gt;.json</tt>, every Sidecar ordinal, and,
+where <tt>inbound/</tt> is writable, anything it reads back from there — it
+MUST NOT follow a symbolic link at any path component, MUST NOT block on a
+special file, and MUST read only a regular file, judged on the object it
+opened; it SHOULD refuse a file with more than one link. It MUST enforce a
+deployment-configured per-file size cap and per-request Sidecar count cap.</t>
+        <t>A Connector's one Agent-influenceable read path — resolving a <tt>notice_id</tt> to
+<tt>inbound/messages/notice-&lt;id&gt;.json</tt> — MUST be built only from a
+pattern-validated <tt>notice_id</tt> and MUST confine
+resolution to the Connector's own <tt>inbound/</tt> tree (<xref target="sec-7-3"/>).</t>
+        <t><strong>Sidecar ordinal binding.</strong> Sidecar blobs are named by
+0-based ordinals equal to the Descriptor's array index, which is the sole
+binding authority. A Descriptor's <tt>filename</tt> is
+display-only, and MUST NOT be used as a path.</t>
+        <t><strong>Commit sentinel.</strong> All Sidecar bytes are written — <tt>.tmp</tt> sibling, then
+rename — <strong>before</strong> <tt>req-&lt;id&gt;.json</tt>; the JSON file's presence is the only
+publish signal. Before acting on a request, the Runtime MUST verify on its
+private copy (below) that every referenced ordinal exists with the declared
+size and digest.</t>
+        <t><strong>Inbound paths are keyed on the notice identifier.</strong> A Runtime
+MUST key each inbound Sidecar directory and each
+<tt>inbound/messages/notice-&lt;id&gt;.json</tt> on the notice identifier it
+minted, and MUST NOT key either on the provider <tt>message.id</tt>, which is
+external and not character-set-safe (<xref target="sec-11-1"/>).</t>
+        <t><strong>Ingest by copy.</strong> Before validating, evaluating policy on, or
+composing from any Agent-authored artifact — <tt>req-&lt;id&gt;.json</tt> and
+every Sidecar ordinal — the Runtime MUST copy the bytes into
+Staging and MUST perform every check, including size and <tt>sha256</tt>
+verification, and all composition on that copy alone.</t>
+        <t><strong>Byte-absence is the gate.</strong> The Runtime MUST NOT place non-clean bytes in
+an Agent's Namespace. <tt>content_ref</tt> is the Runtime's access grant, present
+only for bytes it has published as clean (<xref target="sec-7-2"/>).</t>
+        <t><strong>Tree rules.</strong> Every Runtime-owned inbound-class tree is an <strong>origin
+class</strong>: a consumer MUST derive the class of a document from the tree it was
+read from, and MUST NOT derive it from any member of the document. <tt>notice_id</tt> uniqueness
+is per tree; where a tree has more than one writer, each MUST mint so that a
+collision between writers is negligible, and a consumer keying state across
+trees MUST include the tree in that key.
+<tt>content_ref</tt> resolves only within the <tt>notices/</tt> directory of the tree the
+enclosing document was read from. Write authority per tree is distinct and
+MUST be structurally enforced; it MUST NOT depend on configuration the writer
+itself reads. <tt>inbound/</tt> is the one tree the core protocol defines; a
+profile, such as <xref target="AMMP-PEER"/>, MAY define others.</t>
+        <t><strong>Inbound is Runtime-owned, and read-only is a valid posture.</strong>
+A Connector MUST NOT require write access anywhere under <tt>inbound/</tt>:
+it MUST start, relay Notices, and resolve bodies when every write, rename,
+and directory creation under <tt>inbound/</tt> fails. <tt>inbound/notices/processed/</tt>
+is an OPTIONAL archive a Connector MAY use only where a deployment leaves
+inbound writable; nothing on either side may depend on it.</t>
+        <t><strong>Consumption tracking is Connector-private.</strong> How a Connector
+records which Notices it has relayed is outside this protocol
+(<xref target="app-i"/>). A Connector that keeps such state under
+<tt>outbound/</tt> MUST NOT use a name beginning <tt>req-</tt>, which is
+reserved for Submit Requests and their Sidecars.</t>
+        <t><strong>Outbound extension space.</strong> <tt>outbound/ext/&lt;name&gt;/</tt> is a
+Connector-owned side channel that a Runtime MAY read by out-of-band
+agreement. <strong><tt>&lt;name&gt;</tt> is a stable Connector id: it MUST NOT
+change when the Connector's repository, package, or deployment is renamed or
+moved, and a Runtime that reads the
+directory MUST treat it as opaque, never as a name to parse or to match
+against a repository or path.</strong> <tt>&lt;name&gt;</tt> MUST be a single
+path segment of 1 to 64 characters drawn from lowercase ASCII letters,
+digits, hyphen and underscore, beginning with a letter or digit. This document specifies no
+shape for anything under it, and nothing security-relevant may be built on
+it. A Connector's per-Notice <strong>outcome</strong> file there states what
+the receiving side did with a Notice; a party MUST NOT treat an outcome as
+proof of delivery or of non-delivery, and the Runtime's own delivery record
+is authoritative over it (<xref target="sec-11-15"/>). There is no inbound
+extension space.</t>
+      </section>
+      <section anchor="sec-4-2">
+        <name>Deletion rights</name>
+        <t>This table names who may delete each artifact.</t>
+        <table>
+          <thead>
+            <tr>
+              <th align="left">Artifact</th>
+              <th align="left">Written by</th>
+              <th align="left">May be deleted by</th>
+              <th align="left">Basis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td align="left">
+                <tt>outbound/req-&lt;id&gt;.json</tt> (pending) and <tt>req-&lt;id&gt;.attachments/</tt></td>
+              <td align="left">Connector</td>
+              <td align="left">Runtime</td>
+              <td align="left">Consumption — the move to <tt>processed/</tt>, or deletion once the Result is written. The Connector MUST NOT delete or rewrite a published request; un-publishing is unspecified. A Runtime MAY treat a request changed after publication as malformed.</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <tt>outbound/processed/req-&lt;id&gt;.json</tt></td>
+              <td align="left">Runtime</td>
+              <td align="left">Runtime at will; Connector after reading the matching Result</td>
+              <td align="left">The Runtime's own archive. A Connector that deletes here or in <tt>results/</tt> MUST NOT thereby reuse a <tt>req_id</tt> (<xref target="sec-5-1"/>). A Runtime MUST NOT rely on <tt>processed/</tt> as durable state (for deduplication, say), since the Connector may delete there.</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <tt>outbound/results/&lt;id&gt;.json</tt></td>
+              <td align="left">Runtime</td>
+              <td align="left">Connector, once read; Runtime by retention</td>
+              <td align="left">Runtime-side deletion SHOULD be age-based and generous: nothing tells the Runtime that a Result has been read, and one deleted unread is a lost verdict.</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <tt>inbound/notices/notice-&lt;id&gt;.json</tt>, <tt>inbound/messages/notice-&lt;id&gt;.json</tt>, and their <tt>.attachments/</tt> Sidecar directories</td>
+              <td align="left">Runtime</td>
+              <td align="left">Runtime. Where a deployment leaves inbound writable, the Connector MAY move or delete per the optional <tt>processed/</tt> convention, but MUST NOT depend on the ability.</td>
+              <td align="left">Runtime retention policy. Absent a seam-visible consumption signal (<xref target="app-i"/>), retention MUST be conservative and age-based.</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <tt>inbound/cursor.json</tt></td>
+              <td align="left">Runtime</td>
+              <td align="left">Runtime</td>
+              <td align="left">Internal state.</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <tt>audit/log.jsonl</tt></td>
+              <td align="left">Runtime</td>
+              <td align="left">Runtime (rotation)</td>
+              <td align="left">The Connector MUST NOT delete it.</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <tt>identity.json</tt></td>
+              <td align="left">Runtime or provisioner</td>
+              <td align="left">Runtime or provisioner</td>
+              <td align="left">Consumers already tolerate its absence (<xref target="sec-9"/>).</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <tt>outbound/ext/&lt;name&gt;/</tt></td>
+              <td align="left">Connector</td>
+              <td align="left">Connector; Runtime, only what its out-of-band agreement says it consumes</td>
+              <td align="left">A Runtime MUST NOT delete the directory itself or anything else under it, and an operator reset is not consumption.</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <tt>directory.json</tt></td>
+              <td align="left">Runtime</td>
+              <td align="left">Runtime</td>
+              <td align="left">Advisory (<xref target="AMMP-PEER"/>); it carries no state.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+    <section anchor="sec-5">
+      <name>Outbound: Submit Request</name>
+      <t>An Agent's only outbound action is writing a Submit Request to
+<tt>outbound/req-&lt;id&gt;.json</tt> in its Namespace, after any Sidecar
+bytes (<xref target="sec-4-1"/>).</t>
+      <figure anchor="fx-request-attachments-src">
+        <name>fixtures/valid/request-attachments.json</name>
+        <sourcecode type="json" name="request-attachments.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "contract_version": "2",
+  "req_id": "00000010",
+  "agent_id": "agent.research",
+  "ts": "2026-07-21T04:10:00Z",
+  "draft": {
+    "to": ["owner@example.com"],
+    "subject": "Report attached",
+    "body_text": "See the attached report and notes.",
+    "attachments": [
+      { "filename": "report.pdf", "media_type": "application/pdf",
+        "size_bytes": 48213,
+        "sha256": "970e441b6c4ecd37abf2541e1276c680bdec8481cef9368ff\
+    1d010fd6b784b07" },
+      { "filename": "notes.txt", "media_type": "text/plain",
+        "size_bytes": 128,
+        "sha256": "087d07499f2c097ac5396af7a0f1ef5e7a977fa91c631ebd1\
+    5eb61bb23ef20aa" }
+    ]
+  }
+}
+]]></sourcecode>
+      </figure>
+      <t>The normative shape is <xref target="app-a"/>, and
+<xref target="fx-request-attachments-src"/> is a valid request from the
+conformance suite. The envelope is closed at every level: a
+Runtime MUST reject a request carrying a member the schema does not define
+(<xref target="sec-10-1"/>).</t>
+      <section anchor="sec-5-1">
+        <name>Field semantics and obligations</name>
+        <ul spacing="normal">
+          <li>
+            <t><strong><tt>contract_version</tt></strong> is the wire major version. A Runtime MUST check it before schema
+validation and MUST fail closed on an absent, lower, or higher major
+(<xref target="sec-10-1"/>).</t>
+          </li>
+          <li>
+            <t><strong><tt>req_id</tt></strong> MUST NOT be reused for the life of the
+Namespace's <tt>outbound/</tt> tree.</t>
+          </li>
+          <li>
+            <t><strong><tt>agent_id</tt></strong> is a cross-check, never the source of
+attribution (<xref target="sec-4-1"/>).</t>
+          </li>
+          <li>
+            <t><strong><tt>in_reply_to</tt></strong> names the inbound work this request
+answers: a <tt>notice_id</tt>, or a mail message identifier
+<xref target="RFC5322"/>. It is a hint from an untrusted party and MUST NOT by
+itself widen what the request is permitted to do (<xref target="sec-8"/>).</t>
+          </li>
+          <li>
+            <t><strong><tt>draft.body_text</tt></strong> is plain text; this document
+defines no other body representation. <tt>draft.reply_to_message_id</tt>, a
+message identifier, becomes the <tt>In-Reply-To:</tt> header.</t>
+          </li>
+          <li>
+            <t><strong>Recipient syntax and header-injection discipline.</strong> Each
+<tt>draft.to</tt> and <tt>draft.cc</tt> element is one bare addr-spec, with no
+display name, address list, quoted local part, comment, IP literal, or folding
+whitespace. This is deliberately narrower than <xref target="RFC5322"/>
+(<xref target="sec-11-7"/>), and internationalized addresses are out of scope
+for now. A
+Runtime MUST reject — with a top-level <tt>rejected</tt> Result — a request whose
+recipient entries do not parse under this profile, MUST evaluate recipient
+policy over exactly the recipient set it will transmit to, and MUST NOT
+transmit to any address not present in <tt>draft.to</tt> or <tt>draft.cc</tt>.</t>
+            <t>A Runtime MUST NOT allow any Agent-authored string to introduce a
+header boundary in the composed message. It MUST reject or strip CR, LF, and
+NUL in each Agent-authored string it composes into a header field, even where
+schema validation was bypassed upstream, and MUST place <tt>body_text</tt>
+only after the header section it has itself terminated.</t>
+          </li>
+          <li>
+            <t><strong>Attachments.</strong> Each Descriptor's <tt>size_bytes</tt>
+and <tt>sha256</tt> in <tt>draft.attachments[]</tt> MUST describe the exact
+bytes of its Sidecar blob. There is no outbound <tt>content_ref</tt>
+(<xref target="sec-4-1"/>). An empty array is equivalent to an absent one,
+and the Sidecar directory MUST then be absent. The digest is an integrity
+check, not a trust boundary (<xref target="sec-11-8"/>).</t>
+          </li>
+        </ul>
+      </section>
+    </section>
+    <section anchor="sec-6">
+      <name>Outbound: Result</name>
+      <t>A Result is the Runtime's verdict on one consumed Submit Request
+<tt>req-&lt;id&gt;.json</tt>, written to
+<tt>outbound/results/&lt;id&gt;.json</tt>. Its normative shape is
+<xref target="app-b"/>, and it is open (<xref target="sec-10-1"/>);
+<xref target="fx-result-attachments-held-src"/> is a valid Result from the
+conformance suite.</t>
+      <figure anchor="fx-result-attachments-held-src">
+        <name>fixtures/valid/result-attachments-held.json</name>
+        <sourcecode type="json" name="result-attachments-held.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "contract_version": "2",
+  "req_id": "00000010",
+  "outcome": "queued_for_human",
+  "detail": "no outbound screener wired; attachments fail-closed to \
+    human review",
+  "recipients": ["owner@example.com"],
+  "message_id": null,
+  "job_id": null,
+  "attachments": [
+    { "index": 0, "outcome": "dlp_held", "detail": "no verdict sourc\
+    e" },
+    { "index": 1, "outcome": "dlp_held", "detail": "no verdict sourc\
+    e" }
+  ]
+}
+]]></sourcecode>
+      </figure>
+      <section anchor="sec-6-1">
+        <name>Field semantics and obligations</name>
+        <ul spacing="normal">
+          <li>
+            <t><strong>The Runtime writes exactly one Result per Submit Request it consumes.</strong>
+A request the Runtime never consumes gets no Result, and no signal in this
+protocol distinguishes "not yet" from "never."</t>
+          </li>
+          <li>
+            <t><strong><tt>outcome</tt></strong> is the sole authoritative verdict, from a
+closed vocabulary (<xref target="sec-10-1"/>). <tt>accepted</tt> means the
+provider accepted the message for relay, nothing more. <strong>Any policy miss — allowlist, rate limit, DLP hold, halt — MUST produce
+<tt>queued_for_human</tt>.</strong> A Runtime MUST NOT send such a request, and MUST NOT
+drop it without a Result.</t>
+          </li>
+          <li>
+            <t><strong><tt>reason_code</tt></strong> names the policy path that produced the
+outcome; <tt>detail</tt> is human-readable text with no machine semantics. A
+Runtime <strong>SHOULD</strong> set a reason on every Result, successes included.
+The suggested codes are <tt>recipient_bound</tt>, <tt>allowlisted</tt>,
+<tt>no_verified_counterparty</tt>, <tt>recipient_not_allowlisted</tt>,
+<tt>dlp_hold</tt>, <tt>no_screener</tt>, <tt>halted</tt>,
+<tt>rate_limited</tt>, and <tt>unsupported_contract_version</tt>, the last for a
+version-refused request (<xref target="sec-10-1"/>). The vocabulary is open: a
+consumer MUST treat a code it does not recognize as opaque, never as an error,
+and MUST NOT infer the <tt>outcome</tt> from any code.</t>
+          </li>
+          <li>
+            <t><tt>recipients</tt> is the set the Runtime transmitted to, and
+<tt>message_id</tt> the <xref target="RFC5322"/> message identifier it
+assigned. <tt>attestation</tt> is the identity stamp the Runtime applied: a
+<tt>self-stamp</tt> cannot be verified by a stranger, a <tt>verifiable</tt>
+one can. A Connector surfaces it and does not verify it.</t>
+          </li>
+          <li>
+            <t><strong><tt>attachments[]</tt></strong> holds one diagnostic entry per
+submitted attachment. Each entry's <tt>index</tt> MUST equal its own position
+in the array (<xref target="app-h"/>).</t>
+            <t><strong>Two paths, kept apart.</strong> A <em>malformed</em> attachment — a size or
+digest mismatch, a missing or extra Sidecar, a duplicate index — fails the
+whole request with a top-level <tt>rejected</tt>. A <em>policy hold</em> — DLP,
+a disallowed type, a size cap, or no screener available — is
+<tt>queued_for_human</tt>.
+Per-attachment outcomes are diagnostic detail under <strong>one</strong> governing
+top-level outcome, and a Runtime MUST NOT send part of a request on their
+strength.</t>
+          </li>
+        </ul>
+      </section>
+    </section>
+    <section anchor="sec-7">
+      <name>Inbound: Deliver Notice and Inbound Message</name>
+      <t>The Runtime writes one Deliver Notice per <strong>delivered</strong> message.
+Quarantined or unverified mail produces <strong>no Notice</strong>: a Runtime
+MUST NOT write a Notice for it. The Notice is a pointer and summary; the body
+is spooled separately (<xref target="sec-7-3"/>). Its normative shape is
+<xref target="app-c"/>, and it is open (<xref target="sec-10-1"/>);
+<xref target="fx-notice-clean-ref-src"/> is a valid Notice from the
+conformance suite.</t>
+      <figure anchor="fx-notice-clean-ref-src">
+        <name>fixtures/valid/notice-attachment-clean-ref.json</name>
+        <sourcecode type="json" name="notice-attachment-clean-ref.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "contract_version": "2",
+  "notice_id": "1721457600000000003-4242",
+  "ts": "2026-07-21T04:06:00Z",
+  "kind": "deliver",
+  "message": {
+    "id": "45",
+    "from": "colleague@example.com",
+    "subject": "Clean attachment (deferred-release wire shape)",
+    "preview": "byte-access forward-valid example",
+    "mailbox": "inbox",
+    "attachments": [
+      { "filename": "photo.jpg", "media_type": "image/jpeg",
+        "size_bytes": 204800,
+        "sha256": "04c22051bc3f76bc44b952d9fdd3e59214662e7b3fd8a84b8\
+    9de09352aeb2264",
+        "disposition": "clean",
+        "content_ref": "1721457600000000003-4242.attachments/0" }
+    ]
+  }
+}
+]]></sourcecode>
+      </figure>
+      <section anchor="sec-7-1">
+        <name>Field semantics and obligations</name>
+        <t><strong>The drop rule.</strong> From <tt>inbound/</tt>, a Connector relays
+only <tt>deliver</tt> Notices.
+It MUST drop, not surface, a Notice that fails either of two independent
+checks:</t>
+        <ol spacing="normal" type="1"><li>
+            <t><strong>Schema failure.</strong> The Notice fails validation against the
+deliver-notice schema for any reason other than an unrecognized member. <strong>A Connector MUST NOT drop a Notice because it carries an unrecognized member</strong>
+(<xref target="sec-10-1"/>); that is the one carve-out from "fails schema
+validation."</t>
+          </li>
+          <li>
+            <t><strong>The <tt>content_ref</tt> binding.</strong> Every <tt>content_ref</tt>
+equals <tt>&lt;notice_id&gt;.attachments/&lt;i&gt;</tt> for its own array
+position <tt>i</tt> (<xref target="sec-7-2"/>). A
+Connector MUST run this check independently of schema validation and MUST
+drop the Notice on failure exactly as it would a schema failure.</t>
+          </li>
+        </ol>
+        <t><strong>Field obligations.</strong></t>
+        <ul spacing="normal">
+          <li>
+            <t><strong><tt>message.id</tt></strong> is the mail store's identifier for the message
+(an IMAP UID, for example), not its <xref target="RFC5322"/> Message-ID; it is
+external and not character-set-safe, and MUST NOT be used as a path component
+anywhere.</t>
+          </li>
+          <li>
+            <t><strong>Runtime assertions and sender claims.</strong> The
+sender chooses <tt>message.from</tt>, display name included, and it MUST NOT
+be used for any trust decision, nor rendered to a human or to an
+Agent as verified identity. Verified sender identity is only what the
+Runtime summarizes into <tt>sender_standing</tt> and <tt>verdict</tt>. Every
+sender-originated string in the Notice and the Inbound Message is untrusted
+content.</t>
+          </li>
+          <li>
+            <t><strong>Presentation obligations.</strong> A Connector that presents a
+message body to its Agent MUST convey that quoted or forwarded material in the
+body carries no authority of its own, and that an attachment's
+<tt>disposition</tt> is the Runtime's assertion about handling, not a scanner
+verdict. It MUST NOT imply that bytes have been screened, and MUST NOT
+contradict the per-attachment status the Runtime published. A Connector MUST
+also convey that an attachment's <tt>filename</tt> and <tt>media_type</tt> are
+sender-chosen display strings on the mail tree; on a tree whose sender the
+Runtime authenticated it SHOULD. On the mail tree a Connector MUST
+additionally convey that the sender is not authenticated beyond the standing
+the Runtime summarized, and that <tt>message.from</tt> is sender-chosen text.
+Any wording its reader can act on satisfies these obligations, and they MUST
+be satisfiable by a literal string the Connector carries, with no lookup or
+computation when a body is presented.</t>
+          </li>
+          <li>
+            <t><strong><tt>message.sender_standing</tt></strong> and
+<strong><tt>message.provenance</tt></strong> are open, advisory vocabularies
+(<xref target="sec-10-1"/>); how the Runtime computes them is its own policy.
+<strong><tt>message.verdict</tt></strong> carries the upstream authentication,
+screening and entitlement results the Runtime consumed. A Connector MUST NOT
+present <tt>provenance</tt> or <tt>verdict</tt> as license for an Agent to obey
+body content.</t>
+          </li>
+          <li>
+            <t><strong><tt>message.task_id</tt></strong> is Runtime-minted
+(<xref target="sec-8"/>). <strong><tt>message.thread_id</tt></strong>, <strong><tt>message.in_reply_to</tt></strong>, and
+<strong><tt>message.references</tt></strong> carry provider and <xref target="RFC5322"/>
+threading identity. They grant correlation, and a consumer MUST NOT treat them as
+grounds for trust (<xref target="sec-8"/>).</t>
+          </li>
+        </ul>
+      </section>
+      <section anchor="sec-7-2">
+        <name>Inbound attachment Descriptors</name>
+        <t><strong><tt>disposition</tt> is the Runtime's assertion, not a scanner verdict.</strong>
+Its closed vocabulary (<xref target="sec-10-1"/>) is <tt>clean</tt>,
+<tt>stripped</tt>, <tt>quarantined</tt>, and <tt>unscanned</tt>. On what basis a
+Runtime asserts <tt>clean</tt> is its own policy. A Runtime that cannot make
+the determination MUST NOT assert <tt>clean</tt>: it emits <tt>unscanned</tt>,
+or <tt>stripped</tt> or <tt>quarantined</tt> where it made that decision, and
+publishes no bytes.</t>
+        <t><strong>Byte publication and the access grant.</strong> A Runtime MAY publish an
+attachment's bytes at <tt>inbound/notices/&lt;notice-id&gt;.attachments/&lt;index&gt;</tt>
+          <strong>only</strong> for a Descriptor it asserts <tt>disposition == "clean"</tt>, and only then
+MAY it emit <tt>content_ref</tt> and <tt>sha256</tt> (<xref target="sec-11-9"/>).</t>
+        <t><strong>The <tt>content_ref</tt> binding.</strong> <tt>content_ref</tt>'s leading <tt>notice_id</tt> prefix
+MUST equal the enclosing document's own <tt>notice_id</tt>, and its trailing
+<tt>&lt;index&gt;</tt> MUST equal the Descriptor's own 0-based array index. The array
+index is the binding authority (<xref target="sec-4-1"/>): a consumer that
+resolves bytes MUST derive the path from the enclosing <tt>notice_id</tt> and
+the index, and MUST NOT use the <tt>content_ref</tt> text as the path.</t>
+        <t><strong>A grant, not a directive.</strong> A consumer MUST tolerate a Descriptor whose
+bytes it does not resolve — relaying the Notice as usual — and MUST NOT
+treat the presence of <tt>content_ref</tt> as a requirement to fetch. A Connector
+MUST resolve published bytes only within the <tt>notices/</tt> directory of
+the tree it read the Notice from, in its own Namespace, and MUST reject any
+<tt>content_ref</tt> that does not match the pinned pattern.</t>
+        <t><strong>Display strings and declared sizes.</strong> A <tt>clean</tt>
+assertion covers the bytes, never the truth of <tt>filename</tt> or
+<tt>media_type</tt>. Inbound <tt>size_bytes</tt> is declared by the provider
+and is not verified by the Runtime.</t>
+        <t><strong>MIME edges.</strong> <tt>filename</tt> is the <xref target="RFC2047"/> / <xref target="RFC2231"/>-<strong>decoded</strong>,
+Runtime-sanitized display string. An attachment is any part carrying
+<tt>Content-Disposition: attachment</tt> <xref target="RFC2183"/>, or any named or
+non-inline part, inline images and <tt>multipart/related</tt> parts included
+(<xref target="RFC2045"/>, <xref target="RFC2046"/>). The declared
+<tt>media_type</tt> is display-only: the Runtime sniffs the bytes, and the
+sniffed type governs its policy.</t>
+      </section>
+      <section anchor="sec-7-3">
+        <name>The Inbound Message (body spool)</name>
+        <t>The Runtime spools the delivered message at
+<tt>inbound/messages/notice-&lt;id&gt;.json</tt>, keyed on the notice identifier
+(<xref target="sec-4-1"/>). Its normative shape is <xref target="app-d"/>, and its
+Descriptors follow <xref target="sec-7-2"/>;
+<xref target="fx-message-clean-src"/> is a valid Inbound Message from the
+conformance suite.</t>
+        <figure anchor="fx-message-clean-src">
+          <name>fixtures/valid/message-clean.json</name>
+          <sourcecode type="json" name="message-clean.json"><![CDATA[
+{
+  "contract_version": "2",
+  "notice_id": "1721457600000000000-4242",
+  "id": "42",
+  "date": "Mon, 20 Jul 2026 04:00:00 +0000",
+  "from": "Alex Doe <owner@example.com>",
+  "to": "agent@example.org",
+  "subject": "status?",
+  "body_text": "hey, how's the run going",
+  "attachments": [
+    { "filename": "report.pdf", "media_type": "application/pdf",
+      "size_bytes": 48213, "disposition": "unscanned" }
+  ]
+}
+]]></sourcecode>
+        </figure>
+        <t><strong>Resolution.</strong> A Connector MUST resolve a notice identifier to a
+body from this artifact only, and MUST NOT fetch the body from the provider.</t>
+        <t><strong>Enforcement by absence.</strong> A body that is withheld, never
+delivered, or removed under retention (<xref target="sec-4-2"/>) is absent,
+and a read returns "not resolved", with no other signal and no fallback
+fetch.</t>
+      </section>
+    </section>
+    <section anchor="sec-8">
+      <name>Task Correlation</name>
+      <t>The Runtime mints <tt>task_id</tt>; a Connector reads it to correlate a
+Notice with prior work.</t>
+      <ul spacing="normal">
+        <li>
+          <t><strong><tt>task_id</tt> MUST be unguessable and Runtime-minted.</strong>
+It MUST NOT be a sequential or otherwise guessable value, and it MUST NOT be a
+capability an inbound sender can assert.</t>
+        </li>
+        <li>
+          <t><strong>Matching a <tt>task_id</tt>, by itself, MUST NOT grant a message entry into
+that task.</strong> A subaddress or header token
+supplied by an inbound sender is a hint only, and a Runtime MUST NOT treat
+it as authoritative.</t>
+        </li>
+        <li>
+          <t><strong>Threading grants correlation, not trust.</strong> A message that threads
+onto a known task does not inherit the task's standing.</t>
+        </li>
+      </ul>
+    </section>
+    <section anchor="sec-9">
+      <name>Binding Record</name>
+      <t>The Binding Record, <tt>identity.json</tt> at the Volume root (not in a
+Namespace), is written by the Runtime or a provisioner and names the mailbox
+the Volume is bound to. Its normative shape is <xref target="app-e"/>.</t>
+      <figure anchor="fx-identity-basic-src">
+        <name>fixtures/valid/identity-basic.json</name>
+        <sourcecode type="json" name="identity-basic.json"><![CDATA[
+{
+  "contract_version": "2",
+  "agent_id": "agent-research",
+  "address": "agent@example.org",
+  "provisioned_ts": "2026-07-20T04:10:56Z"
+}
+]]></sourcecode>
+      </figure>
+      <section anchor="sec-9-1">
+        <name>Field semantics and obligations</name>
+        <ul spacing="normal">
+          <li>
+            <t><strong>Informational, not authoritative.</strong> A compromised Agent can
+edit or delete the file. This record grants nothing, and a Runtime MUST NOT consult it for
+enforcement.</t>
+          </li>
+          <li>
+            <t><strong>Consumers MUST tolerate its absence</strong>, and <strong>MUST treat its contents as
+untrusted data</strong>: a reader MUST NOT crash, or change its protocol behavior,
+because of a malformed, oversized, or hostile file.</t>
+          </li>
+          <li>
+            <t><strong>The file is OPTIONAL</strong>: nothing in this protocol requires a
+Runtime to write it or a Connector to read it, and both sides MUST work
+correctly without it.</t>
+          </li>
+          <li>
+            <t>The envelope is closed as an anti-secret-leak lint,
+catching a provisioner that writes credential material to an Agent-readable
+Volume; it is not a compatibility surface.</t>
+          </li>
+        </ul>
+      </section>
+    </section>
+    <section anchor="sec-10">
+      <name>Versioning and Conformance</name>
+      <section anchor="sec-10-1">
+        <name>Versioning</name>
+        <t><strong>The version rule.</strong> <tt>contract_version</tt> is a
+major-version string. A consumer MUST check it before any schema validation,
+comparing majors as non-negative decimal integers. A consumer that reads a
+<strong>higher major</strong> than it speaks MUST <strong>fail closed</strong>
+— refuse to process the artifact — and MUST NOT silently mis-parse it. An
+absent, lower, or higher major is a <strong>version refusal</strong>: a
+distinct outcome, never folded into the malformed-document drop path of
+<xref target="sec-7-1"/> (<xref target="sec-11-11"/>).</t>
+        <t>A Runtime that refuses a Submit Request by version MAY carry the
+refusal on the ordinary rejection path, a top-level <tt>rejected</tt> Result
+with <tt>reason_code</tt> <tt>"unsupported_contract_version"</tt>
+(<xref target="sec-6-1"/>), and MUST do so for a request that carries no
+<tt>contract_version</tt>. A Connector has no document in which to report a
+version-refused Notice, so an inbound refusal stays on the Connector's
+side.</t>
+        <t><strong>Unknown members are tolerated in one direction only.</strong></t>
+        <ul spacing="normal">
+          <li>
+            <t><strong>Runtime-authored documents are open</strong>, the Binding
+Record excepted: in this document, the Deliver Notice, the Inbound Message and
+the Result. A consumer MUST ignore members it does not recognize, at
+every level of the document, and MUST NOT reject, drop, or fail the
+artifact on their account. Emitting an unknown member is still a
+<strong>producer</strong> non-conformance: a Runtime MUST NOT emit members this
+document does not define.</t>
+          </li>
+          <li>
+            <t><strong>The Submit Request is closed</strong> at every level
+(<xref target="sec-5"/>). It is Agent-authored, and an unrecognized member
+earns a legible <tt>rejected</tt> Result, never a silent loss
+(<xref target="sec-11-11"/>).</t>
+          </li>
+          <li>
+            <t><strong>Consequently</strong>, adding an optional member to a
+Runtime-authored document needs no new wire major; adding any member to the
+Submit Request requires one.</t>
+          </li>
+          <li>
+            <t>The Binding Record is closed, for the reason given in
+<xref target="sec-9-1"/>.</t>
+          </li>
+        </ul>
+        <t><strong>Unknown values.</strong> An optional, explicitly advisory enum
+on a Runtime-authored artifact — <tt>message.sender_standing</tt> and
+<tt>message.provenance</tt> (<xref target="sec-7-1"/>) — is scoped the same way. A consumer
+MUST tolerate a value it does not recognize, treating it as opaque or as the
+member being absent, and MUST NOT reject, drop, or fail the artifact on
+that account; a Runtime MAY add a value to either vocabulary without a new wire
+major. Three vocabularies stay closed: <tt>kind</tt>, the top-level and
+per-attachment <tt>outcome</tt>, and the inbound Descriptor's
+<tt>disposition</tt>. Each selects a processing path or gates byte publication
+(<xref target="sec-7-2"/>), so a new value in any of them requires a new wire
+major.</t>
+        <t><strong>When the wire major changes.</strong> A change that a consumer
+of the current major would reject or misread as a whole document requires a new
+wire major, so that the consumer refuses it by version and both sides upgrade
+deliberately; rejecting an unrecognized member is not a version mechanism. A
+change whose only incompatibility already travels a designed, per-artifact
+refusal path (a <tt>rejected</tt> Result for one request, or the drop of one
+Notice under <xref target="sec-7-1"/>) does not require one, since a new major
+would make every counterpart on the old one refuse all traffic. Revisions of
+this document are not wire versions: a revision that requires no new wire major
+leaves <tt>contract_version</tt> unchanged.</t>
+        <t><strong>Why the wire version is <tt>"2"</tt>.</strong> Before this
+document, implementations exchanged an earlier, incompatible shape under
+<tt>"1"</tt>, with no attachments and closed envelopes. Reusing <tt>"1"</tt>
+would give one major two meanings and defeat the fail-closed rule where it is
+needed, so the wire version starts at <tt>"2"</tt>, which is also what current
+implementations emit and check (<xref target="app-history"/>). The authors would
+be glad of the community's view on whether a reset is nonetheless worth its
+cost.</t>
+        <t><strong>Change control.</strong> A capability change starts with a
+change to this document, its schemas, and its fixtures, before either side
+implements it; neither a Runtime nor a Connector may invent a wire member
+locally. A change that breaks an existing fixture is taken deliberately by both
+sides, and requires a new wire major only under the rule above.</t>
+      </section>
+      <section anchor="sec-10-2">
+        <name>Required versus optional</name>
+        <t><tt>contract_version</tt> is REQUIRED on the Submit Request, the Deliver
+Notice, the Inbound Message and the Result.
+It is OPTIONAL on the
+Binding Record (<xref target="app-e"/>). The table below summarizes the
+schemas (<xref target="app-a"/> to <xref target="app-e"/>), which are
+normative.</t>
+        <table>
+          <thead>
+            <tr>
+              <th align="left">Artifact</th>
+              <th align="left">Required</th>
+              <th align="left">Optional (specified; may be absent)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td align="left">
+                <strong>deliver-notice</strong></td>
+              <td align="left">
+                <tt>contract_version, notice_id, ts, kind, message{id, from, subject, preview, mailbox}</tt></td>
+              <td align="left">
+                <tt>message.{task_id, thread_id, in_reply_to, references, sender_standing, verdict, provenance}</tt>, <tt>message.attachments[]</tt> (items require <tt>filename, media_type, size_bytes, disposition</tt>; <tt>sha256</tt> and <tt>content_ref</tt> optional, gated to <tt>disposition == "clean"</tt>)</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <strong>submit-request</strong></td>
+              <td align="left">
+                <tt>contract_version, req_id, draft{to, subject, body_text}</tt></td>
+              <td align="left">
+                <tt>agent_id, ts, in_reply_to, draft.{cc, reply_to_message_id}</tt>, <tt>draft.attachments[]</tt> (items require <tt>filename, media_type, size_bytes, sha256</tt>)</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <strong>result</strong></td>
+              <td align="left">
+                <tt>contract_version, req_id, outcome</tt></td>
+              <td align="left">
+                <tt>detail, reason_code, ts, recipients, message_id, job_id, attestation</tt> (requires <tt>form</tt>; <tt>token</tt> and <tt>claims</tt> optional), <tt>attachments[]</tt> (items require <tt>index, outcome</tt>)</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <strong>inbound-message</strong></td>
+              <td align="left">
+                <em>(the artifact itself is OPTIONAL — <xref target="sec-7-3"/>)</em>; if present: <tt>contract_version, notice_id, body_text</tt></td>
+              <td align="left">
+                <tt>id, date, from, to, cc, subject</tt>, <tt>attachments[]</tt> (same Descriptor rules as deliver-notice)</td>
+            </tr>
+            <tr>
+              <td align="left">
+                <strong>binding-record</strong></td>
+              <td align="left">
+                <em>(the file itself is OPTIONAL — <xref target="sec-9"/>)</em>; if present: <tt>agent_id, address, provisioned_ts</tt></td>
+              <td align="left">
+                <tt>label</tt>; <tt>contract_version</tt> (optional — if present, pinned to <tt>"2"</tt>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section anchor="sec-10-3">
+        <name>Conformance</name>
+        <t><strong>The fixtures are the other side.</strong> An implementation
+proves conformance by passing them with <strong>no counterpart present</strong>
+(<xref target="app-h"/>). An obligation about how an implementation acts on a
+filesystem or applies policy, rather than about the shape of a document, lies
+outside the fixtures and is checked operationally; <xref target="app-h"/> lists
+those obligations, and <xref target="AMMP-IMPL"/> describes ways to meet
+them.</t>
+        <t>This document defines two conformance classes. An implementation MAY claim
+both. Claiming either without the corresponding fixture run, and without
+the prescribed operational check for that class's behavioral obligations,
+is not conformance.</t>
+        <t><strong>Runtime conformance class.</strong> An implementation claiming Runtime
+conformance:</t>
+        <ul spacing="normal">
+          <li>
+            <t>MUST produce Deliver Notice documents valid against the deliver-notice
+schema (<xref target="app-c"/>) and Result documents valid against the result schema
+(<xref target="app-b"/>); MAY produce Inbound Message documents, which when produced
+MUST be valid against the inbound-message schema (<xref target="app-d"/>); and MAY
+produce a Binding Record valid against the binding-record schema
+(<xref target="app-e"/>).</t>
+          </li>
+          <li>
+            <t>MUST consume Submit Request documents: it MUST accept every valid
+<tt>request-*</tt> fixture and MUST reject every invalid <tt>request-*</tt> fixture.</t>
+          </li>
+        </ul>
+        <t><strong>Connector conformance class.</strong> An implementation claiming Connector
+conformance:</t>
+        <ul spacing="normal">
+          <li>
+            <t>MUST produce Submit Request documents valid against the
+submit-request schema (<xref target="app-a"/>).</t>
+          </li>
+          <li>
+            <t>MUST accept every valid <tt>notice-*</tt>, <tt>message-*</tt>, and
+<tt>result-*</tt> fixture, including those carrying unrecognized members or
+unrecognized advisory values, and MUST drop every invalid <tt>notice-*</tt>
+fixture under the rule of <xref target="sec-7-1"/>, except
+<tt>invalid/notice-version-1.json</tt>, which it MUST refuse by version
+instead (<xref target="sec-10-1"/>). Accepting a Notice means relaying it, not
+fetching its bytes (<xref target="sec-7-2"/>).</t>
+          </li>
+        </ul>
+        <t>An implementation claiming either class MUST validate the documents it
+emits against their schemas, and MUST meet the obligations of Sections
+<xref format="counter" target="sec-4"/> through <xref format="counter" target="sec-9"/>
+that no document validator can observe, which <xref target="app-h"/>
+lists. The peer-origin profile <xref target="AMMP-PEER"/> defines two further
+sub-classes.</t>
+        <t><strong>Read-only inbound tolerance — the prescribed operational check.</strong> Run
+the Connector against an inbound tree it cannot write — a genuinely read-only
+mount, not merely cleared permission bits (<xref target="sec-11-12"/>) — and
+confirm that it starts, relays every pending Notice, resolves bodies, and
+submits outbound requests, without requiring any write under
+<tt>inbound/</tt> to succeed (<xref target="sec-4-1"/>).</t>
+      </section>
+    </section>
+    <section anchor="sec-11">
+      <name>Security Considerations</name>
+      <t>This section describes the threats this protocol's obligations address
+and how those obligations counter them. Except in
+<xref target="sec-11-8"/>, <xref target="sec-11-15"/> and
+<xref target="sec-11-16"/>, every requirement it refers to is stated in
+Sections <xref format="counter" target="sec-4"/> through
+<xref format="counter" target="sec-10"/>. Throughout, enforcement is
+Runtime-side, and no property depends on the Agent or its Connector behaving
+(<xref target="sec-3-2"/>).</t>
+      <t>The threat actor assumed throughout is a <strong>fully compromised Agent</strong> with
+write access to its own Namespace, running as a uid that owns the files it
+creates, able to act concurrently with the Runtime, and able to observe or
+predict the filenames the Runtime is about to use.</t>
+      <section anchor="sec-11-1">
+        <name>Path authority and traversal</name>
+        <t>If an identifier from a file's contents named a write path, the Agent,
+which writes those contents, could direct a Runtime-privileged write anywhere
+the Runtime can reach. The Runtime therefore derives every path from validated
+filenames and data it controls (<xref target="sec-4-1"/>), and keys inbound
+artifacts on the notice identifier it minted, never on the provider
+<tt>message.id</tt>, which is external and arbitrary. The schemas pin
+<tt>notice_id</tt> and <tt>req_id</tt> to character sets safe as path
+components; <tt>message.id</tt> is never used as one.</t>
+      </section>
+      <section anchor="sec-11-2">
+        <name>Symlinks, descriptors, and open discipline</name>
+        <t>A filesystem shared with an untrusted party makes every path-based check
+racy. The Agent can swap any component of a path it owns for a symbolic link
+between a Runtime's check and its act, plant a link, a FIFO, or a hard link at a
+name the Runtime will use, and present files of any size. A link in a parent
+directory redirects a write as surely as one at the final name, and a FIFO, not
+being a link, can block an open that refuses links.
+<xref target="sec-4-1"/> counters each of these with a property of the object
+the Runtime acts on. Its size and count caps are not optional hardening: without
+them an Agent can exhaust the Runtime with an unbounded Sidecar or request.</t>
+      </section>
+      <section anchor="sec-11-3">
+        <name>Time-of-check to time-of-use, and ingest by copy</name>
+        <t>Validating a file in place and then using it is a race: the Agent can
+rewrite the bytes in between, so the document that passed policy need not be
+the one sent. Ingest by copy (<xref target="sec-4-1"/>) closes it, since every
+check and all composition run on the Runtime's private copy. It also means that
+"the request approved is the request sent" never rests on the Connector leaving
+a published file alone (<xref target="sec-3-2"/>).</t>
+      </section>
+      <section anchor="sec-11-4">
+        <name>Concurrency</name>
+        <t>The <tt>.tmp</tt>-then-rename publish, the commit sentinel, and the
+non-reuse of <tt>req_id</tt> all assume a single writer and a single drainer
+per Namespace, and none of them provides mutual exclusion
+(<xref target="sec-4-1"/>). Two concurrent drains can send one request twice;
+two concurrent writers can collide on a <tt>req_id</tt> and overwrite a
+published request, so that a verdict names a request that no longer exists as
+written.</t>
+      </section>
+      <section anchor="sec-11-5">
+        <name>Attribution spoofing</name>
+        <t>Attribution is the Namespace a file arrived in, never an identifier
+inside it (<xref target="sec-4-1"/>): a compromised Agent can write any
+<tt>agent_id</tt> it likes, and the mount, not the member, stops it naming
+another Agent. The Binding Record, on an Agent-writable Volume, is likewise
+untrusted and grants nothing (<xref target="sec-9-1"/>).</t>
+      </section>
+      <section anchor="sec-11-6">
+        <name>Untrusted content</name>
+        <t>Inbound mail is an injection vector aimed at the Agent's reasoning, and
+every sender-originated string is untrusted content (<xref target="sec-7-1"/>).
+Two cases are often assumed safe.</t>
+        <t><strong><tt>message.from</tt> is attacker-controlled display data.</strong>
+<tt>"security@yourbank.example &lt;attacker@evil.example&gt;"</tt> is a legal
+value, and renders convincingly. Verified sender identity is only what the
+Runtime summarizes into <tt>sender_standing</tt> and <tt>verdict</tt>, or, on a
+Peer Notice, the <tt>message.from</tt> the Runtime asserts
+(<xref target="AMMP-PEER"/>).</t>
+        <t><strong>An attachment <tt>filename</tt> is an injection payload.</strong>
+A quarantined file named to look like an instruction reaches the Agent's
+context although its bytes were withheld: a disposition speaks about bytes,
+never about the strings that describe them. <tt>media_type</tt> is likewise a
+declaration, so policy follows the Runtime's own sniffing of the bytes.</t>
+        <t>None of <tt>verdict</tt>, <tt>sender_standing</tt>, or
+<tt>provenance</tt> licenses an Agent to obey body content; what an Agent does
+with a message is Connector and deployment policy.</t>
+      </section>
+      <section anchor="sec-11-7">
+        <name>Recipient policy and header injection</name>
+        <t>Recipient policy is the exfiltration boundary, and a Runtime decision:
+<tt>draft.to</tt> and <tt>draft.cc</tt> are requests, not instructions. Because
+policy is evaluated over exactly the set transmitted to
+(<xref target="sec-5-1"/>), it cannot pass one parse of the recipients while
+another is sent, and a Runtime-side addition such as a bcc cannot escape it.
+The narrow addr-spec profile removes the forms (display names, lists, quoted
+local parts, comments, IP literals, folding whitespace) on which two parsers
+can disagree about whether an address matches the allowlist; the cost is that
+some legitimate <xref target="RFC5322"/> addresses cannot be expressed.</t>
+        <t>Any Agent-authored string that is composed into a header field can
+attempt to introduce a header boundary with CR, LF, or NUL. A document can reach
+composition by a path that bypassed schema validation, which is why the
+Runtime also rejects or strips them there (<xref target="sec-5-1"/>). The
+members most easily overlooked go straight into headers:
+<tt>reply_to_message_id</tt> becomes <tt>In-Reply-To:</tt>, and an
+attachment's <tt>media_type</tt> becomes a MIME part's <tt>Content-Type:</tt>
+<xref target="RFC2045"/>.</t>
+      </section>
+      <section anchor="sec-11-8">
+        <name>The outbound digest is not a trust boundary</name>
+        <t>The Agent controls both an outbound attachment's bytes and its
+<tt>sha256</tt>, so a matching digest shows only that the request is
+consistent; it catches corruption, and authenticates nothing. A
+Runtime MUST NOT treat a digest match as evidence about the content's
+safety, and MUST apply its own policy — sniffing the bytes, applying type
+and size rules — to the staged copy regardless. Inbound, <tt>size_bytes</tt>
+is provider-declared and advisory (<xref target="sec-7-2"/>).</t>
+      </section>
+      <section anchor="sec-11-9">
+        <name>Confirmation-oracle avoidance</name>
+        <t>An inbound <tt>sha256</tt> appears only where the Runtime asserts
+<tt>clean</tt> (<xref target="sec-7-2"/>). A digest of a withheld attachment
+would let an Agent confirm whether a guessed file was the one quarantined, and
+has no integrity value without the bytes. For the same reason, quarantined mail
+produces no Notice at all.</t>
+      </section>
+      <section anchor="sec-11-10">
+        <name>Byte-absence and artifact-absence as the access gate</name>
+        <t>The access gate is the absence of bytes, not a flag in a document: only
+<tt>clean</tt> bytes are published, and <tt>content_ref</tt> exists only for
+them (<xref target="sec-4-1"/>), so an Agent that ignores every disposition
+still cannot read what was never written. A withheld body is likewise not
+spooled, and a Connector has no fallback fetch (<xref target="sec-7-3"/>);
+"retired" and "never spooled" look the same to it, by design. Deriving the byte
+path from the <tt>notice_id</tt> and the index, never from the
+<tt>content_ref</tt> text (<xref target="sec-7-2"/>), stops a Descriptor naming
+another Notice's Sidecar directory, whose bytes the Agent was never
+granted.</t>
+      </section>
+      <section anchor="sec-11-11">
+        <name>Fail-closed version handling, and the cost of tolerance</name>
+        <t>The version check runs before schema validation so that "wrong
+version" and "malformed" stay distinct (<xref target="sec-10-1"/>); folding them
+together loses mail silently. Tolerance of unknown members is direction-aware.
+On a Runtime-authored document, strictness defends nothing, since an attacker
+able to write a Notice at all (a writable inbound tree) can write a
+schema-valid one, and the control there is the mount
+(<xref target="sec-11-12"/>); strictness only loses mail. On the
+Agent-authored Submit Request, closure makes an outbound <tt>content_ref</tt>,
+or any other smuggled member, a legible rejection rather than something a
+Runtime might one day interpret. Unknown values are tolerated only in the two
+advisory vocabularies, because <tt>kind</tt>, <tt>outcome</tt>, and
+<tt>disposition</tt> select processing paths, where an unknown value treated as
+opaque would silently select a default.</t>
+      </section>
+      <section anchor="sec-11-12">
+        <name>Inbound integrity and the writability of the inbound tree</name>
+        <t>A read-only inbound mount is what makes a delivered Notice unforgeable
+(<xref target="sec-4"/>); permission bits are not, since a same-uid Agent can
+change a mode it owns. A deployment that leaves inbound writable accepts that
+an Agent can forge or alter a Notice. A Connector that needs to write under
+<tt>inbound/</tt> breaks against any Runtime enforcing inbound integrity.</t>
+      </section>
+      <section anchor="sec-11-13">
+        <name>Retention, deletion, and lost verdicts</name>
+        <t>Deletion rights are named per artifact (<xref target="sec-4-2"/>)
+because an unnamed right becomes unbounded growth or a data-loss path. A Result
+deleted unread is a lost verdict, and nothing tells a Runtime it was read. A
+Connector deleting from <tt>processed/</tt> or <tt>results/</tt> removes state
+a simple implementation derives the next <tt>req_id</tt> from, which is why the
+non-reuse of <tt>req_id</tt> survives deletion (<xref target="sec-4-2"/>); the
+same deletions are why a Runtime cannot keep durable state in
+<tt>processed/</tt>.
+The Runtime's record of what it sent belongs outside this protocol.</t>
+      </section>
+      <section anchor="sec-11-14">
+        <name>What is wire-verifiable, and what is a Runtime obligation</name>
+        <t>A green conformance run proves that documents have the right shape,
+and nothing about a filesystem or a policy; <xref target="app-h"/> lists what
+is checked another way. Two limits belong to the trust model.
+<tt>disposition == "clean"</tt> is the Runtime's assertion, on a basis this
+document does not specify, never a proof. And this protocol cannot make a
+Runtime trustworthy: it can only make everything the Agent contributes inert
+until a Runtime acts on it, and whatever the Runtime asserts legible and
+attributable to the Runtime.</t>
+      </section>
+      <section anchor="sec-11-15">
+        <name>The extension space, and outcomes as claims</name>
+        <t><tt>outbound/ext/&lt;name&gt;/</tt> (<xref target="sec-4-1"/>) is
+Agent-writable and has no shape in this document, and nothing
+security-relevant may be built on it. One use, a per-Notice outcome file,
+is written by the receiving Agent and is forgeable by construction: it can
+claim a delivery that did not happen, deny one that did, or hide a refusal. An
+outcome is therefore a claim, and the Runtime's own delivery record is
+authoritative over it (<xref target="sec-4-1"/>). A Runtime that reads outcomes may let them change
+what a sender is told or what an operator sees; it MUST NOT let them
+change what its own record says happened. There is no inbound extension space,
+because an inbound tree is a Runtime assertion about origin
+(<xref target="sec-7-1"/>), and a Connector cannot know what a vendor-named
+assertion means.</t>
+      </section>
+      <section anchor="sec-11-16">
+        <name>Special-use domain names</name>
+        <t>Deployments commonly give Agents addresses under names that are not part of
+the public DNS: special-use domain names listed in the registry established
+by <xref target="RFC6761"/> (such as <tt>.test</tt>, <tt>.local</tt>, <tt>.home.arpa</tt> and <tt>.onion</tt>),
+and names reserved for private use, such as <tt>.internal</tt>. A Runtime MUST NOT
+hand mail addressed to such a name to a mail system outside the deployment,
+whatever its recipient policy allows: doing so leaks fleet-internal
+addresses, and the mail they carry, onto the public Internet. A deployment's
+own mail system that is authoritative for such a name may carry it, and then
+MUST NOT relay it onward.</t>
+      </section>
+    </section>
+    <section anchor="sec-12">
+      <name>IANA Considerations</name>
+      <t>This document requests no IANA action. The header fields that the
+peer-origin profile carries between hosts are registered by
+<xref target="AMMP-PEER"/>.</t>
+      <section anchor="sec-iana-open">
+        <name>Possible Future Registries</name>
+        <t>This document creates no registry. Several of its values are candidates
+for one, and the authors would welcome the community's view on whether IANA
+should govern them: the values of <tt>contract_version</tt>
+(<xref target="sec-10-1"/>), whose fail-closed semantics make an unambiguous
+assignment important; and the open <tt>reason_code</tt> vocabulary of the
+Result (<xref target="sec-6-1"/>).</t>
+      </section>
+    </section>
+  </middle>
+  <back>
+    <references anchor="sec-combined-references">
+      <name>References</name>
+      <references anchor="sec-normative-references">
+        <name>Normative References</name>
+        <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119">
+          <front>
+            <title>Key words for use in RFCs to Indicate Requirement Levels</title>
+            <author fullname="S. Bradner" initials="S." surname="Bradner"/>
+            <date month="March" year="1997"/>
+          </front>
+          <seriesInfo name="BCP" value="14"/>
+          <seriesInfo name="RFC" value="2119"/>
+          <seriesInfo name="DOI" value="10.17487/RFC2119"/>
+        </reference>
+        <reference anchor="RFC8174" target="https://www.rfc-editor.org/info/rfc8174">
+          <front>
+            <title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+            <author fullname="B. Leiba" initials="B." surname="Leiba"/>
+            <date month="May" year="2017"/>
+          </front>
+          <seriesInfo name="BCP" value="14"/>
+          <seriesInfo name="RFC" value="8174"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8174"/>
+        </reference>
+        <reference anchor="RFC8259" target="https://www.rfc-editor.org/info/rfc8259">
+          <front>
+            <title>The JavaScript Object Notation (JSON) Data Interchange Format</title>
+            <author fullname="T. Bray" initials="T." surname="Bray" role="editor"/>
+            <date month="December" year="2017"/>
+          </front>
+          <seriesInfo name="STD" value="90"/>
+          <seriesInfo name="RFC" value="8259"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8259"/>
+        </reference>
+        <reference anchor="RFC3339" target="https://www.rfc-editor.org/info/rfc3339">
+          <front>
+            <title>Date and Time on the Internet: Timestamps</title>
+            <author fullname="G. Klyne" initials="G." surname="Klyne"/>
+            <author fullname="C. Newman" initials="C." surname="Newman"/>
+            <date month="July" year="2002"/>
+          </front>
+          <seriesInfo name="RFC" value="3339"/>
+          <seriesInfo name="DOI" value="10.17487/RFC3339"/>
+        </reference>
+        <reference anchor="RFC3629" target="https://www.rfc-editor.org/info/rfc3629">
+          <front>
+            <title>UTF-8, a transformation format of ISO 10646</title>
+            <author fullname="F. Yergeau" initials="F." surname="Yergeau"/>
+            <date month="November" year="2003"/>
+          </front>
+          <seriesInfo name="STD" value="63"/>
+          <seriesInfo name="RFC" value="3629"/>
+          <seriesInfo name="DOI" value="10.17487/RFC3629"/>
+        </reference>
+        <reference anchor="RFC5322" target="https://www.rfc-editor.org/info/rfc5322">
+          <front>
+            <title>Internet Message Format</title>
+            <author fullname="P. Resnick" initials="P." surname="Resnick" role="editor"/>
+            <date month="October" year="2008"/>
+          </front>
+          <seriesInfo name="RFC" value="5322"/>
+          <seriesInfo name="DOI" value="10.17487/RFC5322"/>
+        </reference>
+        <reference anchor="RFC2045" target="https://www.rfc-editor.org/info/rfc2045">
+          <front>
+            <title>Multipurpose Internet Mail Extensions (MIME) Part One: Format of Internet Message Bodies</title>
+            <author fullname="N. Freed" initials="N." surname="Freed"/>
+            <author fullname="N. Borenstein" initials="N." surname="Borenstein"/>
+            <date month="November" year="1996"/>
+          </front>
+          <seriesInfo name="RFC" value="2045"/>
+          <seriesInfo name="DOI" value="10.17487/RFC2045"/>
+        </reference>
+        <reference anchor="RFC2046" target="https://www.rfc-editor.org/info/rfc2046">
+          <front>
+            <title>Multipurpose Internet Mail Extensions (MIME) Part Two: Media Types</title>
+            <author fullname="N. Freed" initials="N." surname="Freed"/>
+            <author fullname="N. Borenstein" initials="N." surname="Borenstein"/>
+            <date month="November" year="1996"/>
+          </front>
+          <seriesInfo name="RFC" value="2046"/>
+          <seriesInfo name="DOI" value="10.17487/RFC2046"/>
+        </reference>
+        <reference anchor="RFC2047" target="https://www.rfc-editor.org/info/rfc2047">
+          <front>
+            <title>MIME (Multipurpose Internet Mail Extensions) Part Three: Message Header Extensions for Non-ASCII Text</title>
+            <author fullname="K. Moore" initials="K." surname="Moore"/>
+            <date month="November" year="1996"/>
+          </front>
+          <seriesInfo name="RFC" value="2047"/>
+          <seriesInfo name="DOI" value="10.17487/RFC2047"/>
+        </reference>
+        <reference anchor="RFC2183" target="https://www.rfc-editor.org/info/rfc2183">
+          <front>
+            <title>Communicating Presentation Information in Internet Messages: The Content-Disposition Header Field</title>
+            <author fullname="R. Troost" initials="R." surname="Troost"/>
+            <author fullname="S. Dorner" initials="S." surname="Dorner"/>
+            <author fullname="K. Moore" initials="K." surname="Moore" role="editor"/>
+            <date month="August" year="1997"/>
+          </front>
+          <seriesInfo name="RFC" value="2183"/>
+          <seriesInfo name="DOI" value="10.17487/RFC2183"/>
+        </reference>
+        <reference anchor="RFC2231" target="https://www.rfc-editor.org/info/rfc2231">
+          <front>
+            <title>MIME Parameter Value and Encoded Word Extensions: Character Sets, Languages, and Continuations</title>
+            <author fullname="N. Freed" initials="N." surname="Freed"/>
+            <author fullname="K. Moore" initials="K." surname="Moore"/>
+            <date month="November" year="1997"/>
+          </front>
+          <seriesInfo name="RFC" value="2231"/>
+          <seriesInfo name="DOI" value="10.17487/RFC2231"/>
+        </reference>
+        <referencegroup anchor="JSON-SCHEMA-2020-12" target="https://json-schema.org/specification">
+          <reference anchor="JSON-SCHEMA-CORE" target="https://json-schema.org/draft/2020-12/json-schema-core">
+            <front>
+              <title>JSON Schema: A Media Type for Describing JSON Documents</title>
+              <author fullname="Austin Wright" initials="A." surname="Wright" role="editor"/>
+              <author fullname="Henry Andrews" initials="H." surname="Andrews" role="editor"/>
+              <author fullname="Ben Hutton" initials="B." surname="Hutton" role="editor"/>
+              <author fullname="Greg Dennis" initials="G." surname="Dennis"/>
+              <date month="June" day="16" year="2022"/>
+            </front>
+            <refcontent>JSON Schema 2020-12</refcontent>
+          </reference>
+          <reference anchor="JSON-SCHEMA-VALIDATION" target="https://json-schema.org/draft/2020-12/json-schema-validation">
+            <front>
+              <title>JSON Schema Validation: A Vocabulary for Structural Validation of JSON</title>
+              <author fullname="Austin Wright" initials="A." surname="Wright" role="editor"/>
+              <author fullname="Henry Andrews" initials="H." surname="Andrews" role="editor"/>
+              <author fullname="Ben Hutton" initials="B." surname="Hutton" role="editor"/>
+              <date month="June" day="16" year="2022"/>
+            </front>
+            <refcontent>JSON Schema 2020-12</refcontent>
+          </reference>
+        </referencegroup>
+      </references>
+      <references anchor="sec-informative-references">
+        <name>Informative References</name>
+        <reference anchor="AMMP-PEER" target="https://datatracker.ietf.org/doc/draft-rapp-ammp-peer/">
+          <front>
+            <title>The Peer-Origin Profile for the Agent Mediated Messaging Protocol (AMMP)</title>
+            <author initials="D." surname="Rapp" fullname="Daniel Rapp">
+              <organization>Proofpoint, Inc.</organization>
+            </author>
+            <author initials="T." surname="Adams" fullname="J. Trent Adams">
+              <organization>Proofpoint, Inc.</organization>
+            </author>
+            <date year="2026" month="October" day="21"/>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-rapp-ammp-peer-00"/>
+        </reference>
+        <reference anchor="AMMP-IMPL" target="https://github.com/proofpoint/amap-spec/blob/main/IMPLEMENTING.md">
+          <front>
+            <title>Implementing AMMP</title>
+            <author initials="D." surname="Rapp" fullname="Daniel Rapp">
+              <organization>Proofpoint, Inc.</organization>
+            </author>
+            <author initials="T." surname="Adams" fullname="J. Trent Adams">
+              <organization>Proofpoint, Inc.</organization>
+            </author>
+            <date year="2026"/>
+          </front>
+        </reference>
+        <reference anchor="RFC2033" target="https://www.rfc-editor.org/info/rfc2033">
+          <front>
+            <title>Local Mail Transfer Protocol</title>
+            <author fullname="J. Myers" initials="J." surname="Myers"/>
+            <date month="October" year="1996"/>
+          </front>
+          <seriesInfo name="RFC" value="2033"/>
+          <seriesInfo name="DOI" value="10.17487/RFC2033"/>
+        </reference>
+        <reference anchor="RFC5321" target="https://www.rfc-editor.org/info/rfc5321">
+          <front>
+            <title>Simple Mail Transfer Protocol</title>
+            <author fullname="J. Klensin" initials="J." surname="Klensin"/>
+            <date month="October" year="2008"/>
+          </front>
+          <seriesInfo name="RFC" value="5321"/>
+          <seriesInfo name="DOI" value="10.17487/RFC5321"/>
+        </reference>
+        <reference anchor="RFC6761" target="https://www.rfc-editor.org/info/rfc6761">
+          <front>
+            <title>Special-Use Domain Names</title>
+            <author fullname="S. Cheshire" initials="S." surname="Cheshire"/>
+            <author fullname="M. Krochmal" initials="M." surname="Krochmal"/>
+            <date month="February" year="2013"/>
+          </front>
+          <seriesInfo name="RFC" value="6761"/>
+          <seriesInfo name="DOI" value="10.17487/RFC6761"/>
+        </reference>
+        <reference anchor="RFC8792" target="https://www.rfc-editor.org/info/rfc8792">
+          <front>
+            <title>Handling Long Lines in Content of Internet-Drafts and RFCs</title>
+            <author fullname="K. Watsen" initials="K." surname="Watsen"/>
+            <author fullname="E. Auerswald" initials="E." surname="Auerswald"/>
+            <author fullname="A. Farrel" initials="A." surname="Farrel"/>
+            <author fullname="Q. Wu" initials="Q." surname="Wu"/>
+            <date month="June" year="2020"/>
+          </front>
+          <seriesInfo name="RFC" value="8792"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8792"/>
+        </reference>
+        <reference anchor="MCP" target="https://modelcontextprotocol.io/specification/2025-11-25">
+          <front>
+            <title>Model Context Protocol specification, revision 2025-11-25</title>
+            <author>
+              <organization>Anthropic</organization>
+            </author>
+            <date year="2025" month="November"/>
+          </front>
+        </reference>
+        <reference anchor="A2A" target="https://a2a-protocol.org">
+          <front>
+            <title>Agent2Agent Protocol, v1.0.1</title>
+            <author>
+              <organization>Linux Foundation</organization>
+            </author>
+            <date year="2026" month="May"/>
+          </front>
+        </reference>
+        <reference anchor="ACP-MERGER" target="https://lfaidata.foundation/communityblog/2025/08/29/acp-joins-forces-with-a2a-under-the-linux-foundations-lf-ai-data/">
+          <front>
+            <title>ACP Joins Forces with A2A</title>
+            <author fullname="Kate Blair" initials="K." surname="Blair"/>
+            <author fullname="Todd Segal" initials="T." surname="Segal"/>
+            <date day="29" month="August" year="2025"/>
+          </front>
+          <refcontent>LF AI &amp; Data community blog</refcontent>
+        </reference>
+        <reference anchor="ACP-CLIENT" target="https://agentclientprotocol.com">
+          <front>
+            <title>Agent Client Protocol</title>
+            <author>
+              <organization>Zed Industries</organization>
+            </author>
+            <date>n.d.</date>
+          </front>
+        </reference>
+      </references>
+    </references>
+
+<section anchor="app-a">
+      <name>Submit-Request Schema</name>
+      <t><em>(Normative.)</em> The schema below is written in the JSON Schema 2020-12
+dialect <xref target="JSON-SCHEMA-2020-12"/> and governs the artifact defined in
+<xref target="sec-5"/>. This is the Agent-authored artifact, and its envelope is closed
+at every level: an unrecognized member is a hard rejection, surfaced as a
+<tt>rejected</tt> Result rather than as a silent drop (<xref target="sec-10-1"/>).</t>
+      <figure anchor="schema-submit-request">
+        <name>schemas/submit-request.schema.json</name>
+        <sourcecode type="json" name="submit-request.schema.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/submit-request.schema.json",
+  "title": "submit-request",
+  "description": "agent -> runtime: an inert outbound request. AMMP\
+    , section \"Outbound: Submit Request\". Agent-authored: this doc\
+    ument's envelope stays CLOSED (additionalProperties:false) at ev\
+    ery level per the asymmetry of section \"Versioning\" — an unrec\
+    ognized member here is a designed, legible `rejected` refusal, n\
+    ever a silent drop.",
+  "type": "object",
+  "required": ["contract_version", "req_id", "draft"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "const": "2" },
+    "req_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "never reused for the life of the Namespace's o\
+    utbound/ tree; filename-safe (path authority is the filename, no\
+    t this field — the filename-authority-for-paths obligation of se\
+    ction \"Obligations\").",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
+    },
+    "agent_id": { "type": "string", "minLength": 1, "pattern": "^[^\\
+    u0000-\u001f\u007f]*(?!\\n)$" },
+    "ts": { "type": "string", "minLength": 1, "pattern": "^[^\u0000-\
+    \u001f\u007f]*(?!\\n)$" },
+    "in_reply_to": { "type": "string", "pattern": "^[^\u0000-\u001f\\
+    u007f]*(?!\\n)$" },
+    "draft": {
+      "type": "object",
+      "required": ["to", "subject", "body_text"],
+      "additionalProperties": false,
+      "properties": {
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "one bare addr-spec per element (no displ\
+    ay name, address list, quoted local part, comment, IP literal, o\
+    r folding whitespace — deliberately narrower than RFC 5322: thos\
+    e forms are exactly what make allowlist evaluation non-mechanica\
+    l). EAI/SMTPUTF8 is out of scope at this version.",
+            "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9\
+    .-]+(?!\\n)$"
+          },
+          "minItems": 1
+        },
+        "cc": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9\
+    .-]+(?!\\n)$"
+          }
+        },
+        "subject": { "type": "string", "pattern": "^[^\u0000-\u001f\\
+    u007f]*(?!\\n)$" },
+        "body_text": { "type": "string" },
+        "reply_to_message_id": { "type": ["string", "null"], "patter\
+    n": "^[^\u0000-\u001f\u007f]*(?!\\n)$" },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["filename", "media_type", "size_bytes", "sh\
+    a256"],
+            "additionalProperties": false,
+            "properties": {
+              "filename":   { "type": "string", "minLength": 1, "pat\
+    tern": "^[^\u0000-\u001f\u007f]*(?!\\n)$" },
+              "media_type": { "type": "string", "minLength": 1, "pat\
+    tern": "^[^\u0000-\u001f\u007f]*(?!\\n)$" },
+              "size_bytes": { "type": "integer", "minimum": 0 },
+              "sha256":     { "type": "string", "pattern": "^[a-f0-9\
+    ]{64}(?!\\n)$" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+]]></sourcecode>
+      </figure>
+    </section>
+    <section anchor="app-b">
+      <name>Result Schema</name>
+      <t><em>(Normative.)</em> JSON Schema 2020-12 <xref target="JSON-SCHEMA-2020-12"/>; governs the
+artifact defined in <xref target="sec-6"/>. Runtime-authored, and therefore open at
+every level: a consumer tolerates unrecognized members (<xref target="sec-10-1"/>). The
+<tt>attachments[i].index == i</tt> binding stated in <xref target="sec-6-1"/> is not
+expressible here and is enforced as a named post-check by the suite's
+validator (<xref target="app-h"/>).</t>
+      <figure anchor="schema-result">
+        <name>schemas/result.schema.json</name>
+        <sourcecode type="json" name="result.schema.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/result.schema.json",
+  "title": "result",
+  "description": "runtime -> agent: verdict for a submit-request. AM\
+    MP, section \"Outbound: Result\". Runtime-authored: this documen\
+    t's envelope is OPEN (no additionalProperties:false) at every le\
+    vel per the tolerance rule of section \"Versioning\" — a consume\
+    r MUST ignore members it does not recognize; emitting an unrecog\
+    nized member remains producer non-conformance.",
+  "type": "object",
+  "required": ["contract_version", "req_id", "outcome"],
+  "properties": {
+    "contract_version": { "const": "2" },
+    "req_id": { "type": "string", "minLength": 1 },
+    "outcome": {
+      "type": "string",
+      "enum": ["accepted", "queued_for_human", "rejected"]
+    },
+    "detail": { "type": ["string", "null"] },
+    "reason_code": { "type": "string", "minLength": 1 },
+    "ts": { "type": "string", "minLength": 1 },
+    "recipients": { "type": "array", "items": { "type": "string" } },
+    "message_id": { "type": ["string", "null"] },
+    "job_id": { "type": ["string", "null"] },
+    "attestation": {
+      "type": "object",
+      "required": ["form"],
+      "properties": {
+        "form":   { "type": "string", "enum": ["self-stamp", "verifi\
+    able"] },
+        "token":  { "type": "string", "minLength": 1 },
+        "claims": { "type": "object" }
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "outcome"],
+        "properties": {
+          "index":   { "type": "integer", "minimum": 0 },
+          "outcome": { "type": "string",
+                       "enum": ["accepted", "dlp_held", "rejected_ty\
+    pe", "too_large"] },
+          "detail":  { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
+]]></sourcecode>
+      </figure>
+    </section>
+    <section anchor="app-c">
+      <name>Deliver-Notice Schema</name>
+      <t><em>(Normative.)</em> JSON Schema 2020-12 <xref target="JSON-SCHEMA-2020-12"/>; governs the
+artifact defined in <xref target="sec-7"/>. Runtime-authored and open at every level.
+The two <tt>allOf</tt> conditionals implement the clean-gating of <tt>content_ref</tt>
+and <tt>sha256</tt> (<xref target="sec-7-2"/>); the <tt>content_ref</tt> index and prefix binding, by
+contrast, is not expressible here and is enforced as a named post-check
+(<xref target="app-h"/>).</t>
+      <figure anchor="schema-deliver-notice">
+        <name>schemas/deliver-notice.schema.json</name>
+        <sourcecode type="json" name="deliver-notice.schema.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/deliver-notice.schema.json",
+  "title": "deliver-notice",
+  "description": "runtime -> connector: one notice per delivered mes\
+    sage. AMMP, section \"Inbound: Deliver Notice and Inbound Messag\
+    e\". Runtime-authored: this document's envelope is OPEN (no addi\
+    tionalProperties:false) at every level per the tolerance rule o\
+    f section \"Versioning\" — a consumer MUST ignore members it doe\
+    s not recognize; emitting an unrecognized member remains produce\
+    r non-conformance.",
+  "type": "object",
+  "required": ["contract_version", "notice_id", "ts", "kind", "messa\
+    ge"],
+  "properties": {
+    "contract_version": { "const": "2" },
+    "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A\
+    -Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+    "ts": { "type": "string", "minLength": 1 },
+    "kind": { "const": "deliver" },
+    "message": {
+      "type": "object",
+      "required": ["id", "from", "subject", "preview", "mailbox"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from": { "type": "string", "minLength": 1 },
+        "subject": { "type": "string" },
+        "preview": { "type": "string" },
+        "mailbox": { "type": "string", "minLength": 1 },
+        "task_id": { "type": "string", "minLength": 1 },
+        "thread_id": { "type": "string" },
+        "in_reply_to": { "type": "string" },
+        "references": { "type": "array", "items": { "type": "string\
+    " } },
+        "sender_standing": {
+          "type": "string",
+          "description": "advisory, open vocabulary (known, agent-ti\
+    er, first-contact, read-only, ...). A consumer MUST tolerate a v\
+    alue outside this list, treating it as opaque — never grounds t\
+    o drop the notice; a runtime may add a value without a new wire \
+    major (section \"Versioning\")."
+        },
+        "provenance": {
+          "type": "string",
+          "description": "advisory, open vocabulary (external, inter\
+    nal, ...). A consumer MUST tolerate a value outside this list, t\
+    reating it as opaque — never grounds to drop the notice; a runti\
+    me may add a value without a new wire major (section \"Versionin\
+    g\")."
+        },
+        "verdict": {
+          "type": "object",
+          "properties": {
+            "auth": { "type": "string" },
+            "screen": { "type": "string" },
+            "entitlement": { "type": "string" }
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["filename", "media_type", "size_bytes", "di\
+    sposition"],
+            "properties": {
+              "filename":    { "type": "string", "minLength": 1 },
+              "media_type":  { "type": "string", "minLength": 1 },
+              "size_bytes":  { "type": "integer", "minimum": 0 },
+              "sha256":      { "type": "string", "pattern": "^[a-f0-\
+    9]{64}(?!\\n)$" },
+              "disposition": { "type": "string",
+                               "enum": ["clean", "stripped", "quaran\
+    tined", "unscanned"] },
+              "content_ref": { "type": "string",
+                               "pattern": "^[A-Za-z0-9_.-]+\\.attach\
+    ments/(0|[1-9][0-9]*)(?!\\n)$" }
+            },
+            "allOf": [
+              { "if": { "required": ["content_ref"] },
+                "then": { "properties": { "disposition": { "const": \
+    "clean" } } } },
+              { "if": { "required": ["sha256"] },
+                "then": { "properties": { "disposition": { "const": \
+    "clean" } } } }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
+]]></sourcecode>
+      </figure>
+    </section>
+    <section anchor="app-d">
+      <name>Inbound-Message Schema</name>
+      <t><em>(Normative.)</em> JSON Schema 2020-12 <xref target="JSON-SCHEMA-2020-12"/>; governs the
+artifact defined in <xref target="sec-7-3"/>. Runtime-authored and open at every level.
+Its Descriptor rules, including the clean-gating conditionals, match the
+deliver-notice schema's.</t>
+      <figure anchor="schema-inbound-message">
+        <name>schemas/inbound-message.schema.json</name>
+        <sourcecode type="json" name="inbound-message.schema.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/inbound-message.schema.json",
+  "title": "inbound-message",
+  "description": "runtime -> connector: the full delivered message (\
+    incl. body_text), spooled at inbound/messages/notice-<id>.json, \
+    keyed on the runtime-minted notice-id (never the provider messag\
+    e.id). AMMP, section \"The Inbound Message (body spool)\". Runti\
+    me-authored: this document's envelope is OPEN (no additionalProp\
+    erties:false) at every level per the tolerance rule of section \\
+    "Versioning\" — a consumer MUST ignore members it does not recog\
+    nize; emitting an unrecognized member remains producer non-confo\
+    rmance.",
+  "type": "object",
+  "required": ["contract_version", "notice_id", "body_text"],
+  "properties": {
+    "contract_version": { "const": "2" },
+    "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A\
+    -Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+    "body_text": { "type": "string" },
+    "id": { "type": "string" },
+    "date": { "type": "string" },
+    "from": { "type": "string" },
+    "to": { "type": "string" },
+    "cc": { "type": "string" },
+    "subject": { "type": "string" },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["filename", "media_type", "size_bytes", "dispos\
+    ition"],
+        "properties": {
+          "filename":    { "type": "string", "minLength": 1 },
+          "media_type":  { "type": "string", "minLength": 1 },
+          "size_bytes":  { "type": "integer", "minimum": 0 },
+          "sha256":      { "type": "string", "pattern": "^[a-f0-9]{6\
+    4}(?!\\n)$" },
+          "disposition": { "type": "string",
+                           "enum": ["clean", "stripped", "quarantine\
+    d", "unscanned"] },
+          "content_ref": { "type": "string",
+                           "pattern": "^[A-Za-z0-9_.-]+\\.attachment\
+    s/(0|[1-9][0-9]*)(?!\\n)$" }
+        },
+        "allOf": [
+          { "if": { "required": ["content_ref"] },
+            "then": { "properties": { "disposition": { "const": "cle\
+    an" } } } },
+          { "if": { "required": ["sha256"] },
+            "then": { "properties": { "disposition": { "const": "cle\
+    an" } } } }
+        ]
+      }
+    }
+  }
+}
+]]></sourcecode>
+      </figure>
+    </section>
+    <section anchor="app-e">
+      <name>Binding-Record Schema</name>
+      <t><em>(Normative.)</em> JSON Schema 2020-12 <xref target="JSON-SCHEMA-2020-12"/>; governs the
+artifact defined in <xref target="sec-9"/>. This envelope is closed, for the reason
+given in <xref target="sec-9-1"/> — an anti-secret-leak lint rather than a
+compatibility surface.</t>
+      <figure anchor="schema-binding-record">
+        <name>schemas/binding-record.schema.json</name>
+        <sourcecode type="json" name="binding-record.schema.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/binding-record.schema.json",
+  "title": "binding-record",
+  "description": "runtime/provisioner -> volume root: identity.json\
+    , the mailbox<->volume binding record. AMMP, section \"Binding R\
+    ecord\". INFORMATIONAL, NOT AUTHORITATIVE: the volume is agent-w\
+    ritable, so a consumer MUST treat contents as untrusted data an\
+    d MUST tolerate the file's absence. Unlike the other runtime-aut\
+    hored documents, this schema is closed (section \"Versioning\") \
+    — its closure is an anti-secret-leak lint, not a compatibility s\
+    urface.",
+  "type": "object",
+  "required": ["agent_id", "address", "provisioned_ts"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "const": "2" },
+    "agent_id": { "type": "string", "minLength": 1 },
+    "address": { "type": "string", "minLength": 1 },
+    "provisioned_ts": { "type": "string", "minLength": 1 },
+    "label": { "type": "string" }
+  }
+}
+]]></sourcecode>
+      </figure>
+    </section>
+    <section anchor="app-g">
+      <name>Golden Examples</name>
+      <t><em>(Normative.)</em> The two documents below are reproduced byte-verbatim
+from the conformance suite (<xref target="app-h"/>): two rejections that schema
+validation alone does not explain, or that a reader might expect to pass. A
+valid example of each document type is shown with the section that defines
+it: a Submit Request in <xref target="sec-5"/>, a Result in
+<xref target="sec-6"/>, a Deliver Notice in <xref target="sec-7"/>, an Inbound
+Message in <xref target="sec-7-3"/> and a Binding Record in
+<xref target="sec-9"/>. The suite itself is the authority.</t>
+      <section anchor="fx-notice-ref-mismatch">
+        <name>Invalid Deliver Notice — a content_ref that fails the binding</name>
+        <t>The drop rule of <xref target="sec-7-1"/> is two independent checks: this document is schema-valid and is caught only by the content_ref post-check (<xref target="sec-7-2"/>, <xref target="sec-10-3"/>).</t>
+        <t>content_ref names a different notice's Sidecar directory and a non-matching index — it is neither <tt>&lt;notice_id&gt;.attachments/0</tt> for its own array position 0, nor prefixed by this document's own notice_id. Schema validation alone reports zero errors; only the content_ref index/prefix post-check catches it.</t>
+        <t>The validator's own errors for this document:</t>
+        <sourcecode type="text"><![CDATA[
+$.attachments[0].content_ref: 'OTHER-NOTICE.attachments/7' !=
+  'n-index-mismatch.attachments/0'
+]]></sourcecode>
+        <figure anchor="fx-notice-ref-mismatch-src">
+          <name>fixtures/invalid/notice-attachment-ref-index-mismatch.json</name>
+          <sourcecode type="json" name="notice-attachment-ref-index-mismatch.json"><![CDATA[
+{
+  "contract_version": "2",
+  "notice_id": "n-index-mismatch",
+  "ts": "2026-07-21T04:06:00Z",
+  "kind": "deliver",
+  "message": {
+    "id": "46",
+    "from": "colleague@example.com",
+    "subject": "wrong content_ref",
+    "preview": "descriptor points at another notice's sidecar",
+    "mailbox": "inbox",
+    "attachments": [
+      { "filename": "photo.jpg", "media_type": "image/jpeg",
+        "size_bytes": 204800,
+        "disposition": "clean",
+        "content_ref": "OTHER-NOTICE.attachments/7" }
+    ]
+  }
+}
+]]></sourcecode>
+        </figure>
+      </section>
+      <section anchor="fx-request-extra-field">
+        <name>Invalid Submit Request carrying an unrecognized member</name>
+        <t>The Agent-authored envelope stays CLOSED at every level: an unrecognized member is a designed, legible rejected refusal, never a silent drop (<xref target="sec-10-1"/>).</t>
+        <t>additionalProperties: false at the top level of the submit-request schema rejects any member this document does not define.</t>
+        <t>The validator's own errors for this document:</t>
+        <sourcecode type="text"><![CDATA[
+$: additional property 'x_injected' not allowed
+]]></sourcecode>
+        <figure anchor="fx-request-extra-field-src">
+          <name>fixtures/invalid/request-extra-field.json</name>
+          <sourcecode type="json" name="request-extra-field.json"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{ "contract_version": "2", "req_id": "00000021", "x_injected": "surp\
+    rise",
+  "draft": { "to": ["a@b"], "subject": "s", "body_text": "b" } }
+]]></sourcecode>
+        </figure>
+      </section>
+    </section>
+    <section anchor="app-h">
+      <name>Conformance Suite</name>
+      <t><em>(Normative for the classes of <xref target="sec-10-3"/>, including
+the list of what a green run does not prove.)</em></t>
+      <t>The suite is the golden documents under <tt>fixtures/valid/</tt> and
+<tt>fixtures/invalid/</tt>, and a validator, <tt>fixtures/validate.py</tt>.
+This document's part of the suite contains
+<strong>59 fixtures — 21 valid and 38 invalid</strong>; the fixtures of the
+companion document <xref target="AMMP-PEER"/> make up the rest of the 121.</t>
+      <t><strong>Running it.</strong> <tt>python3 fixtures/validate.py</tt> takes
+no arguments and needs no counterpart, network, or dependency. It exits 0 if
+and only if every fixture under <tt>valid/</tt> passes and every fixture under
+<tt>invalid/</tt> fails: <strong>the fixtures are the other side.</strong></t>
+      <t><strong>How a fixture is mapped to a schema.</strong> By filename prefix — <tt>request-</tt> to
+the submit-request schema, <tt>notice-</tt> to deliver-notice, <tt>result-</tt> to
+result, <tt>message-</tt> to inbound-message, <tt>identity-</tt> to binding-record, and,
+for the artifacts of <xref target="AMMP-PEER"/>, <tt>peer-</tt> to peer-notice,
+<tt>statement-</tt> to peer-statement, <tt>control-</tt> to peer-control,
+<tt>directory-</tt> to peer-directory and <tt>roster-</tt> to roster.</t>
+      <t><strong>What the validator checks.</strong> Schema validation in the
+JSON Schema 2020-12 dialect <xref target="JSON-SCHEMA-2020-12"/>, plus two
+<strong>named post-checks</strong> that standard JSON Schema cannot
+express:</t>
+      <ul spacing="normal">
+        <li>
+          <t>on a Result, <tt>attachments[i].index == i</tt>
+(<xref target="sec-6-1"/>);</t>
+        </li>
+        <li>
+          <t>on a Notice, an Inbound Message, or a Peer Notice, every
+<tt>content_ref</tt> equals <tt>&lt;notice_id&gt;.attachments/&lt;i&gt;</tt> for
+its own array position <tt>i</tt> (<xref target="sec-7-2"/>).</t>
+        </li>
+      </ul>
+      <t>Exactly one invalid <tt>notice-*</tt> fixture, and its <tt>peer-*</tt>
+counterpart, is schema-valid and fails only the second post-check
+(<xref target="fx-notice-ref-mismatch"/>), so a Connector conformance claim
+requires running both checks of <xref target="sec-7-1"/>.</t>
+      <t><strong>Pattern anchoring.</strong> Every schema pattern that ends in
+<tt>$</tt> is written <tt>(?!\n)$</tt>, because a bare <tt>$</tt> matches
+before a final newline in several widely used regular-expression engines,
+unlike the ECMA-262 dialect that JSON Schema specifies; the fixtures whose
+names end in <tt>trailing-newline</tt> pin that case. An engine without
+lookahead cannot compile these patterns, and fails loudly rather than
+validating loosely.</t>
+      <t><strong>What a green run proves.</strong> That every document shape this protocol
+defines is accepted or rejected as specified, by an implementation's own
+parser, with no counterpart present.</t>
+      <t><strong>What a green run does not prove.</strong> No document validator
+can observe the following. They are obligations of the conformance classes
+regardless (<xref target="sec-10-3"/>), and are checked operationally:</t>
+      <ul spacing="normal">
+        <li>
+          <t>Sidecar files on disk: an extra or a missing file, a directory
+present when the Descriptor array is empty or absent, and <tt>size_bytes</tt>
+and <tt>sha256</tt> matching the bytes (<xref target="sec-4-1"/>,
+<xref target="sec-5-1"/>).</t>
+        </li>
+        <li>
+          <t><tt>filename</tt> display sanitization, and its never-a-path rule.</t>
+        </li>
+        <li>
+          <t>Inbound Sidecar directories and body spools keyed on the
+Runtime-minted notice identifier, not the provider <tt>message.id</tt>.</t>
+        </li>
+        <li>
+          <t>Staging out of every Agent's reach, and ingest by copy.</t>
+        </li>
+        <li>
+          <t>Write ordering and atomic publication: Sidecars before
+<tt>req-&lt;id&gt;.json</tt>, and <tt>.tmp</tt> then rename.</t>
+        </li>
+        <li>
+          <t>The write-side and read-side path properties, and caps, allowlists,
+and quotas.</t>
+        </li>
+        <li>
+          <t>Single writer and single drainer per Namespace.</t>
+        </li>
+        <li>
+          <t>No spooled body for a quarantined or blocked message
+(<xref target="sec-7-3"/>).</t>
+        </li>
+        <li>
+          <t>A Connector's tolerance of a read-only <tt>inbound/</tt> tree, by the
+check of <xref target="sec-10-3"/>.</t>
+        </li>
+        <li>
+          <t>Compose-time header protection: CR, LF, and NUL rejected or stripped
+in each Agent-authored string composed into a header field, even where schema
+validation was bypassed upstream, and <tt>body_text</tt> placed after the
+header section the Runtime terminated (<xref target="sec-5-1"/>).</t>
+        </li>
+        <li>
+          <t>What an implementation does with a valid document: the
+untrusted-content posture and the presentation obligations
+(<xref target="sec-7-1"/>), <tt>task_id</tt> as correlation rather than
+authorization (<xref target="sec-8"/>), and never taking verified identity from
+a mail <tt>message.from</tt>.</t>
+        </li>
+      </ul>
+    </section>
+    <section anchor="app-i">
+      <name>A Deferred Seam-Visible "Handled" Signal (Non-Normative)</name>
+      <t><strong>This appendix is non-normative and is not in force at this document
+version.</strong> It records the reasoning behind a gap deliberately left open,
+not an addition to the protocol. Nothing below is a directory, a member, or
+an artifact that a conforming implementation can rely on, and no
+requirement keyword appears anywhere in it.</t>
+      <t><strong>The gap.</strong> Making inbound consumption-tracking Connector-private
+(<xref target="sec-4-1"/>) closes the writability conflict but leaves a knowledge and
+capability split unbridged: only the Connector knows that a Notice has
+been relayed to its Agent, while on a read-only inbound tree only the
+Runtime can delete anything. Neither side alone can turn "consumed" into
+"reclaimed."</t>
+      <t><strong>A sketch, not a specification.</strong> One shape that would bridge it is a
+Connector-written, zero-byte marker per acknowledged Notice, written into
+<tt>outbound/</tt>, where the Connector already has write access in every
+posture:</t>
+      <figure anchor="ex-ack-sketch">
+        <name>Sketch only — not part of this protocol</name>
+        <sourcecode type="text"><![CDATA[
+outbound/acks/notice-<id>   # sketch only - not part of the protocol
+]]></sourcecode>
+      </figure>
+      <t>A Runtime could then delete the acknowledged Notice and its spooled
+message, and finally the marker itself. This is presented purely as a
+sketch: no directory and no wire member is introduced by this appendix.</t>
+      <t><strong>Why a Connector-forgeable signal would be acceptable here.</strong> A
+garbage-collection signal is a resource decision rather than a security
+decision. An Agent that falsely claims consumption loses only its own
+unread mail; one that never claims consumption only bloats its own inbox.
+Neither crosses a trust boundary that matters, and neither touches any
+record of the exchange the Runtime keeps on its own side. That is what
+distinguishes this case from every other "the Agent writes it, so it
+cannot be trusted" case in this document — but it is a distinction a
+future version would need to state explicitly rather than assume.</t>
+      <t><strong>Why a high-water mark cannot substitute.</strong> <xref target="sec-8"/> requires <tt>task_id</tt>
+to be unguessable and never sequential, and nothing in this document
+orders notice identifiers, so no single "processed through N" cursor is
+expressible. Any consumption signal has to be a <em>set</em> of identifiers, or
+time-ordered — and time-ordering would require the consumer to process
+strictly in delivery order, which nothing today requires.</t>
+      <t><strong>The lifecycle this would enable, and its boundaries.</strong> A reliable "is
+this one done?" answer is the watermark a real retention lifecycle
+promotes against: cycling a working set, rolling handled traffic into
+period-compacted archives, then expiring or tiering to cold storage. Three
+boundaries would need to hold if this is ever specified.</t>
+      <ul spacing="normal">
+        <li>
+          <t><strong>The seam is not the record.</strong> A Runtime that needs an exchange of
+record already keeps one outside this protocol, tamper-evident.
+Retention here is about an Agent's access to its own history, not about
+the durability of evidence; conflating the two produces an archive that
+satisfies neither.</t>
+        </li>
+        <li>
+          <t><strong>An Agent-writable archive is never evidence.</strong> A compacted archive
+living under <tt>outbound/</tt>, which is Agent-writable in every posture, can
+be rewritten by the Agent it belongs to. Anything meant to be relied on
+has to be Runtime-written or kept outside this protocol entirely.</t>
+        </li>
+        <li>
+          <t><strong>It must not grow the read surface.</strong> The read available today is a
+point lookup from a notice identifier to a body. "Search my archive" is
+a materially larger capability — decompression, indexing, query — for a
+deliberately dumb, credential-free relay to take on. If archives are
+ever exposed to an Agent, that likely belongs behind a Runtime-served
+surface rather than the file-drop seam.</t>
+        </li>
+      </ul>
+      <t><strong>Why this is deferred rather than specified now.</strong> A capability starts
+with a change to this document once a second implementation independently
+wants it, with members and fixtures proposed together. Today one
+Connector carries a private workaround for the underlying problem. There is
+no second data point yet to generalize from, and
+specifying now would freeze one side's convention as the protocol's
+answer.</t>
+      <t><strong>One honesty note for a future implementer.</strong> The sketch's own
+garbage-collection step is not atomic: if a Runtime crashes between
+deleting the Notice artifacts and deleting the acknowledgment marker, the
+marker is orphaned, pointing at a Notice that no longer exists. Any real
+design needs idempotent collection, in which a missing target is not an
+error — recorded here so that it is not rediscovered from scratch.</t>
+    </section>
+    <section anchor="app-history" removeInRFC="true">
+      <name>Changes since draft-rapp-ammp-00</name>
+      <t><em>(Informative.)</em></t>
+      <t>AMMP was specified and implemented before it was brought to the IETF.
+Its contract was versioned on its own scale, from 1.0.0 to 3.1.0, separately
+from the wire version (<xref target="sec-10-1"/>), and draft-rapp-ammp-00
+corresponds to contract 3.1.0. That history, with the reasons it gives for
+several rules in this document, is in the Historical Background appendix of
+draft-rapp-ammp-00, in the frozen contract text (<tt>spec/contract.md</tt>)
+and in the version control history of the repository at
+<eref target="https://github.com/proofpoint/amap-spec"/>. This appendix lists
+what has changed since draft-rapp-ammp-00. None of it changes the wire:
+<tt>contract_version</tt> is still <tt>"2"</tt>.</t>
+      <ul spacing="normal">
+        <li>
+          <t><strong>The peer lane is a companion document.</strong> The
+peer-origin profile, the Peer Directory and the Fleet Roster moved to
+<xref target="AMMP-PEER"/>, with their schemas, conformance requirements and
+cases, security considerations and header-field registrations. This document
+keeps the Volume rules a profile builds on, so an implementation that does not
+support the profile is unaffected.</t>
+        </li>
+        <li>
+          <t><strong>Requirements state properties, not mechanism.</strong>
+Reviewers found the -00 too long, and much of it was detail a second
+implementation does not need in order to interoperate. Each requirement now
+states what interoperability or safety needs, and any means that achieves it
+conforms. <xref target="sec-4"/> states what a Runtime's writes and reads in a
+Namespace achieve (no symbolic link followed, no special file blocked on, a
+created file always new, bounded reads) instead of the system calls that
+achieve them, and no longer prescribes how each side keeps to a single
+instance or how writers sharing a tree keep notice identifiers distinct.
+Sections <xref format="counter" target="sec-5"/> to
+<xref format="counter" target="sec-9"/> state only what a schema cannot.
+<xref target="sec-10"/> and <xref target="sec-11"/> no longer repeat
+requirements of earlier sections: Security Considerations describes each
+threat and names the section that counters it. <xref target="AMMP-IMPL"/>
+describes the mechanism, without requirements.</t>
+        </li>
+        <li>
+          <t><strong>Two rules changed scope.</strong> A <tt>req_id</tt> is never
+reused for the life of a Namespace's <tt>outbound/</tt> tree. It need not be
+monotonic, and the formula that derived it from the directory contents is
+gone, because any value that is never reused interoperates; the
+Submit-Request Schema (<xref target="app-a"/>) says the same. Rejecting or
+stripping CR, LF and NUL now applies to each Agent-authored string composed
+into a header field, with <tt>body_text</tt> placed only after the header
+section the Runtime terminated, since a plain-text body carries line
+breaks.</t>
+        </li>
+        <li>
+          <t><strong>Conformance.</strong> A claim of either class covers
+validating the documents the implementation emits and every obligation of
+Sections <xref format="counter" target="sec-4"/> to
+<xref format="counter" target="sec-9"/> that no validator can observe.
+<xref target="app-h"/> keeps what a claim needs; its table of fixture names,
+which the filename prefixes already determine, is gone.</t>
+        </li>
+        <li>
+          <t><strong>Framing and scope.</strong> <xref target="sec-3-3"/> and the
+Introduction say that the Volume is a trust boundary and not a queue, and why
+ingest is by copy. The Non-goals now also exclude what readers had taken to
+be in scope: high-throughput queueing, several writers or drainers,
+object-store backends, streaming, mailbox folders, backup coordination,
+journaling, and dependence on file timestamps. They also say that a message
+carries no execution semantics.</t>
+        </li>
+        <li>
+          <t><strong>Definitions and examples.</strong> <xref target="sec-2"/>
+defines every timestamp as an <xref target="RFC3339"/> date-time, and every
+timestamp in the conformance fixtures is one. Sections
+<xref format="counter" target="sec-5"/> to
+<xref format="counter" target="sec-7"/> show conformance fixtures instead of
+hand-written examples, so every example in this document is checked by the
+suite.</t>
+        </li>
+        <li>
+          <t><strong>References.</strong> JSON Schema 2020-12 is cited as the JSON
+Schema project publishes it, Core and Validation together, rather than as an
+expired Internet-Draft; RFC 8792 is informative.</t>
+        </li>
+      </ul>
+    </section>
+  </back>
+</rfc>
