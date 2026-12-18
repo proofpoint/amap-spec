@@ -21,7 +21,7 @@ serves `docs/` from `main`). **Never edit `docs/` by hand**; run
 follows the publication posture below: it names only what is public.
 
 **It is not a mail transport, not agent-to-agent RPC, and not a policy
-language** — README's "What AMAP is not" says this normatively; keep it true.
+language** — README's "What AMMP is not" says this normatively; keep it true.
 
 ## Posture — read before you publish anything
 

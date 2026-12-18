@@ -1,14 +1,17 @@
-# Agent Mailbox Access Protocol (AMAP)
+# Agent Mediated Messaging Protocol (AMMP)
+
+*Formerly AMAP, the Agent Mailbox Access Protocol, renamed in October 2026.
+The repositories keep their `amap-` names, and nothing on the wire changed.*
 
 A versioned wire contract for sandboxed AI agents to participate in email
 workflows through a trusted runtime that **does not trust the agent or its
 connector**.
 
-**New to AMAP?** Start with the website, [proofpoint.github.io/amap-spec](https://proofpoint.github.io/amap-spec/):
-why AMAP exists, how it works, notes for implementers, and an in-browser
+**New to AMMP?** Start with the website, [proofpoint.github.io/amap-spec](https://proofpoint.github.io/amap-spec/):
+why AMMP exists, how it works, notes for implementers, and an in-browser
 validator. Its source is `site/`; `docs/` is generated from it.
 
-AMAP separates **participation in a workflow** from **authority to act**. It is
+AMMP separates **participation in a workflow** from **authority to act**. It is
 carried over a filesystem namespace and is deliberately independent of either
 implementation: a trusted mail runtime implements one half, an untrusted
 per-agent connector implements the other, and the two can be built by different
@@ -45,13 +48,13 @@ human-to-agent and agent-to-agent interaction can coexist in the same business
 relationship.
 
 **Email allows participation to evolve independently on each side.** A
-counterparty receiving ordinary email need not implement AMAP or adopt the same
+counterparty receiving ordinary email need not implement AMMP or adopt the same
 agent platform. An organization can introduce an agent into an approved email
 workflow while its counterparty continues to use people. The intended adoption
 advantage is less coordination between organizations, not the elimination of
 identity, authorization, or operational requirements.
 
-AMAP is an effort to define a shared boundary for this emerging use case before
+AMMP is an effort to define a shared boundary for this emerging use case before
 incompatible, deployment-specific interfaces become entrenched. It does not
 presume widespread cross-company agent adoption or settled requirements. A
 versioned contract and shared conformance artifacts provide a basis for
@@ -76,7 +79,7 @@ the connector acting on its behalf.
 
 Deployment-specific integrations can enforce such a boundary, but without a
 shared contract, independent runtimes and connectors have no common interface
-or conformance baseline. AMAP specifies that interface without requiring the
+or conformance baseline. AMMP specifies that interface without requiring the
 two implementations to share code, ownership, or release cycles.
 
 ## The approach
@@ -102,26 +105,26 @@ untrusted data for the runtime to validate. The security boundary depends on
 correct isolation, filesystem access controls, and runtime enforcement, not on
 the mere fact that a request is stored in a file.
 
-A compromised agent can still submit requests that policy permits. AMAP does
+A compromised agent can still submit requests that policy permits. AMMP does
 not establish that their content or business purpose is correct, nor does it
 make all delivered content safe. The contract separates authority from agent
 behavior; deployments remain responsible for the policies and controls under
 which actions are allowed.
 
-## What AMAP is not
+## What AMMP is not
 
 - **Not a mail transport.** It neither defines nor replaces SMTP or IMAP, and
   composes with provider-side infrastructure rather than displacing it. The
-  AMAP interface is between a runtime and its agent connector, not between
+  AMMP interface is between a runtime and its agent connector, not between
   the mail systems of two companies.
 - **Not an agent-to-agent RPC.** It is not a replacement for direct
-  agent-interaction protocols such as A2A. AMAP governs an agent's access to
+  agent-interaction protocols such as A2A. AMMP governs an agent's access to
   email; it does not define a remote task-execution protocol. Email-based
   workflows and direct agent integrations can be used alongside one another.
 - **Not a policy language.** What a runtime's policy *decides* is out of scope;
   the wire defines the request and verdict shapes.
 - **Not an automatic trust relationship.** An external agent remains an
-  external counterparty. AMAP support does not, by itself, grant access to
+  external counterparty. AMMP support does not, by itself, grant access to
   information or authority to make business commitments.
 - **Not a compliance guarantee.** The interface is intended to support
   policy-governed participation. Compliance depends on the applicable
