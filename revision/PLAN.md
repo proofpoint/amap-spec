@@ -268,7 +268,8 @@ the reason its name gives, not for its timestamp. The schemas stay at
 **Acceptance.** No schema keyword changes; schema `description` text and the
 fixtures' `ts` values are the only changes to `schemas/` and `fixtures/`. The
 only change to either draft's prose is the companion's `in_reply_to` summary,
-with its ledger row, apart from blocks resynced from the changed files. Every
+with its ledger row, apart from blocks resynced from the changed files and
+the step's own changes entries. Every
 fixture keeps its validation result, and the fixture gate's counts are
 unchanged. No fixture carries a `ts` or `provisioned_ts` that is not an RFC 3339
 date-time. The synced blocks match (`make -C draft sync`). The new check fails
