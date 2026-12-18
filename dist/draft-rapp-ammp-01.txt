@@ -2392,16 +2392,16 @@ Appendix A.  Submit-Request Schema
        "req_id": {
          "type": "string",
          "minLength": 1,
-         "description": "monotonic per namespace; filename-safe (path a\
-       uthority is the filename, not this field — the filename-authorit\
-       y-for-paths obligation of section \"Obligations\").",
+         "description": "never reused for the life of the Namespace's o\
+       utbound/ tree; filename-safe (path authority is the filename, no\
+       t this field — the filename-authority-for-paths obligation of se\
+       ction \"Obligations\").",
          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
        },
        "agent_id": { "type": "string", "minLength": 1, "pattern": "^[^\\
        u0000-\u001f\u007f]*(?!\\n)$" },
        "ts": { "type": "string", "minLength": 1, "pattern": "^[^\u0000-\
        \u001f\u007f]*(?!\\n)$" },
-       "in_reply_to": { "type": "string", "pattern": "^[^\u0000-\u001f\\
 
 
 
@@ -2410,6 +2410,7 @@ Rapp & Adams              Expires 24 April 2027                [Page 43]
 Internet-Draft                    AMMP                      October 2026
 
 
+       "in_reply_to": { "type": "string", "pattern": "^[^\u0000-\u001f\\
        u007f]*(?!\\n)$" },
        "draft": {
          "type": "object",
@@ -2457,7 +2458,6 @@ Internet-Draft                    AMMP                      October 2026
        tern": "^[^\u0000-\u001f\u007f]*(?!\\n)$" },
                  "size_bytes": { "type": "integer", "minimum": 0 },
                  "sha256":     { "type": "string", "pattern": "^[a-f0-9\
-       ]{64}(?!\\n)$" }
 
 
 
@@ -2466,6 +2466,7 @@ Rapp & Adams              Expires 24 April 2027                [Page 44]
 Internet-Draft                    AMMP                      October 2026
 
 
+       ]{64}(?!\\n)$" }
                }
              }
            }
@@ -2513,7 +2514,6 @@ Appendix B.  Result Schema
        "message_id": { "type": ["string", "null"] },
        "job_id": { "type": ["string", "null"] },
        "attestation": {
-         "type": "object",
 
 
 
@@ -2522,6 +2522,7 @@ Rapp & Adams              Expires 24 April 2027                [Page 45]
 Internet-Draft                    AMMP                      October 2026
 
 
+         "type": "object",
          "required": ["form"],
          "properties": {
            "form":   { "type": "string", "enum": ["self-stamp", "verifi\
@@ -2569,7 +2570,6 @@ Appendix C.  Deliver-Notice Schema
        e\". Runtime-authored: this document's envelope is OPEN (no addi\
        tionalProperties:false) at every level per the tolerance rule o\
        f section \"Versioning\" — a consumer MUST ignore members it doe\
-       s not recognize; emitting an unrecognized member remains produce\
 
 
 
@@ -2578,6 +2578,7 @@ Rapp & Adams              Expires 24 April 2027                [Page 46]
 Internet-Draft                    AMMP                      October 2026
 
 
+       s not recognize; emitting an unrecognized member remains produce\
        r non-conformance.",
      "type": "object",
      "required": ["contract_version", "notice_id", "ts", "kind", "messa\
@@ -2625,7 +2626,6 @@ Internet-Draft                    AMMP                      October 2026
                "screen": { "type": "string" },
                "entitlement": { "type": "string" }
              }
-           },
 
 
 
@@ -2634,6 +2634,7 @@ Rapp & Adams              Expires 24 April 2027                [Page 47]
 Internet-Draft                    AMMP                      October 2026
 
 
+           },
            "attachments": {
              "type": "array",
              "items": {
@@ -2676,7 +2677,6 @@ Appendix D.  Inbound-Message Schema
    artifact defined in Section 7.3.  Runtime-authored and open at every
    level.  Its Descriptor rules, including the clean-gating
    conditionals, match the deliver-notice schema's.
-
 
 
 
@@ -3146,11 +3146,12 @@ Internet-Draft                    AMMP                      October 2026
    *  *Two rules changed scope.* A req_id is never reused for the life
       of a Namespace's outbound/ tree.  It need not be monotonic, and
       the formula that derived it from the directory contents is gone,
-      because any value that is never reused interoperates.  Rejecting
-      or stripping CR, LF and NUL now applies to each Agent-authored
-      string composed into a header field, with body_text placed only
-      after the header section the Runtime terminated, since a plain-
-      text body carries line breaks.
+      because any value that is never reused interoperates; the Submit-
+      Request Schema (Appendix A) says the same.  Rejecting or stripping
+      CR, LF and NUL now applies to each Agent-authored string composed
+      into a header field, with body_text placed only after the header
+      section the Runtime terminated, since a plain-text body carries
+      line breaks.
 
    *  *Conformance.* A claim of either class covers validating the
       documents the implementation emits and every obligation of
@@ -3167,7 +3168,8 @@ Internet-Draft                    AMMP                      October 2026
       also say that a message carries no execution semantics.
 
    *  *Definitions and examples.* Section 2 defines every timestamp as
-      an [RFC3339] date-time.  Sections 5 to 7 show conformance fixtures
+      an [RFC3339] date-time, and every timestamp in the conformance
+      fixtures is one.  Sections 5 to 7 show conformance fixtures
       instead of hand-written examples, so every example in this
       document is checked by the suite.
 
@@ -3184,9 +3186,63 @@ Authors' Addresses
 
    J. Trent Adams
    Proofpoint, Inc.
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 57]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    Email: tadams@proofpoint.com
 
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 57]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 58]

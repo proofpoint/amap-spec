@@ -1573,7 +1573,7 @@ Notice carry their own version member, <tt>v</tt>, instead.</t>
             <td align="left">
               <em>(peer-origin profile — <xref target="sec-peer-tree"/>)</em> <tt>contract_version, notice_id, ts, kind: "peer", message{id, from, subject, preview, mailbox: "peer"}</tt></td>
             <td align="left">
-              <tt>message.{in_reply_to, references, task_id, thread_id, sender_standing, provenance, verdict, sender_exposure, attachments}</tt>; <tt>in_reply_to</tt> is REQUIRED on a reply (<xref target="sec-peer-corr"/>). The body spool and Sidecars are as for deliver-notice.</td>
+              <tt>message.{in_reply_to, references, task_id, thread_id, sender_standing, provenance, verdict, sender_exposure, attachments}</tt>; <tt>in_reply_to</tt> MUST be present if and only if the placing Runtime resolved it from its own ledger to a peer message id that it issued or placed (<xref target="sec-peer-corr"/>). The body spool and Sidecars are as for deliver-notice.</td>
           </tr>
           <tr>
             <td align="left">
@@ -1943,21 +1943,22 @@ NOTE: '\' line wrapping per RFC 8792
   "$id": "https://amap-spec/schemas/peer-notice.schema.json",
   "title": "peer-notice",
   "description": "runtime -> connector: one notice per peer message \
-    placed in <agent-id>/peer/notices/. AMMP, section \"The Peer-Ori\
-    gin Profile (Optional)\". Same layout as deliver-notice with kin\
-    d and mailbox pinned to \"peer\", message.from pinned to a bare \
-    addr-spec (the one runtime-asserted `from` in the protocol), mes\
-    sage.id / in_reply_to / references pinned to the notice_id chars\
-    et (the peer message id is bare on the wire; its Message-ID enco\
-    ding exists only inside a mail header, never in an AMMP document\
-    ), plus the optional runtime-asserted message.sender_exposure. R\
-    untime-authored: envelope OPEN at every level per section \"Vers\
-    ioning\" — a consumer MUST ignore members it does not recognize\
-    . A document with kind \"peer\" found under inbound/notices/ fai\
-    ls deliver-notice.schema.json; a document with kind \"deliver\" \
-    found under peer/notices/ fails this schema: both are dropped un\
-    der the drop rule of section \"Field semantics and obligations\\
-    " (the profile's cross-lock, section \"The Peer Tree\").",
+    placed in <agent-id>/peer/notices/. AMMP-PEER, section \"The Pee\
+    r-Origin Profile (Optional)\". Same layout as deliver-notice wit\
+    h kind and mailbox pinned to \"peer\", message.from pinned to a \
+    bare addr-spec (the one runtime-asserted `from` in the protocol)\
+    , message.id / in_reply_to / references pinned to the notice_id \
+    charset (the peer message id is bare on the wire; its Message-I\
+    D encoding exists only inside a mail header, never in an AMMP do\
+    cument), plus the optional runtime-asserted message.sender_expos\
+    ure. Runtime-authored: envelope OPEN at every level per AMMP, se\
+    ction \"Versioning\" — a consumer MUST ignore members it does no\
+    t recognize. A document with kind \"peer\" found under inbound/n\
+    otices/ fails deliver-notice.schema.json; a document with kind \\
+    "deliver\" found under peer/notices/ fails this schema: both ar\
+    e dropped under the drop rule of AMMP, section \"Inbound: Delive\
+    r Notice and Inbound Message\" (the profile's cross-lock, sectio\
+    n \"The Peer Tree\").",
   "type": "object",
   "required": ["contract_version", "notice_id", "ts", "kind", "messa\
     ge"],
@@ -1997,10 +1998,10 @@ NOTE: '\' line wrapping per RFC 8792
         "thread_id": { "type": "string" },
         "in_reply_to": {
           "type": "string", "minLength": 1,
-          "description": "present iff the placing runtime resolved i\
-    t from its own ledger (a peer message id it issued or placed). R\
-    EQUIRED on a result by prose; a fresh task omits it. Bare peer i\
-    d, never the Message-ID-encoded form.",
+          "description": "present if and only if the placing runtim\
+    e resolved it from its own ledger to a peer message id it issue\
+    d or placed (section \"Correlation and Replies\"); a fresh task \
+    omits it. Bare peer id, never the Message-ID-encoded form.",
           "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
         },
         "references": {
@@ -2108,24 +2109,24 @@ NOTE: '\' line wrapping per RFC 8792
   "$id": "https://amap-spec/schemas/peer-statement.schema.json",
   "title": "peer-statement",
   "description": "runtime -> runtime: the signed statement that carr\
-    ies a peer message between hosts. AMMP, section \"Peer Traffic B\
-    etween Hosts\". The sending runtime signs the statement's exact \
-    UTF-8 bytes with Ed25519 and ships both in one AMAP-Peer-Stateme\
-    nt header field (section \"Carriage, and the Candidate the Verif\
-    ier Sees\"); the receiving runtime verifies the signature over t\
-    he received bytes before parsing, then validates against this sc\
-    hema. CLOSED at every level, unlike the runtime-authored notices\
-    : these are signed bytes another runtime acts on, a member the r\
-    eceiver does not know is a member it cannot bind to what it publ\
-    ishes, and the version member `v` is the only evolution path. A \
-    statement that fails this schema fails verification, and the mes\
-    sage is demoted to mail (sections \"Verification\" and \"Outcome\
-    s\"). Numbers are lexical integers (no fraction or exponent) an\
-    d strings contain no unpaired surrogate (section \"The Statement\
-    \", checked at check 5(b) of section \"Verification\"); the sche\
-    ma cannot express either, nor calendar validity, interval order\
-    , the entropy of `id`, or any binding to the message: those are \
-    the verification steps of section \"Verification\".",
+    ies a peer message between hosts. AMMP-PEER, section \"Peer Traf\
+    fic Between Hosts\". The sending runtime signs the statement's e\
+    xact UTF-8 bytes with Ed25519 and ships both in one AMAP-Peer-St\
+    atement header field (section \"Carriage, and the Candidate the \
+    Verifier Sees\"); the receiving runtime verifies the signature o\
+    ver the received bytes before parsing, then validates against th\
+    is schema. CLOSED at every level, unlike the runtime-authored no\
+    tices: these are signed bytes another runtime acts on, a member \
+    the receiver does not know is a member it cannot bind to what i\
+    t publishes, and the version member `v` is the only evolution pa\
+    th. A statement that fails this schema fails verification, and t\
+    he message is demoted to mail (sections \"Verification\" and \"O\
+    utcomes\"). Numbers are lexical integers (no fraction or exponen\
+    t) and strings contain no unpaired surrogate (section \"The Stat\
+    ement\", checked at check 5(b) of section \"Verification\"); th\
+    e schema cannot express either, nor calendar validity, interval \
+    order, the entropy of `id`, or any binding to the message: thos\
+    e are the verification steps of section \"Verification\".",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -2346,17 +2347,17 @@ NOTE: '\' line wrapping per RFC 8792
   "description": "runtime -> runtime: the signed control notice a re\
     ceiving runtime sends to a configured sending runtime about wha\
     t it did with an authenticated peer statement that it did not pl\
-    ace (refused, dropped, or demoted). AMMP, section \"Control Noti\
-    ces\". Carried in an AMAP-Peer-Control header field with the sam\
-    e k/s/b grammar as AMAP-Peer-Statement, signed with the same per\
-    -runtime key; `kind` is \"control\", so a control notice never v\
-    alidates as a peer statement and is never placed for an agent. C\
-    LOSED at every level, and it carries no free text: the receivin\
-    g runtime composes any agent-facing words itself (the delivery f\
-    ailure notice of section \"Correlation and Replies\"). The schem\
-    a cannot check that `about` names a peer message this runtime is\
-    sued to the notice's signer; that is the receiving runtime's che\
-    ck (section \"Control Notices\").",
+    ace (refused, dropped, or demoted). AMMP-PEER, section \"Contro\
+    l Notices\". Carried in an AMAP-Peer-Control header field with t\
+    he same k/s/b grammar as AMAP-Peer-Statement, signed with the sa\
+    me per-runtime key; `kind` is \"control\", so a control notice n\
+    ever validates as a peer statement and is never placed for an ag\
+    ent. CLOSED at every level, and it carries no free text: the rec\
+    eiving runtime composes any agent-facing words itself (the deliv\
+    ery failure notice of section \"Correlation and Replies\"). The \
+    schema cannot check that `about` names a peer message this runti\
+    me issued to the notice's signer; that is the receiving runtime'\
+    s check (section \"Control Notices\").",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -2579,18 +2580,18 @@ NOTE: '\' line wrapping per RFC 8792
   "title": "directory",
   "description": "runtime -> connector: the router's most recent wor\
     d about which peers this agent may address, published per instan\
-    ce at <agent-id>/directory.json. AMMP, section \"The Peer Direct\
-    ory\". ADVISORY, NEVER AUTHORITATIVE: an address's presence is n\
-    ot a prediction that a submit to it will be accepted, nor its ab\
-    sence a prediction of refusal — authorisation is evaluated by th\
-    e runtime at submit time and only the result (section \"Outbound\
-    : Result\") reports what happened. A runtime MUST NOT read this \
-    file back as authorisation; enforcement stays the runtime's own \
-    graph check on every message. The file MAY be absent. Runtime-au\
-    thored: envelope is OPEN at every level per the tolerance rule o\
-    f section \"Versioning\" — a consumer MUST ignore members it doe\
-    s not recognize; emitting an unrecognized member remains produce\
-    r non-conformance.",
+    ce at <agent-id>/directory.json. AMMP-PEER, section \"The Peer D\
+    irectory\". ADVISORY, NEVER AUTHORITATIVE: an address's presenc\
+    e is not a prediction that a submit to it will be accepted, nor \
+    its absence a prediction of refusal — authorisation is evaluate\
+    d by the runtime at submit time and only the result (AMMP, secti\
+    on \"Outbound: Result\") reports what happened. A runtime MUST N\
+    OT read this file back as authorisation; enforcement stays the r\
+    untime's own graph check on every message. The file MAY be absen\
+    t. Runtime-authored: envelope is OPEN at every level per the tol\
+    erance rule of AMMP, section \"Versioning\" — a consumer MUST ig\
+    nore members it does not recognize; emitting an unrecognized mem\
+    ber remains producer non-conformance.",
   "type": "object",
   "required": [
     "router",
@@ -2665,18 +2666,18 @@ NOTE: '\' line wrapping per RFC 8792
     ime's most recent word about which instances it has admitted, wr\
     itten once for the whole fleet to a location the deployment desi\
     gnates and exposes read-only to each agent it points at the rost\
-    er. AMMP, section \"The Fleet Roster\". EXISTENCE IS NOT AUTHORI\
-    SATION: a member's presence says the instance exists, never tha\
-    t this agent may address it or that a submission to it will be a\
-    ccepted; authorisation is evaluated by the runtime at submit tim\
-    e and only the result reports what happened. NOT A SOURCE OF TH\
-    E READER'S IDENTITY: the reader's own address may appear, and at\
-    tribution stays the namespace a file arrived in. A runtime MUST \
-    NOT read this file back. The file MAY be absent; absent or stal\
-    e means unknown, never an empty fleet. Runtime-authored: envelop\
-    e is OPEN at every level — a consumer MUST ignore members it doe\
-    s not recognize; emitting an unrecognized member remains produce\
-    r non-conformance.",
+    er. AMMP-PEER, section \"The Fleet Roster\". EXISTENCE IS NOT AU\
+    THORISATION: a member's presence says the instance exists, neve\
+    r that this agent may address it or that a submission to it wil\
+    l be accepted; authorisation is evaluated by the runtime at subm\
+    it time and only the result reports what happened. NOT A SOURCE \
+    OF THE READER'S IDENTITY: the reader's own address may appear, a\
+    nd attribution stays the namespace a file arrived in. A runtime \
+    MUST NOT read this file back. The file MAY be absent; absent or \
+    stale means unknown, never an empty fleet. Runtime-authored: env\
+    elope is OPEN at every level — a consumer MUST ignore members i\
+    t does not recognize; emitting an unrecognized member remains pr\
+    oducer non-conformance.",
   "type": "object",
   "required": [
     "contract_version",
@@ -2764,7 +2765,7 @@ $.kind: 'deliver' != const 'peer'
 NOTE: '\' line wrapping per RFC 8792
 
 { "contract_version": "2", "notice_id": "9f1c2b7e4d3a4f60b8e2c1d5a7f\
-    39e04", "ts": "t", "kind": "deliver",
+    39e04", "ts": "2026-07-20T04:00:00Z", "kind": "deliver",
   "message": { "id": "9f1c2b7e4d3a4f60b8e2c1d5a7f39e04", "from": "pl\
     anner@fleet.example", "subject": "s", "preview": "p", "mailbox"\
     : "peer" } }
@@ -3243,8 +3244,18 @@ location to Agents is described as the deployment's part
           <t><strong>Corrections.</strong> The replay floor's initial state is
 stated; the key-retirement bound gives clock skew as the reason for F;
 Presentation names a verified statement as the other source of
-<tt>message.from</tt>; and two bullets titled "Written whole and atomically"
-are titled for the ordering rule they state.</t>
+<tt>message.from</tt>; two bullets titled "Written whole and atomically" are
+titled for the ordering rule they state; and the summary of
+<tt>in_reply_to</tt> in <xref target="sec-peer-conformance"/> states the rule
+of <xref target="sec-peer-corr"/>, present if and only if the placing Runtime
+resolved it, where it had asked for the member on every reply.</t>
+        </li>
+        <li>
+          <t><strong>Schema descriptions.</strong> The schemas
+(<xref target="app-f"/>, <xref target="app-directory"/>,
+<xref target="app-roster"/>) cite this document's sections as this
+document's, where they had cited <xref target="AMMP"/> for sections that
+moved here.</t>
         </li>
         <li>
           <t><strong>References.</strong> RFC 3864 is normative, since IANA

@@ -53,6 +53,20 @@ Checks:
      allowed. The companion's <reference anchor="AMMP"> must name the core's
      docName in its Internet-Draft seriesInfo. The core is renumbered by
      later edits, and nothing else would notice a stale citation.
+  9. Schema descriptions cite sections that exist. For every schema this
+     draft prints (a figure captioned schemas/...), every "description"
+     member, top-level or nested, is searched for section citations:
+     'AMMP, section "X"' cites the core, 'AMMP-PEER, section "X"' the
+     companion (drafts.CITATION_NAMES), and a bare 'section "X"' the draft
+     that prints the schema; 'sections "X" and "Y"' cites each name. Each
+     name must be the <name> of exactly one <section> of the draft cited
+     (appendices included): none means a stale citation, more than one
+     means a citation a reader cannot follow. A draft name outside
+     CITATION_NAMES fails, and so does a schema whose top-level description
+     does not begin its citations with the name of the draft that prints
+     it. Whether the cited section says what the description claims is a
+     matter for a reader; this check proves only that the reader can find
+     it. A draft with no citation name gets no check 9.
 
 Stdlib only.
 """
@@ -269,6 +283,77 @@ def check_core_citations(root: ET.Element, core_path: Path) -> list[str]:
     return errors
 
 
+CITATION = re.compile(
+    r'(?:\b([A-Z][A-Z0-9-]*), )?\bsections? '
+    r'("[^"]+"(?:(?:, |,? and |,? or )"[^"]+")*)')
+
+
+def section_names(root: ET.Element) -> dict[str, int]:
+    """Section <name> text, whitespace collapsed -> how many sections carry it."""
+    out: dict[str, int] = {}
+    for s in root.iter():
+        if _tag(s) != "section":
+            continue
+        n = next((c for c in s if _tag(c) == "name"), None)
+        if n is not None:
+            t = re.sub(r"\s+", " ", "".join(n.itertext())).strip()
+            out[t] = out.get(t, 0) + 1
+    return out
+
+
+def _descriptions(node, path="$"):
+    """Every "description" string in a schema, with a JSON-path-like location."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "description" and isinstance(v, str):
+                yield path, v
+            else:
+                yield from _descriptions(v, f"{path}.{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _descriptions(v, f"{path}[{i}]")
+
+
+def check_schema_citations(root: ET.Element, xml_path: Path) -> tuple[list[str], int]:
+    """Check 9: the section names this draft's printed schemas cite exist,
+    once, in the draft each citation names. Returns (errors, names resolved)."""
+    home = drafts.citation_name(xml_path)
+    if home is None:
+        return [], 0
+    names = {drafts.citation_name(d): section_names(ET.parse(d).getroot())
+             for d in drafts.DRAFTS if d.exists()}
+    errors: list[str] = []
+    resolved = 0
+    printed = [(e.text or "").strip() for e in root.iter()
+               if _tag(e) == "name" and (e.text or "").strip().startswith("schemas/")]
+    for src in printed:
+        doc = json.loads((REPO / src).read_text(encoding="utf-8"))
+        lead = None
+        for path, text in _descriptions(doc):
+            for m in CITATION.finditer(text):
+                cited = m.group(1)
+                if path == "$" and lead is None:
+                    lead = cited or ""
+                if cited is not None and cited not in names:
+                    errors.append(f"{src} {path}: cites unknown draft {cited!r} "
+                                  f"(known: {', '.join(sorted(names))})")
+                    continue
+                target = cited or home
+                for name in re.findall(r'"([^"]+)"', m.group(2)):
+                    count = names[target].get(name, 0)
+                    resolved += 1
+                    if count == 0:
+                        errors.append(f"{src} {path}: {target} has no section named {name!r}")
+                    elif count > 1:
+                        errors.append(f"{src} {path}: {target} has {count} sections named "
+                                      f"{name!r}; cite one a reader can find")
+        if lead != home:
+            errors.append(f"{src}: its description's first citation is "
+                          f"{(lead or 'none')!r}; a schema printed in {drafts.rel(xml_path)} "
+                          f"cites {home!r} first")
+    return errors, resolved
+
+
 def check_docname(root: ET.Element, expected: str) -> list[str]:
     docname = root.get("docName", "")
     if docname != expected:
@@ -380,13 +465,16 @@ def main(argv: list[str]) -> int:
     errors += check_no_system_entities(xml_text)
     errors += check_no_broken_references(xml_text)
     errors += check_examples(xml_path)
+    cite_errors, n_cited = check_schema_citations(root, xml_path)
+    errors += cite_errors
 
     n_checked = sum(
         1 for f in root.iter()
         if f.tag.split("}")[-1] == "figure"
         for c in f.iter() if c.tag.split("}")[-1] == "sourcecode" and c.get("type") == "json"
     )
-    print(f"check_render ({drafts.rel(xml_path)}): {n_checked} JSON sourcecode blocks inspected")
+    print(f"check_render ({drafts.rel(xml_path)}): {n_checked} JSON sourcecode blocks inspected, "
+          f"{n_cited} schema-description section citations resolved")
 
     if errors:
         print(f"check_render: {len(errors)} problem(s):")
@@ -397,6 +485,7 @@ def main(argv: list[str]) -> int:
     print("check_render: OK — every fixture/schema JSON block matches disk; "
           + ("roster counts match; " if args.roster else "")
           + ("section numbers for the core match it; " if args.core else "")
+          + "every schema-description section citation resolves; "
           + "docName pinned; no host paths or personal identifiers; no "
           "network-fetch entities.")
     return 0

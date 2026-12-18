@@ -100,7 +100,10 @@ make -C draft reproducible    # two text renders, byte-compared
   per `tools/drafts.py`, and every fixture belongs to exactly one draft), the
   pinned `docName`, and no host paths or personal identifiers. For the
   companion it also checks every section number it gives for the core against
-  the core's own numbering.
+  the core's own numbering. For each schema a draft prints, it checks that
+  every section the schema's description cites is the name of exactly one
+  section of the draft it cites (`AMMP` or `AMMP-PEER`, or, bare, the draft
+  that prints it).
 - `tools/check_coverage.py`: every RFC 2119 sentence in the protocol sections
   (Architecture through Versioning and Conformance in the core; the Peer
   Directory, the Fleet Roster and the peer-origin profile in the companion)

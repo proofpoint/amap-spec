@@ -865,11 +865,11 @@ note = "Presentation behaviour of the Connector."
 text = "It SHOULD convey that authenticated origin is not a warranty about content: peer content is authored by a peer and unscreened, and may paraphrase external mail ()."
 
 [[sentence]]
-id = "d96fd6ce61e0"
+id = "660b7cd28a20"
 section = "sec-peer-conformance"
-class = "fixture"
-fixtures = ["valid/peer-minimal.json", "valid/peer-result.json", "valid/peer-exposure-true.json"]
-text = "message.{in_reply_to, references, task_id, thread_id, sender_standing, provenance, verdict, sender_exposure, attachments}; in_reply_to is REQUIRED on a reply ()."
+class = "operational"
+note = "The table's summary of 0d5bd377d0d4 (sec-peer-corr): whether the placing Runtime resolved the key is ledger state, in the NOT-CHECKED docstring of fixtures/validate.py. The optional members it lists are shown by valid/peer-minimal.json, valid/peer-result.json and valid/peer-exposure-true.json."
+text = "message.{in_reply_to, references, task_id, thread_id, sender_standing, provenance, verdict, sender_exposure, attachments}; in_reply_to MUST be present if and only if the placing Runtime resolved it from its own ledger to a peer message id that it issued or placed ()."
 
 [[sentence]]
 id = "c2d64bfbdd73"
