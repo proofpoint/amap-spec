@@ -543,7 +543,7 @@ one, and between hosts it is <xref target="RFC5322"/> threading.</t>
             </tr>
             <tr>
               <td align="left"><tt>message.in_reply_to</tt> (Peer Notice)</td>
-              <td align="left">REQUIRED on a reply, and equal to the id being answered. A new task omits it.</td>
+              <td align="left">MUST be present if and only if the placing Runtime resolved it from its own ledger to a peer message id that it issued or placed, and is then equal to the id being answered. A new task omits it.</td>
             </tr>
             <tr>
               <td align="left"><tt>message.references[]</tt> (Peer Notice)</td>
@@ -3245,10 +3245,11 @@ location to Agents is described as the deployment's part
 stated; the key-retirement bound gives clock skew as the reason for F;
 Presentation names a verified statement as the other source of
 <tt>message.from</tt>; two bullets titled "Written whole and atomically" are
-titled for the ordering rule they state; and the summary of
-<tt>in_reply_to</tt> in <xref target="sec-peer-conformance"/> states the rule
-of <xref target="sec-peer-corr"/>, present if and only if the placing Runtime
-resolved it, where it had asked for the member on every reply.</t>
+titled for the ordering rule they state; and the summaries of
+<tt>in_reply_to</tt> in <xref target="sec-peer-conformance"/> and in the table
+of <xref target="sec-peer-corr"/> state that section's rule, present if and
+only if the placing Runtime resolved it, where they had asked for the member
+on every reply.</t>
         </li>
         <li>
           <t><strong>Schema descriptions.</strong> The schemas

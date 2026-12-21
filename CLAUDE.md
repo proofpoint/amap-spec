@@ -306,10 +306,10 @@ Changes enter this repo from both ends and the rules are not symmetric.
 **`draft/coverage.toml` is the guard, and its baseline is not an allowlist.**
 Every normative sentence in the protocol sections needs a class: fixture,
 operational or informative. The 128 sentences present at the switch were
-marked `baseline = true` and unclassified; 6 remain. Rewording a baseline
-sentence changes its hash, so the reworded sentence gets its real class. Working that list down is real
-progress. **Never add an unclassified entry** to silence a new-sentence
-failure: give the sentence its real class, which is the point of the gate.
+marked `baseline = true` and unclassified; every one has since been given
+its real class, so none remains. **Never add an unclassified entry** to
+silence a new-sentence failure: give the sentence its real class, which is
+the point of the gate.
 
 ## How a change propagates to implementers
 
@@ -366,8 +366,6 @@ for that class's behavioral obligations is not conformance.**
 Nothing is currently known-wrong. Known-open items — deliberate, tracked, and
 not defects:
 
-- **`draft/coverage.toml` has a 6-sentence unclassified baseline.**
-  Classifying each (fixture, operational, informative) is real progress.
 - **`fixtures/validate.py` and `fixtures/peer-signed/` code comments still cite
   `spec/contract.md` / `spec/peer-origin.md` section numbers.** They resolve,
   because the frozen files stay. (The schema descriptions were remapped to the

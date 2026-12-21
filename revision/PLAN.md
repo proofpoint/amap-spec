@@ -26,7 +26,7 @@ issue #49, is planned once the operator has decided #25 and #50.
 | 12 | Operational failure: restored filesystems, full disks, interrupted drains (#45) | 11 | operator | done |
 | 13 | Nested attachments and DNS exfiltration (#47) | 12 | operator | done |
 | 14 | How a Connector learns its own agent_id (#24) | 13 | operator | done |
-| 15 | Stage 1 leftovers | 14 | auto | todo |
+| 15 | Stage 1 leftovers | 14 | auto | done |
 
 Status is `todo` or `done`. A step inserted later takes a letter suffix (`07a`) so
 existing numbers never move. Only the operator adds a row or changes a Merge value.

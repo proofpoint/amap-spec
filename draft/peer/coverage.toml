@@ -193,11 +193,11 @@ note = "The content of a peer-routed Result is Runtime behaviour; reason_code is
 text = "MUST equal the peer message id, so that the sender learns it from its own Result. reason_code SHOULD be peer_routed, so that the sender can tell the lanes apart (an open vocabulary, )."
 
 [[sentence]]
-id = "d2996014c24d"
+id = "a0126050ff83"
 section = "sec-peer-corr"
 class = "operational"
-note = "Required by prose only, on a reply; valid/peer-result.json shows the shape."
-text = "REQUIRED on a reply, and equal to the id being answered."
+note = "The table's summary of 0d5bd377d0d4, which follows it in sec-peer-corr: whether the placing Runtime resolved the key is ledger state, listed in the NOT-CHECKED docstring of fixtures/validate.py. valid/peer-result.json shows a reply carrying it. Reworded in step 15 from d2996014c24d (\"REQUIRED on a reply\")."
+text = "MUST be present if and only if the placing Runtime resolved it from its own ledger to a peer message id that it issued or placed, and is then equal to the id being answered."
 
 [[sentence]]
 id = "2f2f87f64df3"

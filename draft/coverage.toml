@@ -4,58 +4,57 @@
 # the peer-origin profile are classified in draft/peer/coverage.toml.
 # Enforced by draft/tools/check_coverage.py, which documents the classes.
 #
-# The entries marked `baseline = true` are the migration baseline: the 128
-# sentences present when the draft XML became the canonical source
-# (2026-09-24), recorded but not yet reasoned about (115 remain at
+# The migration baseline was the 128 sentences present when the draft XML
+# became the canonical source (2026-09-24), recorded unclassified with
+# a `baseline` flag and not yet reasoned about. 115 remained at
 # draft-rapp-ammp-00, where every sentence the revision reworded was given its
-# real class; 101 remain after the -01 revision moved the Peer Directory's 12
-# to the companion, classified; 78 after the -01 rewrite of Volume Layout gave
-# each sentence it reworded its real class; 27 after the -01 rewrite of the
-# message sections classified every sentence in them; 6 after the -01 rewrite
-# of Versioning and Conformance did the same). Classify them — fixture,
-# operational or informative — as they are reviewed; that is how this file
-# earns its keep. Never add an unclassified entry: a new sentence gets its real
-# class when it lands.
+# real class; 101 after the -01 revision moved the Peer Directory's 12 to the
+# companion, classified; 78 after the -01 rewrite of Volume Layout gave each
+# sentence it reworded its real class; 27 after the -01 rewrite of the message
+# sections classified every sentence in them; 6 after the -01 rewrite of
+# Versioning and Conformance did the same; and none once the last six, in
+# Volume Layout, were classified. Never add an unclassified entry: a new
+# sentence gets its real class when it lands.
 [[sentence]]
 id = "1984d7dfd72d"
 section = "sec-4-1"
-class = "unclassified"
-baseline = true
+class = "operational"
+note = "Attribution is by the Namespace a request was found in, which is not a member of any document: valid/request-attachments.json and valid/request-reply.json carry agent_id and are valid in any Namespace. Check: place a request whose agent_id names another Agent in a Namespace and confirm a rejected Result there, and nothing sent as the other Agent. Classified in step 15."
 text = "A Runtime MUST reject a Submit Request whose agent_id, when present, does not match the Namespace it was found in, and MUST NOT use that member to attribute the request."
 
 [[sentence]]
 id = "fdb6c6a09de8"
 section = "sec-4-1"
-class = "unclassified"
-baseline = true
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: write-ordering and commit-sentinel atomicity (.tmp then rename). A .tmp entry is a directory entry, not a document. Check: leave a complete, valid request under a name ending in .tmp in outbound/, and a notice the same way in inbound/notices/, and confirm that neither is acted on nor surfaced (IMPLEMENTING.md section 7.1). Classified in step 15."
 text = "Readers MUST ignore *.tmp entries."
 
 [[sentence]]
 id = "147b9121c88b"
 section = "sec-4-1"
-class = "unclassified"
-baseline = true
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: single writer, single drainer per Namespace, an operational and deployment invariant. Check: start a second Runtime drain, and a second Connector writer, on one Namespace and confirm neither runs alongside the first (IMPLEMENTING.md section 4). Classified in step 15."
 text = "A Runtime MUST NOT run two concurrent drains of one Namespace, and a Connector MUST NOT run two concurrent writers into one."
 
 [[sentence]]
 id = "3f9ea9bb8815"
 section = "sec-4-1"
-class = "unclassified"
-baseline = true
+class = "operational"
+note = "Byte placement is sidecar existence, listed in the NOT-CHECKED docstring of fixtures/validate.py. The descriptor half (no content_ref or sha256 on a non-clean Descriptor) is classified fixture under sec-7-2 as 544119e67923. Check: deliver mail with an attachment the Runtime strips or quarantines and confirm that no bytes for its ordinal appear in the Namespace. Classified in step 15."
 text = "The Runtime MUST NOT place non-clean bytes in an Agent's Namespace. content_ref is the Runtime's access grant, present only for bytes it has published as clean ()."
 
 [[sentence]]
 id = "151ad7e8ac0c"
 section = "sec-4-2"
-class = "unclassified"
-baseline = true
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: connector tolerance of a read-only inbound tree; the prescribed check is in the Conformance section, as for bc8f8ab528a9. The MAY is a permission and adds nothing to check. Classified in step 15."
 text = "Where a deployment leaves inbound writable, the Connector MAY move or delete per the optional processed/ convention, but MUST NOT depend on the ability."
 
 [[sentence]]
 id = "e16428a415c0"
 section = "sec-4-2"
-class = "unclassified"
-baseline = true
+class = "operational"
+note = "Runtime retention over time is behaviour no document shows, and the retention age is deployment policy, as for 2ddec27c764a. Check: confirm the Runtime removes inbound artifacts only after a configured age, and on no signal from the Connector. Classified in step 15."
 text = "Absent a seam-visible consumption signal (), retention MUST be conservative and age-based."
 
 [[sentence]]
