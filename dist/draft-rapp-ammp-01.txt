@@ -1277,9 +1277,9 @@ Internet-Draft                    AMMP                      October 2026
 
    *  *agent_id* is a cross-check, never the source of attribution
       (Section 4.1).  A Connector learns it, and its Agent's address,
-      from its deployment's configuration (Section 9).  A Connector that
-      includes agent_id MUST NOT take it from a Notice, a message or
-      other content it received, and one that does not know it omits the
+      from its deployment's configuration.  A Connector that includes
+      agent_id MUST NOT take it from a Notice, a message or other
+      content it received, and one that does not know it omits the
       member.
 
 
@@ -1719,8 +1719,8 @@ Internet-Draft                    AMMP                      October 2026
       work correctly without it.
 
    *  The envelope is closed as an anti-secret-leak lint, catching a
-      provisioner that writes credential material to an Agent-readable
-      Volume; it is not a compatibility surface.
+      provisioner that writes credential material onto the Volume; it is
+      not a compatibility surface.
 
 10.  Versioning and Conformance
 

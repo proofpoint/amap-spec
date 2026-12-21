@@ -497,9 +497,10 @@ channel that does not depend on the Volume (section 7.2), and writes
 `accepted` or `rejected` once the provider's records have been checked. The
 draft allows the wait: it requires exactly one Result for each request the
 Runtime consumes, sets no deadline for it, and gives the Agent no signal
-that distinguishes "not yet" from "never". A message can then be lost, but
-the Runtime never sends it twice; an Agent that stops waiting and submits
-the message again under a new `req_id` can still cause a duplicate.
+that distinguishes "not yet" from "never". The Agent can wait a long time,
+but every Result it gets is true and the Runtime never sends the message
+twice; an Agent that stops waiting and submits the message again under a
+new `req_id` can still cause a duplicate.
 
 **At least once.** The Runtime hands the message off again, from the same
 staged copy, to the same recipients and with the same `message_id`. A
