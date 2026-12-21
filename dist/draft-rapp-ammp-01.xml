@@ -744,7 +744,8 @@ be mounted read-only.</t>
         <name>Volume layout (illustrative — not a fixture)</name>
         <sourcecode type="text"><![CDATA[
 <volume-root>/
-  identity.json           # runtime/provisioner: Binding Record
+  identity.json           # runtime/provisioner: Binding Record,
+                          #   outside every Namespace
   <agent-id>/
     outbound/
       req-<id>.json          # agent -> runtime: Submit Request
@@ -1003,7 +1004,11 @@ restored from an older copy.</t>
           </li>
           <li>
             <t><strong><tt>agent_id</tt></strong> is a cross-check, never the source of
-attribution (<xref target="sec-4-1"/>).</t>
+attribution (<xref target="sec-4-1"/>). A Connector learns it, and its
+Agent's address, from its deployment's configuration (<xref target="sec-9"/>).
+A Connector that includes <tt>agent_id</tt> MUST NOT take it from a Notice, a
+message or other content it received, and one that does not know it omits
+the member.</t>
           </li>
           <li>
             <t><strong><tt>in_reply_to</tt></strong> names the inbound work this request
@@ -1335,9 +1340,14 @@ onto a known task does not inherit the task's standing.</t>
     </section>
     <section anchor="sec-9">
       <name>Binding Record</name>
-      <t>The Binding Record, <tt>identity.json</tt> at the Volume root (not in a
-Namespace), is written by the Runtime or a provisioner and names the mailbox
-the Volume is bound to. Its normative shape is <xref target="app-e"/>.</t>
+      <t>The Binding Record, <tt>identity.json</tt>, is written by the Runtime
+or a provisioner at the Volume root, outside every Namespace and so beyond any
+Connector's reach (<xref target="sec-4"/>). It records the mailbox the
+Volume is bound to, for the operator and the provisioner to check; since it
+names one Agent, it is meaningful only on a Volume that serves one Agent.
+A Connector learns its Agent's <tt>agent_id</tt> and address as
+<xref target="sec-5-1"/> says. Its normative shape is
+<xref target="app-e"/>.</t>
       <figure anchor="fx-identity-basic-src">
         <name>fixtures/valid/identity-basic.json</name>
         <sourcecode type="json" name="identity-basic.json"><![CDATA[
@@ -1353,9 +1363,8 @@ the Volume is bound to. Its normative shape is <xref target="app-e"/>.</t>
         <name>Field semantics and obligations</name>
         <ul spacing="normal">
           <li>
-            <t><strong>Informational, not authoritative.</strong> A compromised Agent can
-edit or delete the file. This record grants nothing, and a Runtime MUST NOT consult it for
-enforcement.</t>
+            <t><strong>Informational, not authoritative.</strong> This record
+grants nothing, and a Runtime MUST NOT consult it for enforcement.</t>
           </li>
           <li>
             <t><strong>Consumers MUST tolerate its absence</strong>, and <strong>MUST treat its contents as
@@ -1641,8 +1650,8 @@ written.</t>
         <t>Attribution is the Namespace a file arrived in, never an identifier
 inside it (<xref target="sec-4-1"/>): a compromised Agent can write any
 <tt>agent_id</tt> it likes, and the mount, not the member, stops it naming
-another Agent. The Binding Record, on an Agent-writable Volume, is likewise
-untrusted and grants nothing (<xref target="sec-9-1"/>).</t>
+another Agent. The Binding Record is likewise untrusted and grants nothing
+(<xref target="sec-9-1"/>).</t>
       </section>
       <section anchor="sec-11-6">
         <name>Untrusted content</name>
@@ -2417,12 +2426,11 @@ NOTE: '\' line wrapping per RFC 8792
   "title": "binding-record",
   "description": "runtime/provisioner -> volume root: identity.json\
     , the mailbox<->volume binding record. AMMP, section \"Binding R\
-    ecord\". INFORMATIONAL, NOT AUTHORITATIVE: the volume is agent-w\
-    ritable, so a consumer MUST treat contents as untrusted data an\
-    d MUST tolerate the file's absence. Unlike the other runtime-aut\
-    hored documents, this schema is closed (section \"Versioning\") \
-    — its closure is an anti-secret-leak lint, not a compatibility s\
-    urface.",
+    ecord\". INFORMATIONAL, NOT AUTHORITATIVE: a consumer MUST trea\
+    t contents as untrusted data and MUST tolerate the file's absenc\
+    e. Unlike the other runtime-authored documents, this schema is c\
+    losed (section \"Versioning\") — its closure is an anti-secret-l\
+    eak lint, not a compatibility surface.",
   "type": "object",
   "required": ["agent_id", "address", "provisioned_ts"],
   "additionalProperties": false,
@@ -2598,8 +2606,9 @@ header section the Runtime terminated (<xref target="sec-5-1"/>).</t>
           <t>What an implementation does with a valid document: the
 untrusted-content posture and the presentation obligations
 (<xref target="sec-7-1"/>), <tt>task_id</tt> as correlation rather than
-authorization (<xref target="sec-8"/>), and never taking verified identity from
-a mail <tt>message.from</tt>.</t>
+authorization (<xref target="sec-8"/>), never taking verified identity from
+a mail <tt>message.from</tt>, and never taking a Connector's <tt>agent_id</tt>
+from content it received (<xref target="sec-5-1"/>).</t>
         </li>
       </ul>
     </section>
@@ -2692,10 +2701,10 @@ error — recorded here so that it is not rediscovered from scratch.</t>
       <t>AMMP was specified and implemented before it came to the IETF,
 under a contract versioned from 1.0.0 to 3.1.0 separately from the wire
 version (<xref target="sec-10-1"/>); draft-rapp-ammp-00 corresponds to
-3.1.0. That history, which gives the reasons for several rules here,
+3.1.0. That history, with the reasons for several rules,
 is in the Historical Background appendix of draft-rapp-ammp-00, the frozen
-contract text (<tt>spec/contract.md</tt>) and the repository's version
-control history at <eref target="https://github.com/proofpoint/amap-spec"/>.
+contract text (<tt>spec/contract.md</tt>) and the repository's
+history at <eref target="https://github.com/proofpoint/amap-spec"/>.
 None of the changes below alters the wire: <tt>contract_version</tt> is still
 <tt>"2"</tt>.</t>
       <ul spacing="normal">
@@ -2709,8 +2718,8 @@ profile is unaffected.</t>
         </li>
         <li>
           <t><strong>Requirements state properties, not mechanism.</strong>
-Reviewers found the -00 too long, much of it detail that a second
-implementation does not need to interoperate. Each requirement now
+Reviewers found the -00 too long, much of it detail that interoperation
+does not need. Each requirement now
 states what interoperability or safety needs, and any means achieving it
 conforms. <xref target="sec-4"/> states what a Runtime's writes and reads in a
 Namespace achieve (no symbolic link followed, no special file blocked on, a
@@ -2718,7 +2727,8 @@ created file always new, bounded reads) instead of system calls, and no longer p
 instance or how writers sharing a tree keep notice identifiers distinct.
 Sections <xref format="counter" target="sec-5"/> to
 <xref format="counter" target="sec-9"/> state only what a schema cannot.
-<xref target="sec-10"/> and <xref target="sec-11"/> no longer repeat
+Sections <xref format="counter" target="sec-10"/> and
+<xref format="counter" target="sec-11"/> no longer repeat
 earlier requirements: Security Considerations describes each
 threat and names the section that counters it. <xref target="AMMP-IMPL"/>
 describes the mechanism, without requirements.</t>
@@ -2743,7 +2753,7 @@ validating the documents the implementation emits and every obligation of
 Sections <xref format="counter" target="sec-4"/> to
 <xref format="counter" target="sec-9"/> that no validator can observe.
 <xref target="app-h"/> keeps what a claim needs; its table of fixture names,
-which the filename prefixes already determine, is gone.</t>
+which the filename prefixes determine, is gone.</t>
         </li>
         <li>
           <t><strong>Framing and scope.</strong> <xref target="sec-3-3"/> and the
@@ -2756,17 +2766,19 @@ carries no execution semantics.</t>
         </li>
         <li>
           <t><strong>Definitions and examples.</strong> <xref target="sec-2"/>
-defines every timestamp as an <xref target="RFC3339"/> date-time, and every
-timestamp in the conformance fixtures is one. Sections
+defines every timestamp as an <xref target="RFC3339"/> date-time, and the
+fixtures follow it. Sections
 <xref format="counter" target="sec-5"/> to
 <xref format="counter" target="sec-7"/> show conformance fixtures instead of
 hand-written examples, so the suite checks every example.</t>
         </li>
         <li>
-          <t><strong>Two gaps closed.</strong> The -00 did not say how an
+          <t><strong>Three gaps closed.</strong> The -00 did not say how an
 attached message with its own attachments is published
-(<xref target="sec-7-2"/>), or that Agent-chosen names can leak data through
-the DNS (<xref target="sec-11-7"/>).</t>
+(<xref target="sec-7-2"/>), that Agent-chosen names can leak data through the
+DNS (<xref target="sec-11-7"/>), or where a Connector, which cannot read the
+Binding Record, learns its <tt>agent_id</tt> and address
+(<xref target="sec-5-1"/>).</t>
         </li>
         <li>
           <t><strong>References.</strong> JSON Schema 2020-12 is cited as the JSON

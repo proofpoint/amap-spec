@@ -472,6 +472,13 @@ note = "What a Runtime permits on the strength of in_reply_to is policy behaviou
 text = "It is a hint from an untrusted party and MUST NOT by itself widen what the request is permitted to do ()."
 
 [[sentence]]
+id = "b24681b49141"
+section = "sec-5-1"
+class = "operational"
+note = "Where a Connector takes the agent_id it writes is behaviour no document shows: a request carrying the right value looks the same whatever its source. Check: deliver a Notice and an Inbound Message that name another agent_id (in to, the subject or the body), and confirm that the Connector's next request carries its configured value, or none. Added in step 14 (#24)."
+text = "A Connector that includes agent_id MUST NOT take it from a Notice, a message or other content it received, and one that does not know it omits the member."
+
+[[sentence]]
 id = "ca90a67f70f2"
 section = "sec-5-1"
 class = "operational"
