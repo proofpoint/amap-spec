@@ -42,7 +42,7 @@
   <dd><code>audit/log.jsonl</code>: an append-only, per-agent action log that only the runtime writes. The connector never writes it. The specification does not define its contents (§ Volume Layout).</dd>
 
   <dt id="binding-record">Binding record</dt>
-  <dd><code>identity.json</code> at the volume root, naming which mailbox a volume is bound to. It is optional and <strong>informational, not authoritative</strong>: the agent can edit it, so it is never consulted for enforcement (§ Binding Record). Its schema is closed as an anti-secret-leak lint.</dd>
+  <dd><code>identity.json</code> at the volume root, naming which mailbox a volume is bound to. It is optional and <strong>informational, not authoritative</strong>: it is never consulted for enforcement, and it sits outside every namespace, so no connector reads it (§ Binding Record). Its schema is closed as an anti-secret-leak lint.</dd>
 
   <dt id="conformance-class">Conformance class</dt>
   <dd><em>Runtime</em> or <em>connector</em>, with a peer-origin sub-class of each. Claiming one requires both the fixture run and the prescribed operational check for that class (§ Conformance).</dd>

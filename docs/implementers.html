@@ -131,7 +131,7 @@
   </tbody>
 </table>
 </div>
-<p>The binding record is closed for a different reason from the submit-request. Its closure catches a credential written into the file by mistake: the <code>imap_password</code> fixture tests exactly that. It is not a compatibility surface. The record is also <strong>informational, not authoritative</strong>. The agent can edit it, so it is never consulted for enforcement (§ Binding Record).</p>
+<p>The binding record is closed for a different reason from the submit-request. Its closure catches a credential written into the file by mistake: the <code>imap_password</code> fixture tests exactly that. It is not a compatibility surface. The record is also <strong>informational, not authoritative</strong>: it is never consulted for enforcement (§ Binding Record). It sits outside every namespace, so a connector learns its agent's <code>agent_id</code> and address from its deployment's configuration, never from mail it received (§ Outbound: Submit Request).</p>
 <p>One trap to avoid: <code>to</code> is a property of the <em>spooled inbound message</em>, not of the deliver-notice's <code>message</code> object. Because the notice envelope is open, code that reads <code>message.to</code> off a notice will not be caught by the schema. The recipient list lives on the spool document (§ Inbound).</p>
 
 <h2>Outbound: the submit-request and its result</h2>
