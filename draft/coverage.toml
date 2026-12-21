@@ -373,11 +373,11 @@ note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: ingest by c
 text = "Before validating, evaluating policy on, or composing from any Agent-authored artifact — req-<id>.json and every Sidecar ordinal — the Runtime MUST copy the bytes into Staging and MUST perform every check, including size and sha256 verification, and all composition on that copy alone."
 
 [[sentence]]
-id = "f80abbe1823d"
+id = "6d31265f67de"
 section = "sec-4-1"
 class = "operational"
-note = "Tree rules: how a consumer derives class and keys state, and how writers mint, are behaviour; per-tree content_ref confinement for the peer tree is also pinned by invalid/peer-attachment-ref-index-mismatch.json."
-text = "Every Runtime-owned inbound-class tree is an origin class: a consumer MUST derive the class of a document from the tree it was read from, and MUST NOT derive it from any member of the document. notice_id uniqueness is per tree; where a tree has more than one writer, each MUST mint so that a collision between writers is negligible, and a consumer keying state across trees MUST include the tree in that key. content_ref resolves only within the notices/ directory of the tree the enclosing document was read from."
+note = "Tree rules: how a consumer derives class and keys state, and how writers mint, are behaviour, and uniqueness across a restore of a tree from an older copy is state no document can show; per-tree content_ref confinement for the peer tree is also pinned by invalid/peer-attachment-ref-index-mismatch.json. Step 12 added the restore (IMPLEMENTING.md section 5.2)."
+text = "Every Runtime-owned inbound-class tree is an origin class: a consumer MUST derive the class of a document from the tree it was read from, and MUST NOT derive it from any member of the document. notice_id uniqueness is per tree, for the life of the tree, including after it is restored from an older copy; where a tree has more than one writer, each MUST mint so that a collision between writers is negligible, and a consumer keying state across trees MUST include the tree in that key. content_ref resolves only within the notices/ directory of the tree the enclosing document was read from."
 
 [[sentence]]
 id = "d5c40828447a"
@@ -458,11 +458,11 @@ note = "Reworded for draft-rapp-ammp-01 (step 08): the closed-direction rational
 text = "The envelope is closed at every level: a Runtime MUST reject a request carrying a member the schema does not define ()."
 
 [[sentence]]
-id = "cb720990a0c6"
+id = "82169b416424"
 section = "sec-5-1"
 class = "operational"
-note = "Non-reuse is state across the life of a Namespace; one document cannot show it. The schema pins only the character set. Reworded for draft-rapp-ammp-01 (step 08): the derivation formula and \"monotonic\" left the draft (IMPLEMENTING.md section 5.1)."
-text = "req_id MUST NOT be reused for the life of the Namespace's outbound/ tree."
+note = "Non-reuse is state across the life of a Namespace, including across a restore of its outbound/ tree from an older copy; one document cannot show it. The schema pins only the character set. Reworded for draft-rapp-ammp-01: step 08 removed the derivation formula and \"monotonic\", and step 12 added the restore (IMPLEMENTING.md section 5.1)."
+text = "req_id MUST NOT be reused for the life of the Namespace's outbound/ tree, including after that tree is restored from an older copy."
 
 [[sentence]]
 id = "560e8812bb2c"
