@@ -1266,7 +1266,13 @@ and is not verified by the Runtime.</t>
 Runtime-sanitized display string. An attachment is any part carrying
 <tt>Content-Disposition: attachment</tt> <xref target="RFC2183"/>, or any named or
 non-inline part, inline images and <tt>multipart/related</tt> parts included
-(<xref target="RFC2045"/>, <xref target="RFC2046"/>). The declared
+(<xref target="RFC2045"/>, <xref target="RFC2046"/>). An attachment that is
+itself a message (<tt>message/rfc822</tt>) and carries attachments of its own
+is published, at the Runtime's choice, either as one opaque Descriptor of that
+<tt>media_type</tt> or flattened into a Descriptor for each attachment it
+encloses and none for itself, so a Connector that finds a
+<tt>message/rfc822</tt> Descriptor knows that the attachments inside it are
+not listed separately. The declared
 <tt>media_type</tt> is display-only: the Runtime sniffs the bytes, and the
 sniffed type governs its policy.</t>
       </section>
@@ -1669,6 +1675,12 @@ The narrow addr-spec profile removes the forms (display names, lists, quoted
 local parts, comments, IP literals, folding whitespace) on which two parsers
 can disagree about whether an address matches the allowlist; the cost is that
 some legitimate <xref target="RFC5322"/> addresses cannot be expressed.</t>
+        <t>Recipient policy does not cover the DNS: a name the Agent chooses,
+such as a recipient's domain or a host in a link in the body, reaches the name
+servers for that name as soon as anything resolves it, which a Runtime's
+address check or a content scanner can do before any recipient-policy decision
+is made, so the name itself can carry data out by a channel outside this
+protocol's boundary.</t>
         <t>Any Agent-authored string that is composed into a header field can
 attempt to introduce a header boundary with CR, LF, or NUL. A document can reach
 composition by a path that bypassed schema validation, which is why the
@@ -2677,30 +2689,29 @@ error — recorded here so that it is not rediscovered from scratch.</t>
     <section anchor="app-history" removeInRFC="true">
       <name>Changes since draft-rapp-ammp-00</name>
       <t><em>(Informative.)</em></t>
-      <t>AMMP was specified and implemented before it was brought to the IETF.
-Its contract was versioned on its own scale, from 1.0.0 to 3.1.0, separately
-from the wire version (<xref target="sec-10-1"/>), and draft-rapp-ammp-00
-corresponds to contract 3.1.0. That history, with the reasons it gives for
-several rules in this document, is in the Historical Background appendix of
-draft-rapp-ammp-00, in the frozen contract text (<tt>spec/contract.md</tt>)
-and in the version control history of the repository at
-<eref target="https://github.com/proofpoint/amap-spec"/>. This appendix lists
-what has changed since draft-rapp-ammp-00. None of it changes the wire:
-<tt>contract_version</tt> is still <tt>"2"</tt>.</t>
+      <t>AMMP was specified and implemented before it came to the IETF,
+under a contract versioned from 1.0.0 to 3.1.0 separately from the wire
+version (<xref target="sec-10-1"/>); draft-rapp-ammp-00 corresponds to
+3.1.0. That history, which gives the reasons for several rules here,
+is in the Historical Background appendix of draft-rapp-ammp-00, the frozen
+contract text (<tt>spec/contract.md</tt>) and the repository's version
+control history at <eref target="https://github.com/proofpoint/amap-spec"/>.
+None of the changes below alters the wire: <tt>contract_version</tt> is still
+<tt>"2"</tt>.</t>
       <ul spacing="normal">
         <li>
           <t><strong>The peer lane is a companion document.</strong> The
 peer-origin profile, the Peer Directory and the Fleet Roster moved to
 <xref target="AMMP-PEER"/>, with their schemas, conformance requirements and
 cases, security considerations and header-field registrations. This document
-keeps the Volume rules a profile builds on, so an implementation that does not
-support the profile is unaffected.</t>
+keeps the Volume rules a profile builds on, so an implementation without the
+profile is unaffected.</t>
         </li>
         <li>
           <t><strong>Requirements state properties, not mechanism.</strong>
-Reviewers found the -00 too long, and much of it was detail a second
+Reviewers found the -00 too long, much of it detail that a second
 implementation does not need to interoperate. Each requirement now
-states what interoperability or safety needs, and any means that achieves it
+states what interoperability or safety needs, and any means achieving it
 conforms. <xref target="sec-4"/> states what a Runtime's writes and reads in a
 Namespace achieve (no symbolic link followed, no special file blocked on, a
 created file always new, bounded reads) instead of system calls, and no longer prescribes how each side keeps to a single
@@ -2718,9 +2729,9 @@ reused for the life of a Namespace's <tt>outbound/</tt> tree, and a
 <tt>notice_id</tt> is unique for the life of its tree, both including after
 a restore from an older copy, which can lack identifiers already used. A
 <tt>req_id</tt> need not be
-monotonic, and the formula that derived it from the directory contents is
-gone, because any value that is never reused interoperates; the
-Submit-Request Schema (<xref target="app-a"/>) says the same. Rejecting or
+monotonic, and the formula deriving it from the directory is gone, since
+any value never reused interoperates; the Submit-Request Schema
+(<xref target="app-a"/>) agrees. Rejecting or
 stripping CR, LF and NUL now applies to each Agent-authored string composed
 into a header field, with <tt>body_text</tt> placed only after the header
 section the Runtime terminated, since a plain-text body carries line
@@ -2737,7 +2748,7 @@ which the filename prefixes already determine, is gone.</t>
         <li>
           <t><strong>Framing and scope.</strong> <xref target="sec-3-3"/> and the
 Introduction say the Volume is a trust boundary and not a queue, and why
-ingest is by copy. The Non-goals now also exclude what readers had taken to
+ingest is by copy. The Non-goals now also exclude what readers took to
 be in scope: high-throughput queueing, several writers or drainers,
 object-store backends, streaming, mailbox folders, backup coordination,
 journaling, and dependence on file timestamps. They also say a message
@@ -2749,8 +2760,13 @@ defines every timestamp as an <xref target="RFC3339"/> date-time, and every
 timestamp in the conformance fixtures is one. Sections
 <xref format="counter" target="sec-5"/> to
 <xref format="counter" target="sec-7"/> show conformance fixtures instead of
-hand-written examples, so the suite checks every example in this
-document.</t>
+hand-written examples, so the suite checks every example.</t>
+        </li>
+        <li>
+          <t><strong>Two gaps closed.</strong> The -00 did not say how an
+attached message with its own attachments is published
+(<xref target="sec-7-2"/>), or that Agent-chosen names can leak data through
+the DNS (<xref target="sec-11-7"/>).</t>
         </li>
         <li>
           <t><strong>References.</strong> JSON Schema 2020-12 is cited as the JSON
