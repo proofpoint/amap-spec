@@ -1,10 +1,12 @@
-# draft-rapp-ammp-01: Stage 1 plan
+# draft-rapp-ammp-01: the plan
 
 The plan `/step` runs. The design is `revision/DESIGN.md`; read it first. Each step
 below is a brief: what must be true when the step is done. How to do it is the
 planner's job, written to `revision/steps/NN-<slug>.md`.
 
-Stage 2 and Stage 3 (issue #49) are planned after Stage 1 is promoted to `main`.
+Stage 1 (steps 01 to 11) was promoted to `main` in #66. Stage 2 (steps 12 to 15)
+adds what review asked for without changing the wire. Stage 3, the wire cutover in
+issue #49, is planned once the operator has decided #25 and #50.
 
 ## Status
 
@@ -21,6 +23,10 @@ Stage 2 and Stage 3 (issue #49) are planned after Stage 1 is promoted to `main`.
 | 09 | Interop rewrite: Versioning and Conformance, Security Considerations | 08 | operator | done |
 | 10 | Non-goals (#48), #31, references (#30), editorial pass (#36) | 09, 04 | operator | done |
 | 11 | Schema descriptions cite the right draft, and a gate keeps them right | 10 | auto | done |
+| 12 | Operational failure: restored filesystems, full disks, interrupted drains (#45) | 11 | operator | done |
+| 13 | Nested attachments and DNS exfiltration (#47) | 12 | operator | done |
+| 14 | How a Connector learns its own agent_id (#24) | 13 | operator | done |
+| 15 | Stage 1 leftovers | 14 | auto | done |
 
 Status is `todo` or `done`. A step inserted later takes a letter suffix (`07a`) so
 existing numbers never move. Only the operator adds a row or changes a Merge value.
@@ -279,6 +285,108 @@ timestamp fixtures are removed.
 
 ---
 
+## Stage 2: additions from review (no wire change)
+
+Every Stage 1 convention holds. In addition:
+
+- **No wire change.** No schema keyword changes, and no fixture changes its result.
+  No file moves to a different path on the Volume. A step that finds it needs any
+  of these stops and puts it to the operator; the change belongs in Stage 3.
+- **Length.** The core stays at most 24,000 words (D1). Its changes appendix stays
+  at most 600 words: a step that adds an entry tightens others to make room.
+- **New guidance goes into `IMPLEMENTING.md`'s existing sections where one fits**
+  (5.1 for identifiers, 7 for operational failure). A section's "Nothing here
+  yet" is replaced when the section gets content.
+
+## Step 12: Operational failure: restored filesystems, full disks, interrupted drains (#45)
+
+**Goal.** Under the interop test, one #45 item is draft text: a `req_id` is
+never reused, including after the Namespace's `outbound/` tree is restored
+from an older copy. Section "Outbound: Submit Request" says so. It names the
+property and leaves the mechanism to the guide. The peer-origin profile's rule
+for a restored replay store is the precedent. The rest of #45 is guidance in
+`IMPLEMENTING.md`:
+
+- **Restore:** §5.1 explains why `max(pending, processed, results) + 1` goes
+  backwards after a restore. It gives ways to avoid that, for example a
+  high-water mark kept outside the restored tree.
+- **Operational failure:** §7 covers four things:
+  - a full disk or an exhausted quota, for each class, so that nothing is
+    published partially and the failure is surfaced;
+  - per-Namespace quotas against an Agent that fills a shared Volume;
+  - who removes stale `.tmp` entries, and when;
+  - a Runtime that sends and then stops before writing the Result: the
+    at-most-once and at-least-once choices, and how to avoid a duplicate send.
+
+**Acceptance.** The `req_id` sentence covers a restore. It has its ledger row
+and a real coverage class. Every #45 item is either in the draft or in
+`IMPLEMENTING.md` §5.1 or §7. §7 no longer says "Nothing else here yet". No
+Deletion-rights row is added. The gate passes.
+
+## Step 13: Nested attachments and DNS exfiltration (#47)
+
+**Goal.** Two sentences.
+- **Nested attachments.** One sentence in the inbound attachment text says what a
+  Runtime may do with an attachment that is itself a message
+  (`message/rfc822`) carrying attachments of its own. The Runtime either
+  publishes it as one opaque attachment or flattens it into the Descriptor list.
+  The sentence says how a Connector can tell which. It uses the Descriptor
+  members that exist today.
+- **DNS.** Security Considerations says, in one sentence, that an Agent-chosen
+  name reaches the DNS (a recipient domain, a link in a body) before any
+  recipient-policy decision is made. It is an exfiltration channel outside the
+  protocol's boundary.
+
+**Acceptance.** Each sentence adds an RFC 2119 keyword only if it passes the
+interop test; any keyword gets a ledger row and a coverage class. The gate
+passes. #47 can be closed against the step's pull request.
+
+## Step 14: How a Connector learns its own agent_id (#24)
+
+**Goal.** The draft contradicts itself today:
+- Volume Layout gives a Connector access "only within its own `<agent-id>/`".
+- The Binding Record sits at the Volume root.
+- Section "Binding Record" says the record exists partly so that a Connector
+  can surface the Agent's own address.
+
+After this step, a reader knows how a Connector learns its `agent_id` and
+address, and the draft says it once. The planner sets out the options for the
+operator before implementing. The options include:
+- Volume Layout grants read-only access to `identity.json` at the root;
+- the values come from deployment configuration;
+- `identity.json` moves into the Namespace. That is a path change, so it is
+  Stage 3.
+
+Whichever is chosen, section "Outbound: Submit Request" says where a Connector
+that includes `agent_id` takes it from: never from content it received. A
+Connector that does not know it omits the member.
+
+**Acceptance.** Volume Layout and "Binding Record" agree. The rule for
+`agent_id`'s source has a ledger row and a coverage class. If the operator
+chooses the path change, this step records that and makes no draft change;
+the move is added to Stage 3. The gate passes.
+
+## Step 15: Stage 1 leftovers
+
+**Goal.** The small items Stage 1 left:
+- **The companion's Correlation and Replies table:** its `in_reply_to` row
+  (`d2996014c24d`) says "REQUIRED on a reply". It is brought into line with
+  the if-and-only-if rule that follows it, as step 11 did for the conformance
+  table.
+- **WORKFLOWS.md:** the gate paragraph lost an "and," in step 11 and is
+  repaired.
+- **Coverage:** the 6 unclassified baseline sentences in `draft/coverage.toml`
+  (Volume Layout) each get a real class, where the sentence's text supports
+  one.
+
+The four sentences that bind "the deployment" are not in scope: the operator
+left them in step 10.
+
+**Acceptance.** The gate passes, and the baseline count in CLAUDE.md,
+WORKFLOWS.md and `draft/README.md` follows `check_coverage`. Each changed
+normative sentence has a ledger row. A sentence left unclassified says why in
+its coverage note.
+
 ## At promotion to `main`
 
 Not a step. When the operator promotes `rev-01` to `main`, one PR, merged by the
@@ -290,3 +398,5 @@ operator, also:
   keeping the rule that it is never cited as a requirement.
 
 Sandboxes pick up a new mount at their next launch.
+
+Done for Stage 1 in #66. A later promotion needs only the merge.

@@ -108,10 +108,9 @@ make -C draft reproducible    # two text renders, byte-compared
   (Architecture through Versioning and Conformance in the core; the Peer
   Directory, the Fleet Roster and the peer-origin profile in the companion)
   has a class in its draft's `coverage.toml` (fixture, operational, informative). The 128 sentences
-  present at the switch were an unclassified **baseline**; 6 of the 91 now
-  in the core's scope are still unclassified. Classify them as you review
-  them, and never add a new unclassified entry. `--emit` prints stubs for new
-  sentences. The companion has its own `peer/coverage.toml`, which holds the
+  present at the switch were an unclassified **baseline**; every one has
+  since been classified. Never add a new unclassified entry. `--emit` prints
+  stubs for new sentences. The companion has its own `peer/coverage.toml`, which holds the
   sentences of the Peer Directory, the Fleet Roster and the peer-origin
   profile; the check refuses a baseline entry there.
 - `fixtures/validate.py`: the conformance suite.

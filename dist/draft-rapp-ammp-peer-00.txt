@@ -742,9 +742,12 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
     |                           | tell the lanes apart (an open       |
     |                           | vocabulary, Section 6.1 of [AMMP]). |
     +---------------------------+-------------------------------------+
-    | message.in_reply_to (Peer | REQUIRED on a reply, and equal to   |
-    | Notice)                   | the id being answered.  A new task  |
-    |                           | omits it.                           |
+    | message.in_reply_to (Peer | MUST be present if and only if the  |
+    | Notice)                   | placing Runtime resolved it from    |
+    |                           | its own ledger to a peer message id |
+    |                           | that it issued or placed, and is    |
+    |                           | then equal to the id being          |
+    |                           | answered.  A new task omits it.     |
     +---------------------------+-------------------------------------+
     | message.references[]      | Multi-step threads, as in mail.     |
     | (Peer Notice)             |                                     |
@@ -773,11 +776,8 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    for it, are conformant.  This document does not fix the window's
    length; it requires only that the window exists and is configured.
 
-   *An unresolved reply key is refused, not stripped.* A reply key
-   (in_reply_to, or else draft.reply_to_message_id) that the Runtime
-   cannot resolve from its own ledger MUST produce a rejected Result
-   with reason_code unresolved_reply.  A Runtime MUST NOT strip the key
-   and route the message on draft.to as a new peer message.  A key that
+
+
 
 
 
@@ -786,6 +786,11 @@ Rapp & Adams              Expires 24 April 2027                [Page 14]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+   *An unresolved reply key is refused, not stripped.* A reply key
+   (in_reply_to, or else draft.reply_to_message_id) that the Runtime
+   cannot resolve from its own ledger MUST produce a rejected Result
+   with reason_code unresolved_reply.  A Runtime MUST NOT strip the key
+   and route the message on draft.to as a new peer message.  A key that
    resolves but whose reverse edge is not permitted (no declared edge,
    or an expired window) MUST likewise produce a rejected Result
    (reason_code peer_reply_window_expired, or the Runtime's own code),
@@ -830,11 +835,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    NOT quote or forward any text from the receiving Connector's outcome
    file.
 
-   The Runtime is never an allowed peer sender, so this keeps it out of
-   every Connector's peer policy.  The mail tree's untrusted-content
-   posture is the right one for "your message did not arrive".  And the
-   outcome file is text written by the receiver, so forwarding it would
-
 
 
 Rapp & Adams              Expires 24 April 2027                [Page 15]
@@ -842,6 +842,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 15]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+   The Runtime is never an allowed peer sender, so this keeps it out of
+   every Connector's peer policy.  The mail tree's untrusted-content
+   posture is the right one for "your message did not arrive".  And the
+   outcome file is text written by the receiver, so forwarding it would
    let one Agent put prose in front of another under the Runtime's name.
    A component holding peer write authority that writes inbound/ is the
    one direction Section 5.3 permits.  The peer message id appears in a
@@ -883,10 +887,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    bind to what it publishes, and v is the path for evolution.  The
    schema states the shapes.  The following rules, which JSON Schema
    cannot express, are also part of the statement:
-
-
-
-
 
 
 
@@ -3496,10 +3496,10 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       key-retirement bound gives clock skew as the reason for F;
       Presentation names a verified statement as the other source of
       message.from; two bullets titled "Written whole and atomically"
-      are titled for the ordering rule they state; and the summary of
-      in_reply_to in Section 6 states the rule of Section 5.5, present
-      if and only if the placing Runtime resolved it, where it had asked
-      for the member on every reply.
+      are titled for the ordering rule they state; and the summaries of
+      in_reply_to in Section 6 and in the table of Section 5.5 state
+      that section's rule, present if and only if the placing Runtime
+      resolved it, where they had asked for the member on every reply.
 
    *  *Schema descriptions.* The schemas (Appendix A, Appendix B,
       Appendix C) cite this document's sections as this document's,
