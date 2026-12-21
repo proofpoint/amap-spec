@@ -212,16 +212,15 @@ make -C draft normdiff BASE=origin/main
   comparison can't see: it is how the missing directory schema was found.
 - `tools/check_render.py`: the same equality re-derived from the XML, plus the
   roster counts (each draft counts the fixtures whose prefix it owns, and
-  every fixture belongs to exactly one draft), the pinned draft name, no host
-  paths or personal identifiers, for the companion, that every section
+  every fixture belongs to exactly one draft); the pinned draft name; no host
+  paths or personal identifiers; for the companion, that every section
   number it gives for the core is the number the core gives that section;
   and that every section a schema description cites exists, once, in the
   draft it names.
 - `tools/check_coverage.py`: every normative sentence in the protocol sections
   is classified. The 128 sentences present at the switch were recorded as an
-  unclassified baseline; 6 of the 91 now in the core's scope are still
-  unclassified, and working them down is the backlog. The companion has no
-  baseline, and the check refuses one there.
+  unclassified baseline; every one has since been given its real class. The
+  companion has no baseline, and the check refuses one there.
 - `tools/normdiff.py`: the normative diff, for the reviewer.
 - `fixtures/validate.py`: the conformance gate itself.
 
