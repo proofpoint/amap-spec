@@ -495,20 +495,16 @@ no recorded answer. The provider may or may not have accepted the message.
 **At most once.** The Runtime does not hand the message off again. If the
 provider can say whether it accepted the message, for example by looking it
 up by its `message_id`, the Runtime asks and writes the Result that follows.
-If it cannot find out, it writes no Result yet. `accepted` would be untrue,
-and `rejected` would tell the Agent that nothing was sent. So would
-`queued_for_human`: the draft pairs that outcome with a request the Runtime
-does not send, so a Connector reads it as "not sent", and a person who
-approves it can send the message twice. Instead the Runtime leaves the
-request where it is, reports the unconfirmed send to its operator by a
-channel that does not depend on the Volume (section 7.2), and writes
-`accepted` or `rejected` once the provider's records have been checked. The
-draft allows the wait: it requires exactly one Result for each request the
-Runtime consumes, sets no deadline for it, and gives the Agent no signal
-that distinguishes "not yet" from "never". The Agent can wait a long time,
-but every Result it gets is true and the Runtime never sends the message
-twice; an Agent that stops waiting and submits the message again under a
-new `req_id` can still cause a duplicate.
+If it cannot find out, it writes `possibly_sent`, naming the recipients and
+the `message_id` of the hand-off, and reports the unconfirmed send to its
+operator by a channel that does not depend on the Volume (section 7.2).
+`accepted` would be untrue, and `rejected` or `queued_for_human` would tell
+the Agent that nothing was sent; a person who approved a held request could
+then send the message twice. How long the Runtime tries to find out first is
+its own choice: the draft sets no deadline for a Result, and an Agent cannot
+tell "not yet" from "never" while it waits. Once `possibly_sent` is written,
+the Runtime never hands that message off again, so a duplicate can come only
+from a new submission under a new `req_id`, which the outcome warns against.
 
 **At least once.** The Runtime hands the message off again, from the same
 staged copy, to the same recipients and with the same `message_id`. A
@@ -516,7 +512,9 @@ provider that suppresses duplicates, by an idempotency key or by
 `Message-ID`, then delivers it once; the key comes from the record, not from
 the `req_id` alone (section 5.1). Otherwise some recipients can receive two
 copies: receiving mail systems do not reliably discard a repeated
-`Message-ID`. A message can then be sent twice, but it is never lost.
+`Message-ID`. A message can then be sent twice, but it is never lost. If the
+provider never answers and the Runtime stops retrying, it writes
+`possibly_sent`, as above.
 
 Which is right depends on the deployment: where a lost message costs more
 than a duplicate, at least once; where a duplicate would do harm, at most

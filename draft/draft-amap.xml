@@ -326,12 +326,6 @@ question.</t>
 vocabularies.</t>
           </li>
           <li>
-            <t><strong>The name of the <tt>attestation</tt> member.</strong> In this
-document it is the identity stamp a runtime applied to an outbound message
-(<xref target="sec-6-1"/>). In IETF usage, attestation usually means remote
-attestation of platform state, and the member may need another name.</t>
-          </li>
-          <li>
             <t><strong>Internationalized addresses.</strong> Addresses are restricted to a
 narrow ASCII addr-spec (<xref target="sec-5-1"/>), and internationalized
 addresses are out of scope for now.</t>
@@ -712,7 +706,8 @@ specifies only the Agent boundary.</t>
 component fails or never answers (<xref target="sec-6-1"/>);</t>
           </li>
           <li>
-            <t><tt>accepted</tt> only once the provider has accepted the message for relay
+            <t><tt>accepted</tt> only once the provider has accepted the message for relay,
+and <tt>possibly_sent</tt> when the Runtime cannot establish whether it did
 (<xref target="sec-6-1"/>);</t>
           </li>
           <li>
@@ -1097,6 +1092,15 @@ closed vocabulary (<xref target="sec-10-1"/>). <tt>accepted</tt> means the
 provider accepted the message for relay, nothing more. <strong>Any policy miss — allowlist, rate limit, DLP hold, halt — MUST produce
 <tt>queued_for_human</tt>.</strong> A Runtime MUST NOT send such a request, and MUST NOT
 drop it without a Result.</t>
+            <t><tt>possibly_sent</tt> means that the Runtime handed the message to the
+provider, or began to, and cannot establish whether the provider accepted it:
+some or all of <tt>recipients</tt> may receive it, and submitting it again may
+deliver it twice. A Result for a message whose acceptance the Runtime cannot
+establish MUST be <tt>possibly_sent</tt>, never <tt>accepted</tt>,
+<tt>rejected</tt> or <tt>queued_for_human</tt>, and the Runtime MUST NOT then
+hand that message to the provider again. Such a Result carries the
+<tt>recipients</tt> and the <tt>message_id</tt> the Runtime used, by which a
+person can find out what happened.</t>
           </li>
           <li>
             <t><strong><tt>reason_code</tt></strong> names the policy path that produced the
@@ -1113,9 +1117,13 @@ and MUST NOT infer the <tt>outcome</tt> from any code.</t>
           <li>
             <t><tt>recipients</tt> is the set the Runtime transmitted to, and
 <tt>message_id</tt> the <xref target="RFC5322"/> message identifier it
-assigned. <tt>attestation</tt> is the identity stamp the Runtime applied: a
-<tt>self-stamp</tt> cannot be verified by a stranger, a <tt>verifiable</tt>
-one can. A Connector surfaces it and does not verify it.</t>
+assigned. <tt>stamp</tt>, on an <tt>accepted</tt> or
+<tt>possibly_sent</tt> Result, reports how the Runtime marked the message as
+one an Agent submitted: <tt>principal</tt> is the address it named as the
+party the Agent acts for, and <tt>runtime</tt> the identifier it named for
+itself as the Runtime that released the message. In this document a stamp is
+not a proof: it reports what the Runtime applied, and nothing in it is signed.
+A Connector surfaces it and does not verify it.</t>
           </li>
           <li>
             <t><strong><tt>attachments[]</tt></strong> holds one diagnostic entry per
@@ -1507,7 +1515,7 @@ normative.</t>
               <td align="left">
                 <tt>contract_version, req_id, outcome</tt></td>
               <td align="left">
-                <tt>detail, reason_code, ts, recipients, message_id, job_id, attestation</tt> (requires <tt>form</tt>; <tt>token</tt> and <tt>claims</tt> optional), <tt>attachments[]</tt> (items require <tt>index, outcome</tt>)</td>
+                <tt>detail, reason_code, ts, recipients, message_id, job_id, stamp</tt> (requires <tt>principal, runtime</tt>), <tt>attachments[]</tt> (items require <tt>index, outcome</tt>)</td>
             </tr>
             <tr>
               <td align="left">
@@ -2198,7 +2206,8 @@ NOTE: '\' line wrapping per RFC 8792
     "req_id": { "type": "string", "minLength": 1 },
     "outcome": {
       "type": "string",
-      "enum": ["accepted", "queued_for_human", "rejected"]
+      "enum": ["accepted", "possibly_sent", "queued_for_human", "rej\
+    ected"]
     },
     "detail": { "type": ["string", "null"] },
     "reason_code": { "type": "string", "minLength": 1 },
@@ -2206,14 +2215,12 @@ NOTE: '\' line wrapping per RFC 8792
     "recipients": { "type": "array", "items": { "type": "string" } },
     "message_id": { "type": ["string", "null"] },
     "job_id": { "type": ["string", "null"] },
-    "attestation": {
+    "stamp": {
       "type": "object",
-      "required": ["form"],
+      "required": ["principal", "runtime"],
       "properties": {
-        "form":   { "type": "string", "enum": ["self-stamp", "verifi\
-    able"] },
-        "token":  { "type": "string", "minLength": 1 },
-        "claims": { "type": "object" }
+        "principal": { "type": "string", "minLength": 1 },
+        "runtime":   { "type": "string", "minLength": 1 }
       }
     },
     "attachments": {
@@ -2229,6 +2236,15 @@ NOTE: '\' line wrapping per RFC 8792
           "detail":  { "type": ["string", "null"] }
         }
       }
+    }
+  },
+  "if": { "required": ["outcome"], "properties": { "outcome": { "con\
+    st": "possibly_sent" } } },
+  "then": {
+    "required": ["recipients", "message_id"],
+    "properties": {
+      "recipients": { "minItems": 1 },
+      "message_id": { "type": "string", "minLength": 1 }
     }
   }
 }
@@ -2520,8 +2536,8 @@ the list of what a green run does not prove.)</em></t>
       <t>The suite is the golden documents under <tt>fixtures/valid/</tt> and
 <tt>fixtures/invalid/</tt>, and a validator, <tt>fixtures/validate.py</tt>.
 This document's part of the suite contains
-<strong>65 fixtures — 24 valid and 41 invalid</strong>; the fixtures of the
-companion document <xref target="AMMP-PEER"/> make up the rest of the 129.</t>
+<strong>68 fixtures — 25 valid and 43 invalid</strong>; the fixtures of the
+companion document <xref target="AMMP-PEER"/> make up the rest of the 132.</t>
       <t><strong>Running it.</strong> <tt>python3 fixtures/validate.py</tt> takes
 no arguments and needs no counterpart, network, or dependency. It exits 0 if
 and only if every fixture under <tt>valid/</tt> passes and every fixture under
@@ -2797,6 +2813,12 @@ expired Internet-Draft; RFC 8792 is informative.</t>
 characters (<xref target="sec-4-1"/>), so that every file name built from it
 fits in 255 octets; the -00 set no limit. The schemas that carry them say
 so.</t>
+            </li>
+            <li>
+              <t>In the Result, <tt>stamp</tt> replaces <tt>attestation</tt>,
+which IETF readers take to mean remote attestation, and
+<tt>possibly_sent</tt> reports a send the Runtime cannot confirm
+(<xref target="sec-6-1"/>).</t>
             </li>
           </ul>
         </li>

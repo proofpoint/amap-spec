@@ -29,7 +29,7 @@ operator's decisions for it are D11 to D14 in `revision/DESIGN.md`.
 | 14 | How a Connector learns its own agent_id (#24) | 13 | operator | done |
 | 15 | Stage 1 leftovers | 14 | auto | done |
 | 16 | Bound identifier lengths (#46) | 15 | operator | done |
-| 17 | The Result: rename `attestation`, add an outcome for a send that may have happened (#28, #71) | 15 | operator | todo |
+| 17 | The Result: rename `attestation`, add an outcome for a send that may have happened (#28, #71) | 15 | operator | done |
 | 18 | Agent origin on outgoing mail (#41) | 17 | operator | todo |
 | 19 | The peer statement and Control Notice as compact JWS (#50) | 15 | operator | todo |
 | 20 | Rename the `AMAP-Peer-*` header fields; Permanent registration (#26, #29) | 19 | auto | todo |
@@ -410,7 +410,7 @@ break (D5, D11). Every Stage 1 convention holds. In addition:
 - **No compatibility path.** The old shapes (the `k=; s=; b=` field, the
   `AMAP-Peer-*` names, `attestation`) are not accepted alongside the new ones.
 - **Length.** The core stays at most 24,000 words (D1). Its changes appendix
-  may grow to 700 words for Stage 3. The core's Stage 3 changes share one entry
+  may grow to 800 words for Stage 3 (700 until step 17). The core's Stage 3 changes share one entry
   for the wire changes, which step 16 creates and steps 17, 18 and 21 extend; the
   earlier entries are not tightened to make room.
 - **No network.** References are written from what the plan states; a step that

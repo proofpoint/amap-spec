@@ -3,8 +3,9 @@
   "req_id": "00000001",
   "outcome": "accepted",
   "x_injected": "surprise",
-  "attestation": {
-    "form": "self-stamp",
-    "x_attestation_injected": "also surprise"
+  "stamp": {
+    "principal": "owner@example.com",
+    "runtime": "relay.example.com",
+    "x_stamp_injected": "also surprise"
   }
 }

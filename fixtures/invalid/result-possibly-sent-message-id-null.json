@@ -1,0 +1,10 @@
+{
+  "contract_version": "2",
+  "req_id": "00000020",
+  "outcome": "possibly_sent",
+  "detail": "provider connection lost during hand-off; acceptance not established",
+  "ts": "2026-07-20T04:09:00Z",
+  "recipients": ["owner@example.com"],
+  "message_id": null,
+  "job_id": null
+}
