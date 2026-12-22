@@ -521,6 +521,13 @@ note = "Enforced by the named post-check _check_result_attachment_index_binding 
 text = "Each entry's index MUST equal its own position in the array ()."
 
 [[sentence]]
+id = "6b891c4f085b"
+section = "sec-6-1"
+class = "operational"
+note = "Whether the Runtime could establish the provider's acceptance, and whether it handed the message off again, is not visible in any document; valid/result-possibly-sent.json shows only the shape."
+text = "A Result for a message whose acceptance the Runtime cannot establish MUST be possibly_sent, never accepted, rejected or queued_for_human, and the Runtime MUST NOT then hand that message to the provider again."
+
+[[sentence]]
 id = "4abe3d6008ac"
 section = "sec-7"
 class = "operational"
