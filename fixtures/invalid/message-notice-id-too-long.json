@@ -1,0 +1,17 @@
+{
+  "contract_version": "2",
+  "notice_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+  "id": "42",
+  "date": "Mon, 20 Jul 2026 04:00:00 +0000",
+  "from": "Alex Doe <owner@example.com>",
+  "to": "agent@example.org",
+  "subject": "status?",
+  "body_text": "hey, how's the run going",
+  "attachments": [
+    { "filename": "report.pdf", "media_type": "application/pdf",
+      "size_bytes": 48213,
+      "sha256": "04c22051bc3f76bc44b952d9fdd3e59214662e7b3fd8a84b89de09352aeb2264",
+      "disposition": "clean",
+      "content_ref": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0.attachments/0" }
+  ]
+}

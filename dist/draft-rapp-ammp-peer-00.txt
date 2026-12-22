@@ -123,7 +123,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
      D.1.  Invalid Peer Notice — a deliver-kind document under the
            peer tree . . . . . . . . . . . . . . . . . . . . . . . .  58
    Appendix E.  Conformance Suite  . . . . . . . . . . . . . . . . .  58
-   Appendix F.  Changes  . . . . . . . . . . . . . . . . . . . . . .  62
+   Appendix F.  Changes  . . . . . . . . . . . . . . . . . . . . . .  63
    Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  63
 
 1.  Introduction
@@ -2281,8 +2281,8 @@ Appendix A.  Peer-Origin Profile Schemas
        ge"],
      "properties": {
        "contract_version": { "const": "2" },
-       "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A\
-       -Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+       "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
+       , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
        "ts": { "type": "string", "minLength": 1 },
        "kind": { "const": "peer" },
        "message": {
@@ -3230,8 +3230,8 @@ Appendix E.  Conformance Suite
    This document's fixtures are part of the conformance suite of
    Appendix G of [AMMP], and the same validator checks them.
 
-   This document's part of the suite contains *62 fixtures — 21 valid
-   and 41 invalid*.
+   This document's part of the suite contains *64 fixtures — 22 valid
+   and 42 invalid*.
 
    +========================================+==========================+
    |fixture                                 |schema                    |
@@ -3259,6 +3259,8 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    |valid/peer-exposure-true.json           |peer-notice.schema.json   |
    +----------------------------------------+--------------------------+
    |valid/peer-minimal.json                 |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |valid/peer-notice-id-max-length.json    |peer-notice.schema.json   |
    +----------------------------------------+--------------------------+
    |valid/peer-result.json                  |peer-notice.schema.json   |
    +----------------------------------------+--------------------------+
@@ -3296,8 +3298,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    |invalid/peer-attachment-ref-index-      |peer-notice.schema.json   |
    |mismatch.json                           |                          |
    +----------------------------------------+--------------------------+
-   |invalid/peer-exposure-missing-asserted- |peer-notice.schema.json   |
-   |by.json                                 |                          |
 
 
 
@@ -3306,6 +3306,8 @@ Rapp & Adams              Expires 24 April 2027                [Page 59]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+   |invalid/peer-exposure-missing-asserted- |peer-notice.schema.json   |
+   |by.json                                 |                          |
    +----------------------------------------+--------------------------+
    |invalid/peer-exposure-true-missing-last-|peer-notice.schema.json   |
    |ts.json                                 |                          |
@@ -3321,6 +3323,8 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    |invalid/peer-mailbox-inbox.json         |peer-notice.schema.json   |
    +----------------------------------------+--------------------------+
    |invalid/peer-message-id-encoded.json    |peer-notice.schema.json   |
+   +----------------------------------------+--------------------------+
+   |invalid/peer-notice-id-too-long.json    |peer-notice.schema.json   |
    +----------------------------------------+--------------------------+
    |invalid/peer-notice-id-trailing-        |peer-notice.schema.json   |
    |newline.json                            |                          |
@@ -3350,10 +3354,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    +----------------------------------------+--------------------------+
    |invalid/statement-digest-uppercase.json |peer-statement.schema.json|
    +----------------------------------------+--------------------------+
-   |invalid/statement-exposure-date-free-   |peer-statement.schema.json|
-   |text.json                               |                          |
-   +----------------------------------------+--------------------------+
-   |invalid/statement-exposure-unknown-     |peer-statement.schema.json|
 
 
 
@@ -3362,6 +3362,10 @@ Rapp & Adams              Expires 24 April 2027                [Page 60]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+   |invalid/statement-exposure-date-free-   |peer-statement.schema.json|
+   |text.json                               |                          |
+   +----------------------------------------+--------------------------+
+   |invalid/statement-exposure-unknown-     |peer-statement.schema.json|
    |member.json                             |                          |
    +----------------------------------------+--------------------------+
    |invalid/statement-from-display-name.json|peer-statement.schema.json|
@@ -3405,10 +3409,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    all of which a Runtime + peer-origin implementation that verifies
    peer traffic from other hosts MUST pass (Section 6):
 
-   *  rfc8032-vectors.json: the test vectors of Section 7.1 of [RFC8032]
-      (TEST 1 to 3), and negative vectors for the verification policy of
-      Section 5.6.7, each marked for rejection either at verification or
-      at configuration, which are two separate gates;
 
 
 
@@ -3417,6 +3417,11 @@ Rapp & Adams              Expires 24 April 2027                [Page 61]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   *  rfc8032-vectors.json: the test vectors of Section 7.1 of [RFC8032]
+      (TEST 1 to 3), and negative vectors for the verification policy of
+      Section 5.6.7, each marked for rejection either at verification or
+      at configuration, which are two separate gates;
 
    *  mime/: 10 raw messages, and the candidate the selection rule of
       Section 5.6.2 makes of each, reduced by a byte-exact splitter;
@@ -3462,17 +3467,16 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       Notices across restarts; the closing of admission when H is lost;
       and the protection of the signing key (Section 5.6).
 
-Appendix F.  Changes
-
-   This section is to be removed before publishing as an RFC.
-
-
 
 
 Rapp & Adams              Expires 24 April 2027                [Page 62]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+Appendix F.  Changes
+
+   This section is to be removed before publishing as an RFC.
 
    _(Informative.)_
 
@@ -3501,6 +3505,10 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       that section's rule, present if and only if the placing Runtime
       resolved it, where they had asked for the member on every reply.
 
+   *  *Identifier length.* A Peer Notice's notice_id is at most 64
+      characters, as Section 4.1 of [AMMP] now requires of every
+      notice_id, and the peer-notice schema (Appendix A) says so.
+
    *  *Schema descriptions.* The schemas (Appendix A, Appendix B,
       Appendix C) cite this document's sections as this document's,
       where they had cited [AMMP] for sections that moved here.
@@ -3514,6 +3522,14 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 Authors' Addresses
 
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 63]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    Daniel Rapp
    Proofpoint, Inc.
    Email: drapp@proofpoint.com
@@ -3525,4 +3541,44 @@ Authors' Addresses
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 63]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 64]

@@ -23,7 +23,7 @@ control-* -> peer-control (v3.1.0, peer-origin profile, "Control Notices": the s
 runtime-to-runtime control notice, CLOSED at every level).
 
 Supported schema keywords (hand-rolled subset, all standard JSON Schema so a
-full validator would agree): type, const, enum, minLength, pattern, minItems,
+full validator would agree): type, const, enum, minLength, maxLength, pattern, minItems,
 minimum, items, required, properties, additionalProperties, allOf, and a
 single if/then pair (no else). Plus two non-schema post-checks, neither
 expressible in standard JSON Schema, enforced as small named functions
@@ -247,6 +247,8 @@ def validate(value, schema, path="$", errs=None):
     if isinstance(value, str):
         if "minLength" in schema and len(value) < schema["minLength"]:
             errs.append(f"{path}: shorter than minLength {schema['minLength']}")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            errs.append(f"{path}: longer than maxLength {schema['maxLength']}")
         if "pattern" in schema and not _pattern_compile(schema["pattern"]).search(value):
             errs.append(f"{path}: {value!r} fails pattern {schema['pattern']}")
 

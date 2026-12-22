@@ -788,7 +788,10 @@ concurrent writers into one. Behavior under violation is unspecified
 (<xref target="sec-11-4"/>).</t>
         <t><strong>Filename identifiers are the authority for paths.</strong> An identifier taken
 from a file's <em>contents</em> MUST NOT determine a write path. The Runtime derives identifiers
-from the validated filename, on a restricted character set.</t>
+from the validated filename, on a restricted character set. A
+<tt>req_id</tt> or <tt>notice_id</tt> MUST be at most 64 characters long, so
+that every name this layout builds from it, a <tt>.tmp</tt> sibling included,
+fits in a file name of 255 octets.</t>
         <t><strong>Write-side path discipline.</strong> Every write, rename, directory
 creation, or archive move a Runtime makes into or within a Namespace MUST
 reach the object the Runtime resolved from the Namespace root, following no
@@ -2095,6 +2098,7 @@ NOTE: '\' line wrapping per RFC 8792
     "req_id": {
       "type": "string",
       "minLength": 1,
+      "maxLength": 64,
       "description": "never reused for the life of the Namespace's o\
     utbound/ tree; filename-safe (path authority is the filename, no\
     t this field — the filename-authority-for-paths obligation of se\
@@ -2260,8 +2264,8 @@ NOTE: '\' line wrapping per RFC 8792
     ge"],
   "properties": {
     "contract_version": { "const": "2" },
-    "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A\
-    -Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+    "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
+    , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "ts": { "type": "string", "minLength": 1 },
     "kind": { "const": "deliver" },
     "message": {
@@ -2366,8 +2370,8 @@ NOTE: '\' line wrapping per RFC 8792
   "required": ["contract_version", "notice_id", "body_text"],
   "properties": {
     "contract_version": { "const": "2" },
-    "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A\
-    -Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+    "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
+    , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "body_text": { "type": "string" },
     "id": { "type": "string" },
     "date": { "type": "string" },
@@ -2516,8 +2520,8 @@ the list of what a green run does not prove.)</em></t>
       <t>The suite is the golden documents under <tt>fixtures/valid/</tt> and
 <tt>fixtures/invalid/</tt>, and a validator, <tt>fixtures/validate.py</tt>.
 This document's part of the suite contains
-<strong>59 fixtures — 21 valid and 38 invalid</strong>; the fixtures of the
-companion document <xref target="AMMP-PEER"/> make up the rest of the 121.</t>
+<strong>65 fixtures — 24 valid and 41 invalid</strong>; the fixtures of the
+companion document <xref target="AMMP-PEER"/> make up the rest of the 129.</t>
       <t><strong>Running it.</strong> <tt>python3 fixtures/validate.py</tt> takes
 no arguments and needs no counterpart, network, or dependency. It exits 0 if
 and only if every fixture under <tt>valid/</tt> passes and every fixture under
@@ -2705,7 +2709,7 @@ version (<xref target="sec-10-1"/>); draft-rapp-ammp-00 corresponds to
 is in the Historical Background appendix of draft-rapp-ammp-00, the frozen
 contract text (<tt>spec/contract.md</tt>) and the repository's
 history at <eref target="https://github.com/proofpoint/amap-spec"/>.
-None of the changes below alters the wire: <tt>contract_version</tt> is still
+Only the last entry below alters the wire; <tt>contract_version</tt> is still
 <tt>"2"</tt>.</t>
       <ul spacing="normal">
         <li>
@@ -2784,6 +2788,17 @@ Binding Record, learns its <tt>agent_id</tt> and address
           <t><strong>References.</strong> JSON Schema 2020-12 is cited as the JSON
 Schema project publishes it, Core and Validation together, rather than as an
 expired Internet-Draft; RFC 8792 is informative.</t>
+        </li>
+        <li>
+          <t><strong>Wire changes.</strong></t>
+          <ul spacing="normal">
+            <li>
+              <t>A <tt>req_id</tt> or <tt>notice_id</tt> is at most 64
+characters (<xref target="sec-4-1"/>), so that every file name built from it
+fits in 255 octets; the -00 set no limit. The schemas that carry them say
+so.</t>
+            </li>
+          </ul>
         </li>
       </ul>
     </section>

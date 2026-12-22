@@ -332,8 +332,9 @@ restore of a Namespace from an older copy is covered in section 5.1.
 ### 7.1 Atomic publication and stale .tmp entries
 
 *Serves:* core draft, "Volume Layout", "Obligations": "All writes are
-atomic", "Single writer, single drainer" and "Commit sentinel"; "Volume
-Layout", "Deletion rights".
+atomic", "Single writer, single drainer", "Filename identifiers are the
+authority for paths" and "Commit sentinel"; "Volume Layout", "Deletion
+rights".
 
 Every artifact is published by writing a `.tmp` sibling in the same
 directory and renaming it into place (`renameat`, or `os.replace` in
@@ -377,6 +378,13 @@ The Agent can create `.tmp` entries too, including in `outbound/results/`.
 One planted at the name the Runtime is about to create makes the create fail
 (section 2.1). A Runtime that gives its `.tmp` files unpredictable names, or
 takes a fresh name after a failed create, is not stalled by it.
+
+**Names within the file-name limit.** The draft limits a `req_id` and a
+`notice_id` to 64 characters. The longest name the layout builds from one
+is a request's Sidecar directory, `req-<id>.attachments`: 80 octets at that
+limit, or 84 with a `.tmp` suffix. A file name of 255 octets, the limit of
+common filesystems, then leaves 171 octets for whatever a writer adds to
+its `.tmp` names, such as a random part or a writer prefix.
 
 ### 7.2 A full disk or an exhausted quota
 
@@ -626,9 +634,9 @@ outside the pattern, which would be unnecessary. The failure is a compile
 error, never a silent acceptance.
 
 `fixtures/validate.py` implements only the keywords these schemas use:
-`type`, `const`, `enum`, `minLength`, `pattern`, `minItems`, `minimum`,
-`items`, `required`, `properties`, `additionalProperties`, `allOf`, and a
-single `if`/`then` pair. All of them are standard JSON Schema 2020-12, so a
+`type`, `const`, `enum`, `minLength`, `maxLength`, `pattern`, `minItems`,
+`minimum`, `items`, `required`, `properties`, `additionalProperties`,
+`allOf`, and a single `if`/`then` pair. All of them are standard JSON Schema 2020-12, so a
 full validator gives the same results.
 
 ## 11. Minting task_id

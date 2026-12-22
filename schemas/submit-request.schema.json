@@ -11,6 +11,7 @@
     "req_id": {
       "type": "string",
       "minLength": 1,
+      "maxLength": 64,
       "description": "never reused for the life of the Namespace's outbound/ tree; filename-safe (path authority is the filename, not this field — the filename-authority-for-paths obligation of section \"Obligations\").",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
     },
