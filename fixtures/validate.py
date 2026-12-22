@@ -108,6 +108,13 @@ validator can see:
     string it composes into a header field, and places body_text after the
     header section it terminated — a runtime-side obligation, not something
     this document-level gate re-checks.
+  - the stamp on outgoing mail (the draft's "Outbound: Submit Request", "The
+    Stamp"): exactly one Agent-of and one AMMP-Mediated-By on each message
+    handed to the provider, the principal taken from runtime configuration,
+    both covered by a DKIM signature of the runtime's domain, and `stamp` in
+    the accepted or possibly_sent result for such a message: properties of a
+    mail message and of runtime configuration, which no document validator
+    sees.
   - peer-origin profile (v3.1.0; the draft's "The Peer-Origin Profile
     (Optional)", formerly spec/peer-origin.md, now frozen) — all operational,
     none visible to a document validator:

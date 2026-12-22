@@ -116,7 +116,9 @@ which actions are allowed.
 - **Not a mail transport.** It neither defines nor replaces SMTP or IMAP, and
   composes with provider-side infrastructure rather than displacing it. The
   AMMP interface is between a runtime and its agent connector, not between
-  the mail systems of two companies.
+  the mail systems of two companies. Its one mark on outgoing mail is the
+  stamp: header fields that tell a recipient an agent wrote the message and
+  which runtime released it.
 - **Not an agent-to-agent RPC.** It is not a replacement for direct
   agent-interaction protocols such as A2A. AMMP governs an agent's access to
   email; it does not define a remote task-execution protocol. Email-based

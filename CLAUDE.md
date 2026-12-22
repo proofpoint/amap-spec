@@ -372,6 +372,11 @@ not defects:
   draft's section names for draft-rapp-ammp-00, then named AMAP.)
 - **CI changes are proposed, not applied.** `.github/workflows/` is read-only
   from agent sessions, so a workflow change is handed to the operator to apply.
+- **The core cites draft-chuang-agent-attribution-header-fields normatively**
+  (D13, step 18) for `Agent-of`: an individual, Independent-stream draft,
+  intended Experimental. That is a downward reference, so the core cannot be
+  published before it, and `Agent-of` has no IANA registration yet. Tracked,
+  not a defect.
 
 Cleared on `rev-01` (step 17): the Result's `attestation`, which IETF readers
 take for RATS remote attestation (RFC 9334), is renamed `stamp` (#28).

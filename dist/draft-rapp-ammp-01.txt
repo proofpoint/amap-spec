@@ -31,7 +31,8 @@ Abstract
    document shapes for submit requests, results, deliver notices,
    spooled message bodies, and an optional binding record; the
    correlation and versioning rules, including a direction-aware
-   unknown-member tolerance rule; and two conformance classes.  An
+   unknown-member tolerance rule; the header fields with which a runtime
+   marks mail an agent submitted; and two conformance classes.  An
    optional profile, specified in a companion document, gives agent-to-
    agent traffic within one principal its own tree.
 
@@ -49,7 +50,6 @@ About This Draft
 Discussion Venues
 
    This note is to be removed before publishing as an RFC.
-
 
 
 
@@ -103,9 +103,9 @@ Table of Contents
      1.4.  Design goals  . . . . . . . . . . . . . . . . . . . . . .   6
      1.5.  Non-goals . . . . . . . . . . . . . . . . . . . . . . . .   7
      1.6.  Why This Work Is Brought to the IETF  . . . . . . . . . .   8
-   2.  Conventions and Terminology . . . . . . . . . . . . . . . . .   9
+   2.  Conventions and Terminology . . . . . . . . . . . . . . . . .  10
      2.1.  Terminology . . . . . . . . . . . . . . . . . . . . . . .  10
-   3.  Architecture and Trust Model  . . . . . . . . . . . . . . . .  12
+   3.  Architecture and Trust Model  . . . . . . . . . . . . . . . .  13
 
 
 
@@ -114,54 +114,54 @@ Rapp & Adams              Expires 24 April 2027                 [Page 2]
 Internet-Draft                    AMMP                      October 2026
 
 
-     3.1.  Actors  . . . . . . . . . . . . . . . . . . . . . . . . .  12
-     3.2.  The load-bearing invariant  . . . . . . . . . . . . . . .  13
+     3.1.  Actors  . . . . . . . . . . . . . . . . . . . . . . . . .  13
+     3.2.  The load-bearing invariant  . . . . . . . . . . . . . . .  14
      3.3.  Why a filesystem namespace  . . . . . . . . . . . . . . .  14
      3.4.  Relationship to Other Agent Protocols (Informative) . . .  15
      3.5.  Runtimes Built from Several Components (Informative)  . .  16
    4.  Volume Layout . . . . . . . . . . . . . . . . . . . . . . . .  17
-     4.1.  Obligations . . . . . . . . . . . . . . . . . . . . . . .  17
-     4.2.  Deletion rights . . . . . . . . . . . . . . . . . . . . .  20
-   5.  Outbound: Submit Request  . . . . . . . . . . . . . . . . . .  22
-     5.1.  Field semantics and obligations . . . . . . . . . . . . .  23
-   6.  Outbound: Result  . . . . . . . . . . . . . . . . . . . . . .  24
-     6.1.  Field semantics and obligations . . . . . . . . . . . . .  25
-   7.  Inbound: Deliver Notice and Inbound Message . . . . . . . . .  26
-     7.1.  Field semantics and obligations . . . . . . . . . . . . .  27
-     7.2.  Inbound attachment Descriptors  . . . . . . . . . . . . .  29
-     7.3.  The Inbound Message (body spool)  . . . . . . . . . . . .  30
-   8.  Task Correlation  . . . . . . . . . . . . . . . . . . . . . .  30
-   9.  Binding Record  . . . . . . . . . . . . . . . . . . . . . . .  31
-     9.1.  Field semantics and obligations . . . . . . . . . . . . .  31
-   10. Versioning and Conformance  . . . . . . . . . . . . . . . . .  31
-     10.1.  Versioning . . . . . . . . . . . . . . . . . . . . . . .  32
-     10.2.  Required versus optional . . . . . . . . . . . . . . . .  33
-     10.3.  Conformance  . . . . . . . . . . . . . . . . . . . . . .  34
-   11. Security Considerations . . . . . . . . . . . . . . . . . . .  36
-     11.1.  Path authority and traversal . . . . . . . . . . . . . .  36
-     11.2.  Symlinks, descriptors, and open discipline . . . . . . .  36
-     11.3.  Time-of-check to time-of-use, and ingest by copy . . . .  37
-     11.4.  Concurrency  . . . . . . . . . . . . . . . . . . . . . .  37
-     11.5.  Attribution spoofing . . . . . . . . . . . . . . . . . .  37
-     11.6.  Untrusted content  . . . . . . . . . . . . . . . . . . .  37
-     11.7.  Recipient policy and header injection  . . . . . . . . .  38
-     11.8.  The outbound digest is not a trust boundary  . . . . . .  38
-     11.9.  Confirmation-oracle avoidance  . . . . . . . . . . . . .  38
-     11.10. Byte-absence and artifact-absence as the access gate . .  39
+     4.1.  Obligations . . . . . . . . . . . . . . . . . . . . . . .  18
+     4.2.  Deletion rights . . . . . . . . . . . . . . . . . . . . .  21
+   5.  Outbound: Submit Request  . . . . . . . . . . . . . . . . . .  23
+     5.1.  Field semantics and obligations . . . . . . . . . . . . .  24
+     5.2.  The Stamp . . . . . . . . . . . . . . . . . . . . . . . .  25
+   6.  Outbound: Result  . . . . . . . . . . . . . . . . . . . . . .  26
+     6.1.  Field semantics and obligations . . . . . . . . . . . . .  27
+   7.  Inbound: Deliver Notice and Inbound Message . . . . . . . . .  28
+     7.1.  Field semantics and obligations . . . . . . . . . . . . .  29
+     7.2.  Inbound attachment Descriptors  . . . . . . . . . . . . .  31
+     7.3.  The Inbound Message (body spool)  . . . . . . . . . . . .  32
+   8.  Task Correlation  . . . . . . . . . . . . . . . . . . . . . .  32
+   9.  Binding Record  . . . . . . . . . . . . . . . . . . . . . . .  33
+     9.1.  Field semantics and obligations . . . . . . . . . . . . .  33
+   10. Versioning and Conformance  . . . . . . . . . . . . . . . . .  33
+     10.1.  Versioning . . . . . . . . . . . . . . . . . . . . . . .  34
+     10.2.  Required versus optional . . . . . . . . . . . . . . . .  35
+     10.3.  Conformance  . . . . . . . . . . . . . . . . . . . . . .  36
+   11. Security Considerations . . . . . . . . . . . . . . . . . . .  38
+     11.1.  Path authority and traversal . . . . . . . . . . . . . .  38
+     11.2.  Symlinks, descriptors, and open discipline . . . . . . .  38
+     11.3.  Time-of-check to time-of-use, and ingest by copy . . . .  39
+     11.4.  Concurrency  . . . . . . . . . . . . . . . . . . . . . .  39
+     11.5.  Attribution spoofing . . . . . . . . . . . . . . . . . .  39
+     11.6.  Untrusted content  . . . . . . . . . . . . . . . . . . .  39
+     11.7.  Recipient policy and header injection  . . . . . . . . .  40
+     11.8.  The outbound digest is not a trust boundary  . . . . . .  40
+     11.9.  Confirmation-oracle avoidance  . . . . . . . . . . . . .  40
+     11.10. Byte-absence and artifact-absence as the access gate . .  41
      11.11. Fail-closed version handling, and the cost of
-             tolerance . . . . . . . . . . . . . . . . . . . . . . .  39
+             tolerance . . . . . . . . . . . . . . . . . . . . . . .  41
      11.12. Inbound integrity and the writability of the inbound
-             tree  . . . . . . . . . . . . . . . . . . . . . . . . .  39
-     11.13. Retention, deletion, and lost verdicts . . . . . . . . .  39
+             tree  . . . . . . . . . . . . . . . . . . . . . . . . .  41
+     11.13. Retention, deletion, and lost verdicts . . . . . . . . .  41
      11.14. What is wire-verifiable, and what is a Runtime
-             obligation  . . . . . . . . . . . . . . . . . . . . . .  40
-     11.15. The extension space, and outcomes as claims  . . . . . .  40
-     11.16. Special-use domain names . . . . . . . . . . . . . . . .  40
-   12. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  40
-     12.1.  Possible Future Registries . . . . . . . . . . . . . . .  41
-   13. References  . . . . . . . . . . . . . . . . . . . . . . . . .  41
-     13.1.  Normative References . . . . . . . . . . . . . . . . . .  41
-     13.2.  Informative References . . . . . . . . . . . . . . . . .  42
+             obligation  . . . . . . . . . . . . . . . . . . . . . .  42
+     11.15. The extension space, and outcomes as claims  . . . . . .  42
+     11.16. Special-use domain names . . . . . . . . . . . . . . . .  42
+     11.17. What the stamp shows . . . . . . . . . . . . . . . . . .  42
+   12. Privacy Considerations  . . . . . . . . . . . . . . . . . . .  43
+   13. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  43
+     13.1.  Possible Future Registries . . . . . . . . . . . . . . .  44
 
 
 
@@ -170,20 +170,23 @@ Rapp & Adams              Expires 24 April 2027                 [Page 3]
 Internet-Draft                    AMMP                      October 2026
 
 
-   Appendix A.  Submit-Request Schema  . . . . . . . . . . . . . . .  43
-   Appendix B.  Result Schema  . . . . . . . . . . . . . . . . . . .  46
-   Appendix C.  Deliver-Notice Schema  . . . . . . . . . . . . . . .  47
-   Appendix D.  Inbound-Message Schema . . . . . . . . . . . . . . .  49
-   Appendix E.  Binding-Record Schema  . . . . . . . . . . . . . . .  51
-   Appendix F.  Golden Examples  . . . . . . . . . . . . . . . . . .  52
+   14. References  . . . . . . . . . . . . . . . . . . . . . . . . .  44
+     14.1.  Normative References . . . . . . . . . . . . . . . . . .  44
+     14.2.  Informative References . . . . . . . . . . . . . . . . .  46
+   Appendix A.  Submit-Request Schema  . . . . . . . . . . . . . . .  47
+   Appendix B.  Result Schema  . . . . . . . . . . . . . . . . . . .  49
+   Appendix C.  Deliver-Notice Schema  . . . . . . . . . . . . . . .  51
+   Appendix D.  Inbound-Message Schema . . . . . . . . . . . . . . .  53
+   Appendix E.  Binding-Record Schema  . . . . . . . . . . . . . . .  54
+   Appendix F.  Golden Examples  . . . . . . . . . . . . . . . . . .  55
      F.1.  Invalid Deliver Notice — a content_ref that fails the
-           binding . . . . . . . . . . . . . . . . . . . . . . . . .  52
-     F.2.  Invalid Submit Request carrying an unrecognized member  .  53
-   Appendix G.  Conformance Suite  . . . . . . . . . . . . . . . . .  53
+           binding . . . . . . . . . . . . . . . . . . . . . . . . .  55
+     F.2.  Invalid Submit Request carrying an unrecognized member  .  56
+   Appendix G.  Conformance Suite  . . . . . . . . . . . . . . . . .  57
    Appendix H.  A Deferred Seam-Visible "Handled" Signal
-           (Non-Normative) . . . . . . . . . . . . . . . . . . . . .  55
-   Appendix I.  Changes since draft-rapp-ammp-00 . . . . . . . . . .  57
-   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  59
+           (Non-Normative) . . . . . . . . . . . . . . . . . . . . .  59
+   Appendix I.  Changes since draft-rapp-ammp-00 . . . . . . . . . .  61
+   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  63
 
 1.  Introduction — Motivation and Problem Statement
 
@@ -213,9 +216,6 @@ Internet-Draft                    AMMP                      October 2026
    abused by whatever compromises the agent.  Worse, an agent holding a
    credential has no identity of its own that a recipient — or its own
    operator — can verify independently of that credential.
-
-
-
 
 
 
@@ -350,7 +350,9 @@ Internet-Draft                    AMMP                      October 2026
    *  *AMMP is not a mail transport.* It neither defines nor replaces
       SMTP, IMAP, or any provider-side mail infrastructure.  It
       describes what a runtime and a connector exchange _locally_;
-      whatever the runtime does with a mail provider is out of scope.
+      whatever the runtime does with a mail provider is out of scope,
+      except the stamp (Section 5.2): the header fields that mark a
+      message as one an Agent submitted.
 
    *  *AMMP is not agent-to-agent RPC.* It defines no remote task
       execution or capability invocation, and it does not replace direct
@@ -381,11 +383,9 @@ Internet-Draft                    AMMP                      October 2026
       writer and a single drainer per namespace (Section 4.1).  High
       availability belongs inside the runtime, not at this boundary.
 
-   *  *No object-store or remote-file backends.* The volume needs a
-      filesystem with atomic rename, on which the runtime can refuse
-      symbolic links and special files (Section 4.1).  Object stores and
-      remote-file protocols, such as S3-style storage or SFTP, do not in
-      general provide these.
+
+
+
 
 
 
@@ -393,6 +393,12 @@ Rapp & Adams              Expires 24 April 2027                 [Page 7]
 
 Internet-Draft                    AMMP                      October 2026
 
+
+   *  *No object-store or remote-file backends.* The volume needs a
+      filesystem with atomic rename, on which the runtime can refuse
+      symbolic links and special files (Section 4.1).  Object stores and
+      remote-file protocols, such as S3-style storage or SFTP, do not in
+      general provide these.
 
    *  *No streaming.* Long-running writes and sparse files are out of
       scope: each document and attachment is written whole before it is
@@ -435,13 +441,7 @@ Internet-Draft                    AMMP                      October 2026
       and that argument needs review by people who did not make it,
       particularly from the mail, security and identity communities.
 
-   *  *Interoperation.* A contract owned by neither side is useful only
-      if independent implementers build both sides.  The authors are
-      looking for implementers and for interoperation testing across
-      organizations.
 
-   *  *Collaborators.* The work should be shaped by more than one
-      organization, and by the people who operate mail at scale.
 
 
 
@@ -449,6 +449,14 @@ Rapp & Adams              Expires 24 April 2027                 [Page 8]
 
 Internet-Draft                    AMMP                      October 2026
 
+
+   *  *Interoperation.* A contract owned by neither side is useful only
+      if independent implementers build both sides.  The authors are
+      looking for implementers and for interoperation testing across
+      organizations.
+
+   *  *Collaborators.* The work should be shaped by more than one
+      organization, and by the people who operate mail at scale.
 
    *  *Alignment with related work.* AMMP deliberately adds no new
       transport and no new identity scheme: email stays SMTP, and how an
@@ -468,12 +476,35 @@ Internet-Draft                    AMMP                      October 2026
       (Section 10.1).  Whether to reset it is a fair question.
 
    *  *Registries.* Whether the wire version or the Result reason_code
-      vocabulary should be governed by IANA (Section 12).  [AMMP-PEER]
+      vocabulary should be governed by IANA (Section 13).  [AMMP-PEER]
       asks the same of its own vocabularies.
 
    *  *Internationalized addresses.* Addresses are restricted to a
       narrow ASCII addr-spec (Section 5.1), and internationalized
       addresses are out of scope for now.
+
+   *  *Proof of origin.* The stamp (Section 5.2) is covered by a DKIM
+      signature, and DKIM [RFC6376] and DMARC [RFC9989] prove only the
+      signing domain: a recipient learns which domain released the
+      message, not which Agent wrote it or for whom.  Proof of the Agent
+      and the principal is the likely next step: a signed origin
+      statement, in the form [AMMP-PEER] uses for its peer statement,
+      whose claims are limited to facts (the Runtime, the Agent, the
+      principal, the time, and a binding to the Message-ID and the
+      body), signed with keys a recipient can discover in the DNS or at
+      a well-known location, and whose verification a recipient records
+      in Authentication-Results [RFC8601].  It could travel as a new tag
+      of AMMP-Mediated-By, or in the Agent-attribution field that
+      [AGENT-ATTRIBUTION] reserves; the authors would rather converge on
+      one carrier than define two.
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                 [Page 9]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *  *A consumption signal.* Whether a connector should be able to tell
       its runtime that a notice has been handled (Appendix H).
@@ -493,18 +524,6 @@ Internet-Draft                    AMMP                      October 2026
 
    Every timestamp member (ts, provisioned_ts) is a date-time as defined
    in Section 5.6 of [RFC3339].
-
-
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                 [Page 9]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    Long lines in the JSON examples and schemas in this document are
    folded using the single-backslash strategy of [RFC8792].  Each folded
@@ -528,6 +547,20 @@ Internet-Draft                    AMMP                      October 2026
    *  *Binding Record* — the optional, informational artifact at the
       Volume root naming which mailbox the Volume is bound to
       (Section 9).
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 10]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *  *Connector* — the per-Agent component that speaks the Agent-side
       half of this contract: it writes Submit Requests, reads Results
@@ -553,15 +586,6 @@ Internet-Draft                    AMMP                      October 2026
       is a consumer's decision about one artifact; it is unrelated to
       the outbound tree, into which a Connector writes requests.
 
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 10]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  *Fail Closed* — to refuse to process an artifact rather than
       proceed on a partial or guessed interpretation of it.
 
@@ -586,10 +610,21 @@ Internet-Draft                    AMMP                      October 2026
       index of the corresponding Descriptor in its array, and is the
       sole binding authority between a Descriptor and its bytes.
 
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 11]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    *  *Origin Class* — the class of origin a consumer assigns to an
       inbound document, derived only from the Tree it was read from:
       mail for inbound/, and same-principal peer origin for peer/
       (Section 4.1, [AMMP-PEER]).
+
+   *  *Principal* — the party an Agent acts for.  The stamp names it by
+      an address (Section 5.2).
 
    *  *Result* — the Runtime-authored verdict for one consumed Submit
       Request (Section 6).
@@ -610,14 +645,6 @@ Internet-Draft                    AMMP                      October 2026
       specify the sandbox mechanism: it presumes one, and every property
       it states holds only as well as the Sandbox holds.
 
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 11]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  *Sidecar* — attachment bytes stored beside a Submit Request or a
       Notice, in a directory named after that artifact, with each blob
       named by its Ordinal.
@@ -626,6 +653,11 @@ Internet-Draft                    AMMP                      October 2026
       unreachable from any Agent's mount, into which the Runtime copies
       Agent-authored bytes before acting on them (Section 4.1).
 
+   *  *Stamp* — the header fields with which a Runtime marks each
+      message an Agent submitted as written by an Agent and released by
+      that Runtime (Section 5.2); the Result's stamp member reports
+      them.
+
    *  *Submit Request* — the Connector-authored artifact requesting that
       a message be sent (Section 5).  It is inert: it carries no
       capability and effects nothing by existing.
@@ -633,6 +665,14 @@ Internet-Draft                    AMMP                      October 2026
    *  *Tree* — one of the Runtime-owned inbound-class subtrees of a
       Namespace: inbound/, and, under the peer-origin profile, peer/.
       Each Tree is an Origin Class.
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 12]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *  *Volume* — the Runtime-owned filesystem tree carrying this
       protocol, containing one Namespace per Agent plus an optional
@@ -667,13 +707,6 @@ Internet-Draft                    AMMP                      October 2026
 
                                   Table 1
 
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 12]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    The Runtime is trusted by construction: it is the party holding the
    credentials, and a compromise of it is a compromise of the messaging
    capability itself.  The Connector is the interesting case.  It runs
@@ -687,6 +720,15 @@ Internet-Draft                    AMMP                      October 2026
       tolerate a missing artifact, do not crash on hostile input.  A
       Connector that violates one harms itself and its own Agent, not
       any other party.
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 13]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *  *Obligations that protect an Agent from its own inbox* — the
       untrusted-content posture of Section 7.  These are necessarily
@@ -718,18 +760,6 @@ Internet-Draft                    AMMP                      October 2026
    absence of bytes, rather than a flag inside a document, is the access
    gate on inbound attachments (Section 7.2).
 
-
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 13]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    The invariant also bounds what this document can promise.  A wire
    contract cannot make a Runtime honest, and a fixture suite cannot
    observe a filesystem.  Section 11.14 states which properties are
@@ -748,6 +778,14 @@ Internet-Draft                    AMMP                      October 2026
    Agent has its own Namespace, with a single writer and a single
    drainer (Section 4.1); a deployment grows by adding Agents, not by
    pushing more traffic through one Namespace or adding readers to it.
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 14]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    This is a deliberate choice of medium, with three consequences.
 
    *Writing a file carries no capability.* It invokes nothing.  There is
@@ -779,13 +817,6 @@ Internet-Draft                    AMMP                      October 2026
    Runtime observes in exchange for the medium's advantages, and
    Section 11 revisits each as a threat.
 
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 14]
-
-Internet-Draft                    AMMP                      October 2026
-
-
 3.4.  Relationship to Other Agent Protocols (Informative)
 
    _This subsection is informative.  It contains no requirements and
@@ -803,6 +834,14 @@ Internet-Draft                    AMMP                      October 2026
    and context through JSON-RPC servers.  It is an integration
    interface: live capabilities are exposed across it and exercised by
    the agent through it.  That makes MCP complementary to AMMP rather
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 15]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    than an alternative.  A Connector often surfaces AMMP's operations to
    its Agent through MCP, or through whatever tool interface its harness
    uses natively; AMMP is the capability-free seam sitting behind that
@@ -834,14 +873,6 @@ Internet-Draft                    AMMP                      October 2026
       announced in August 2025, with its repository archived
       [ACP-MERGER].
 
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 15]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  The *Agent Client Protocol* [ACP-CLIENT] is a distinct and
       currently active protocol at a different layer — an interface
       between a host or editor and an agent — originated by Zed
@@ -859,6 +890,14 @@ Internet-Draft                    AMMP                      October 2026
    obligation this document places on the Runtime binds the composite as
    seen from the Agent's Namespace.  How the components divide the work,
    and how they communicate, is Runtime mechanism and out of scope.
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 16]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    They may communicate by any means, for example SMTP [RFC5321] between
    hosts or LMTP [RFC2033] within one; this document specifies only the
    Agent boundary.
@@ -880,6 +919,10 @@ Internet-Draft                    AMMP                      October 2026
       verified, with every content_ref bound to the Notice it sits in
       (Section 7.2);
 
+   *  the stamp is set, and covered by the Runtime's DKIM signature, on
+      every message handed to the provider, whichever component composes
+      or signs it (Section 5.2);
+
    *  attribution is carried between components by Runtime
       configuration, never by anything the Agent wrote (Section 4.1);
       and
@@ -887,22 +930,29 @@ Internet-Draft                    AMMP                      October 2026
    *  only the component facing the Agent's Namespace writes the Agent's
       lanes.
 
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 16]
-
-Internet-Draft                    AMMP                      October 2026
-
-
 4.  Volume Layout
 
    The Runtime owns the Volume.  A Connector has access *only* within
    its own <agent-id>/, and only to the paths below.  The inbound/
    subtree is Runtime-owned and MAY be mounted read-only.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 17]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    <volume-root>/
      identity.json           # runtime/provisioner: Binding Record,
@@ -944,16 +994,6 @@ Internet-Draft                    AMMP                      October 2026
    writes.  A Runtime that cannot name the Namespace in which it found a
    Submit Request MUST reject that request.
 
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 17]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *All writes are atomic.* Every artifact in the tree above is
    published by writing a .tmp sibling and then renaming it into place.
    Readers MUST ignore *.tmp entries.
@@ -962,6 +1002,13 @@ Internet-Draft                    AMMP                      October 2026
    concurrent drains of one Namespace, and a Connector MUST NOT run two
    concurrent writers into one.  Behavior under violation is unspecified
    (Section 11.4).
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 18]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *Filename identifiers are the authority for paths.* An identifier
    taken from a file's _contents_ MUST NOT determine a write path.  The
@@ -1000,16 +1047,6 @@ Internet-Draft                    AMMP                      October 2026
    binding authority.  A Descriptor's filename is display-only, and MUST
    NOT be used as a path.
 
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 18]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *Commit sentinel.* All Sidecar bytes are written — .tmp sibling, then
    rename — *before* req-<id>.json; the JSON file's presence is the only
    publish signal.  Before acting on a request, the Runtime MUST verify
@@ -1021,6 +1058,13 @@ Internet-Draft                    AMMP                      October 2026
    notice-<id>.json on the notice identifier it minted, and MUST NOT key
    either on the provider message.id, which is external and not
    character-set-safe (Section 11.1).
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 19]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *Ingest by copy.* Before validating, evaluating policy on, or
    composing from any Agent-authored artifact — req-<id>.json and every
@@ -1055,17 +1099,6 @@ Internet-Draft                    AMMP                      October 2026
    deployment leaves inbound writable; nothing on either side may depend
    on it.
 
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 19]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *Consumption tracking is Connector-private.* How a Connector records
    which Notices it has relayed is outside this protocol (Appendix H).
    A Connector that keeps such state under outbound/ MUST NOT use a name
@@ -1081,6 +1114,14 @@ Internet-Draft                    AMMP                      October 2026
    MUST be a single path segment of 1 to 64 characters drawn from
    lowercase ASCII letters, digits, hyphen and underscore, beginning
    with a letter or digit.  This document specifies no shape for
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 20]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    anything under it, and nothing security-relevant may be built on it.
    A Connector's per-Notice *outcome* file there states what the
    receiving side did with a Notice; a party MUST NOT treat an outcome
@@ -1114,14 +1155,6 @@ Internet-Draft                    AMMP                      October 2026
    |                       |           |             | request         |
    |                       |           |             | changed after   |
    |                       |           |             | publication as  |
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 20]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    |                       |           |             | malformed.      |
    +-----------------------+-----------+-------------+-----------------+
    | outbound/processed/   |Runtime    | Runtime at  | The Runtime's   |
@@ -1137,6 +1170,14 @@ Internet-Draft                    AMMP                      October 2026
    |                       |           |             | NOT rely on     |
    |                       |           |             | processed/ as   |
    |                       |           |             | durable state   |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 21]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    |                       |           |             | (for            |
    |                       |           |             | deduplication,  |
    |                       |           |             | say), since     |
@@ -1170,14 +1211,6 @@ Internet-Draft                    AMMP                      October 2026
    |                       |           | delete per  | be              |
    |                       |           | the         | conservative    |
    |                       |           | optional    | and age-based.  |
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 21]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    |                       |           | processed/  |                 |
    |                       |           | convention, |                 |
    |                       |           | but MUST    |                 |
@@ -1193,6 +1226,14 @@ Internet-Draft                    AMMP                      October 2026
    |                       |           |             | delete it.      |
    +-----------------------+-----------+-------------+-----------------+
    | identity.json         |Runtime or | Runtime or  | Consumers       |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 22]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    |                       |provisioner| provisioner | already         |
    |                       |           |             | tolerate its    |
    |                       |           |             | absence         |
@@ -1229,7 +1270,22 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 22]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 23]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1285,7 +1341,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 23]
+Rapp & Adams              Expires 24 April 2027                [Page 24]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1324,6 +1380,64 @@ Internet-Draft                    AMMP                      October 2026
       MUST then be absent.  The digest is an integrity check, not a
       trust boundary (Section 11.8).
 
+5.2.  The Stamp
+
+   The *stamp* lets a recipient tell that a message was written by an
+   Agent and released through a Runtime.  It is two header fields that
+   the Runtime sets: Agent-of, defined in [AGENT-ATTRIBUTION], names the
+   principal, and AMMP-Mediated-By, defined here, names the Runtime.
+   The Result reports the stamp (Section 6.1).
+
+   *  *Every message.* A Runtime MUST set the stamp on every message it
+      hands to the provider for a Submit Request.
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 25]
+
+Internet-Draft                    AMMP                      October 2026
+
+
+   *  *The principal.* Agent-of names the principal by an address at
+      which a person responsible for the Agent can be reached.  The
+      Runtime MUST take that address from its own configuration, never
+      from the Submit Request or anything else the Agent wrote.
+
+   *  *Only the Runtime's.* The message MUST carry exactly one instance
+      of each field, the one the Runtime set, so that no copy the Agent
+      supplied, by any route, reaches a recipient.
+
+   *  *Signed.* The Runtime MUST sign the message with DKIM [RFC6376],
+      with a signing domain equal to the domain that AMMP-Mediated-By
+      names or a parent of it, and that signature MUST cover both
+      fields.  Agent-of also needs a signature aligned with the
+      principal's address ([AGENT-ATTRIBUTION]), which may be a second
+      one.
+
+   The syntax of AMMP-Mediated-By, in ABNF [RFC5234], is:
+
+   ammp-mediated-by = "AMMP-Mediated-By:" tag-list CRLF
+                        ; tag-list: [RFC6376], Section 3.2
+   mediated-r-tag   = %x72 [FWS] "=" [FWS] domain-name
+                        ; domain-name: [RFC6376], Section 3.5
+
+   The value follows the rules of Section 3.2 of [RFC6376]: a tag that a
+   reader does not recognize is ignored, so a later revision can add
+   one, such as a signed statement, without a break.  This document
+   defines one tag, r, which the field always carries: the Runtime's
+   domain name.  For example:
+
+   Agent-of: owner@example.com
+   AMMP-Mediated-By: r=relay.example.com
+
+   Whether a Runtime also sets Auto-Submitted [RFC3834], which asks
+   automatic responders not to answer, is its own policy; the stamp does
+   not depend on it.
+
 6.  Outbound: Result
 
    A Result is the Runtime's verdict on one consumed Submit Request
@@ -1339,9 +1453,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 24]
+Rapp & Adams              Expires 24 April 2027                [Page 26]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1397,7 +1509,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 25]
+Rapp & Adams              Expires 24 April 2027                [Page 27]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1411,14 +1523,16 @@ Internet-Draft                    AMMP                      October 2026
       and MUST NOT infer the outcome from any code.
 
    *  recipients is the set the Runtime transmitted to, and message_id
-      the [RFC5322] message identifier it assigned. stamp, on an
-      accepted or possibly_sent Result, reports how the Runtime marked
-      the message as one an Agent submitted: principal is the address it
-      named as the party the Agent acts for, and runtime the identifier
-      it named for itself as the Runtime that released the message.  In
-      this document a stamp is not a proof: it reports what the Runtime
-      applied, and nothing in it is signed.  A Connector surfaces it and
-      does not verify it.
+      the [RFC5322] message identifier it assigned. stamp reports the
+      stamp the Runtime set on the message (Section 5.2): principal is
+      the address its Agent-of field names, and runtime the domain its
+      AMMP-Mediated-By field names.  A Runtime MUST include stamp in
+      every accepted or possibly_sent Result for a message that carried
+      the stamp.  In this document a stamp is not a proof of who wrote a
+      message or for whom: the member carries no signature, and the DKIM
+      signature over the fields on the message proves only which domain
+      applied them (Section 11.17).  A Connector surfaces it and does
+      not verify it.
 
    *  *attachments[]* holds one diagnostic entry per submitted
       attachment.  Each entry's index MUST equal its own position in the
@@ -1451,9 +1565,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 26]
+Rapp & Adams              Expires 24 April 2027                [Page 28]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1509,7 +1621,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 27]
+Rapp & Adams              Expires 24 April 2027                [Page 29]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1565,7 +1677,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 28]
+Rapp & Adams              Expires 24 April 2027                [Page 30]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1621,7 +1733,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 29]
+Rapp & Adams              Expires 24 April 2027                [Page 31]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1677,7 +1789,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 30]
+Rapp & Adams              Expires 24 April 2027                [Page 32]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1733,7 +1845,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 31]
+Rapp & Adams              Expires 24 April 2027                [Page 33]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1789,7 +1901,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 32]
+Rapp & Adams              Expires 24 April 2027                [Page 34]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1845,7 +1957,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 33]
+Rapp & Adams              Expires 24 April 2027                [Page 35]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1901,7 +2013,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 34]
+Rapp & Adams              Expires 24 April 2027                [Page 36]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -1957,7 +2069,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 35]
+Rapp & Adams              Expires 24 April 2027                [Page 37]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2013,7 +2125,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 36]
+Rapp & Adams              Expires 24 April 2027                [Page 38]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2069,7 +2181,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 37]
+Rapp & Adams              Expires 24 April 2027                [Page 39]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2125,7 +2237,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 38]
+Rapp & Adams              Expires 24 April 2027                [Page 40]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2181,7 +2293,7 @@ Internet-Draft                    AMMP                      October 2026
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 39]
+Rapp & Adams              Expires 24 April 2027                [Page 41]
 
 Internet-Draft                    AMMP                      October 2026
 
@@ -2225,24 +2337,80 @@ Internet-Draft                    AMMP                      October 2026
    authoritative for such a name may carry it, and then MUST NOT relay
    it onward.
 
-12.  IANA Considerations
+11.17.  What the stamp shows
 
-   This document requests no IANA action.  The header fields that the
-   peer-origin profile carries between hosts are registered by
-   [AMMP-PEER].
+   An Agent that could set Agent-of could attribute its mail to any
+   person; the Runtime sets it from its own configuration and lets no
+   copy the Agent supplied through (Section 5.2).  The DKIM signature
+   that covers the stamp stops a party after the Runtime from altering
+   it.  An instance added after signing is not covered, and a signature
+   that lists each field name once more than the field occurs makes such
+   an addition break it ([AMMP-IMPL], section 8).  The signature proves
 
 
 
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 40]
+Rapp & Adams              Expires 24 April 2027                [Page 42]
 
 Internet-Draft                    AMMP                      October 2026
 
 
-12.1.  Possible Future Registries
+   the signing domain only: a recipient learns which domain released the
+   message as one an Agent wrote, not which Agent wrote it, nor that the
+   principal approved it.  A message without a stamp is not evidence
+   that a person wrote it, since only a Runtime that implements this
+   document sets one.
+
+12.  Privacy Considerations
+
+   The stamp (Section 5.2) discloses three things to every recipient,
+   and to every system that carries or stores the message [RFC6973]:
+   that an Agent wrote the message; the principal's address, which links
+   the Agent's correspondence to a person who may not otherwise appear
+   in it; and the Runtime's domain, which can identify the organization
+   or service that operates the Agent.  The deployment chooses the
+   address it configures for the principal, knowing that recipients will
+   see it and may use it.  The Result's stamp tells the Agent the same
+   facts, so what was disclosed in its name is visible on its side of
+   the boundary.  Apart from the stamp, this protocol defines nothing
+   that leaves the Runtime's host.
+
+13.  IANA Considerations
+
+   IANA is requested to register the following header field in the
+   "Permanent Message Header Field Names" registry, following the
+   procedure of [RFC3864]:
+
+       +===================+==========+==========+================+
+       | Header Field Name | Protocol | Status   | Reference      |
+       +===================+==========+==========+================+
+       | AMMP-Mediated-By  | mail     | standard | Section 5.2 of |
+       |                   |          |          | this document  |
+       +-------------------+----------+----------+----------------+
+
+                    Table 4: Header field registration
+
+   Change controller: IETF.
+
+   This document does not register Agent-of, which [AGENT-ATTRIBUTION]
+   defines.  The header fields that the peer-origin profile carries
+   between hosts are registered by [AMMP-PEER].
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 43]
+
+Internet-Draft                    AMMP                      October 2026
+
+
+13.1.  Possible Future Registries
 
    This document creates no registry.  Several of its values are
    candidates for one, and the authors would welcome the community's
@@ -2251,9 +2419,16 @@ Internet-Draft                    AMMP                      October 2026
    unambiguous assignment important; and the open reason_code vocabulary
    of the Result (Section 6.1).
 
-13.  References
+14.  References
 
-13.1.  Normative References
+14.1.  Normative References
+
+   [AGENT-ATTRIBUTION]
+              Chuang, W. and E. Gustafsson, "Agent Attribution Header
+              Fields", Work in Progress, Internet-Draft, draft-chuang-
+              agent-attribution-header-fields-01, 16 November 2026,
+              <https://datatracker.ietf.org/doc/draft-chuang-agent-
+              attribution-header-fields/>.
 
    [JSON-SCHEMA-2020-12]
               Wright, A., Ed., Andrews, H., Ed., Hutton, B., Ed., and G.
@@ -2284,19 +2459,17 @@ Internet-Draft                    AMMP                      October 2026
               RFC 2047, DOI 10.17487/RFC2047, November 1996,
               <https://www.rfc-editor.org/info/rfc2047>.
 
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 44]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
               DOI 10.17487/RFC2119, March 1997,
               <https://www.rfc-editor.org/info/rfc2119>.
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 41]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    [RFC2183]  Troost, R., Dorner, S., and K. Moore, Ed., "Communicating
               Presentation Information in Internet Messages: The
@@ -2317,20 +2490,44 @@ Internet-Draft                    AMMP                      October 2026
               10646", STD 63, RFC 3629, DOI 10.17487/RFC3629, November
               2003, <https://www.rfc-editor.org/info/rfc3629>.
 
+   [RFC3864]  Klyne, G., Nottingham, M., and J. Mogul, "Registration
+              Procedures for Message Header Fields", BCP 90, RFC 3864,
+              DOI 10.17487/RFC3864, September 2004,
+              <https://www.rfc-editor.org/info/rfc3864>.
+
+   [RFC5234]  Crocker, D., Ed. and P. Overell, "Augmented BNF for Syntax
+              Specifications: ABNF", STD 68, RFC 5234,
+              DOI 10.17487/RFC5234, January 2008,
+              <https://www.rfc-editor.org/info/rfc5234>.
+
    [RFC5322]  Resnick, P., Ed., "Internet Message Format", RFC 5322,
               DOI 10.17487/RFC5322, October 2008,
               <https://www.rfc-editor.org/info/rfc5322>.
 
+   [RFC6376]  Crocker, D., Ed., Hansen, T., Ed., and M. Kucherawy, Ed.,
+              "DomainKeys Identified Mail (DKIM) Signatures", STD 76,
+              RFC 6376, DOI 10.17487/RFC6376, September 2011,
+              <https://www.rfc-editor.org/info/rfc6376>.
+
    [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/info/rfc8174>.
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 45]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    [RFC8259]  Bray, T., Ed., "The JavaScript Object Notation (JSON) Data
               Interchange Format", STD 90, RFC 8259,
               DOI 10.17487/RFC8259, December 2017,
               <https://www.rfc-editor.org/info/rfc8259>.
 
-13.2.  Informative References
+14.2.  Informative References
 
    [A2A]      Linux Foundation, "Agent2Agent Protocol, v1.0.1", May
               2026, <https://a2a-protocol.org>.
@@ -2345,14 +2542,6 @@ Internet-Draft                    AMMP                      October 2026
               <https://lfaidata.foundation/communityblog/2025/08/29/acp-
               joins-forces-with-a2a-under-the-linux-foundations-lf-ai-
               data/>.
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 42]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    [AMMP-IMPL]
               Rapp, D. and T. Adams, "Implementing AMMP", 2026,
@@ -2375,6 +2564,20 @@ Internet-Draft                    AMMP                      October 2026
               DOI 10.17487/RFC2033, October 1996,
               <https://www.rfc-editor.org/info/rfc2033>.
 
+   [RFC3834]  Moore, K., "Recommendations for Automatic Responses to
+              Electronic Mail", RFC 3834, DOI 10.17487/RFC3834, August
+              2004, <https://www.rfc-editor.org/info/rfc3834>.
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 46]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    [RFC5321]  Klensin, J., "Simple Mail Transfer Protocol", RFC 5321,
               DOI 10.17487/RFC5321, October 2008,
               <https://www.rfc-editor.org/info/rfc5321>.
@@ -2383,10 +2586,26 @@ Internet-Draft                    AMMP                      October 2026
               RFC 6761, DOI 10.17487/RFC6761, February 2013,
               <https://www.rfc-editor.org/info/rfc6761>.
 
+   [RFC6973]  Cooper, A., Tschofenig, H., Aboba, B., Peterson, J.,
+              Morris, J., Hansen, M., and R. Smith, "Privacy
+              Considerations for Internet Protocols", RFC 6973,
+              DOI 10.17487/RFC6973, July 2013,
+              <https://www.rfc-editor.org/info/rfc6973>.
+
+   [RFC8601]  Kucherawy, M., "Message Header Field for Indicating
+              Message Authentication Status", RFC 8601,
+              DOI 10.17487/RFC8601, May 2019,
+              <https://www.rfc-editor.org/info/rfc8601>.
+
    [RFC8792]  Watsen, K., Auerswald, E., Farrel, A., and Q. Wu,
               "Handling Long Lines in Content of Internet-Drafts and
               RFCs", RFC 8792, DOI 10.17487/RFC8792, June 2020,
               <https://www.rfc-editor.org/info/rfc8792>.
+
+   [RFC9989]  Herr, T., Ed. and J. Levine, Ed., "Domain-Based Message
+              Authentication, Reporting, and Conformance (DMARC)",
+              RFC 9989, DOI 10.17487/RFC9989, May 2026,
+              <https://www.rfc-editor.org/info/rfc9989>.
 
 Appendix A.  Submit-Request Schema
 
@@ -2396,19 +2615,6 @@ Appendix A.  Submit-Request Schema
    closed at every level: an unrecognized member is a hard rejection,
    surfaced as a rejected Result rather than as a silent drop
    (Section 10.1).
-
-
-
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 43]
-
-Internet-Draft                    AMMP                      October 2026
-
 
    NOTE: '\' line wrapping per RFC 8792
 
@@ -2420,6 +2626,14 @@ Internet-Draft                    AMMP                      October 2026
        , section \"Outbound: Submit Request\". Agent-authored: this doc\
        ument's envelope stays CLOSED (additionalProperties:false) at ev\
        ery level per the asymmetry of section \"Versioning\" — an unrec\
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 47]
+
+Internet-Draft                    AMMP                      October 2026
+
+
        ognized member here is a designed, legible `rejected` refusal, n\
        ever a silent drop.",
      "type": "object",
@@ -2458,14 +2672,6 @@ Internet-Draft                    AMMP                      October 2026
        e forms are exactly what make allowlist evaluation non-mechanica\
        l). EAI/SMTPUTF8 is out of scope at this version.",
                "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9\
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 44]
-
-Internet-Draft                    AMMP                      October 2026
-
-
        .-]+(?!\\n)$"
              },
              "minItems": 1
@@ -2476,6 +2682,14 @@ Internet-Draft                    AMMP                      October 2026
                "type": "string",
                "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9\
        .-]+(?!\\n)$"
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 48]
+
+Internet-Draft                    AMMP                      October 2026
+
+
              }
            },
            "subject": { "type": "string", "pattern": "^[^\u0000-\u001f\\
@@ -2508,20 +2722,6 @@ Internet-Draft                    AMMP                      October 2026
 
                 Figure 7: schemas/submit-request.schema.json
 
-
-
-
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 45]
-
-Internet-Draft                    AMMP                      October 2026
-
-
 Appendix B.  Result Schema
 
    _(Normative.)_ JSON Schema 2020-12 [JSON-SCHEMA-2020-12]; governs the
@@ -2538,6 +2738,14 @@ Appendix B.  Result Schema
      "$id": "https://amap-spec/schemas/result.schema.json",
      "title": "result",
      "description": "runtime -> agent: verdict for a submit-request. AM\
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 49]
+
+Internet-Draft                    AMMP                      October 2026
+
+
        MP, section \"Outbound: Result\". Runtime-authored: this documen\
        t's envelope is OPEN (no additionalProperties:false) at every le\
        vel per the tolerance rule of section \"Versioning\" — a consume\
@@ -2570,14 +2778,6 @@ Appendix B.  Result Schema
        "attachments": {
          "type": "array",
          "items": {
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 46]
-
-Internet-Draft                    AMMP                      October 2026
-
-
            "type": "object",
            "required": ["index", "outcome"],
            "properties": {
@@ -2594,6 +2794,14 @@ Internet-Draft                    AMMP                      October 2026
        st": "possibly_sent" } } },
      "then": {
        "required": ["recipients", "message_id"],
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 50]
+
+Internet-Draft                    AMMP                      October 2026
+
+
        "properties": {
          "recipients": { "minItems": 1 },
          "message_id": { "type": "string", "minLength": 1 }
@@ -2626,14 +2834,6 @@ Appendix C.  Deliver-Notice Schema
        s not recognize; emitting an unrecognized member remains produce\
        r non-conformance.",
      "type": "object",
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 47]
-
-Internet-Draft                    AMMP                      October 2026
-
-
      "required": ["contract_version", "notice_id", "ts", "kind", "messa\
        ge"],
      "properties": {
@@ -2650,6 +2850,14 @@ Internet-Draft                    AMMP                      October 2026
            "from": { "type": "string", "minLength": 1 },
            "subject": { "type": "string" },
            "preview": { "type": "string" },
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 51]
+
+Internet-Draft                    AMMP                      October 2026
+
+
            "mailbox": { "type": "string", "minLength": 1 },
            "task_id": { "type": "string", "minLength": 1 },
            "thread_id": { "type": "string" },
@@ -2682,14 +2890,6 @@ Internet-Draft                    AMMP                      October 2026
            },
            "attachments": {
              "type": "array",
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 48]
-
-Internet-Draft                    AMMP                      October 2026
-
-
              "items": {
                "type": "object",
                "required": ["filename", "media_type", "size_bytes", "di\
@@ -2706,6 +2906,14 @@ Internet-Draft                    AMMP                      October 2026
                  "content_ref": { "type": "string",
                                   "pattern": "^[A-Za-z0-9_.-]+\\.attach\
        ments/(0|[1-9][0-9]*)(?!\\n)$" }
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 52]
+
+Internet-Draft                    AMMP                      October 2026
+
+
                },
                "allOf": [
                  { "if": { "required": ["content_ref"] },
@@ -2738,14 +2946,6 @@ Appendix D.  Inbound-Message Schema
      "$id": "https://amap-spec/schemas/inbound-message.schema.json",
      "title": "inbound-message",
      "description": "runtime -> connector: the full delivered message (\
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 49]
-
-Internet-Draft                    AMMP                      October 2026
-
-
        incl. body_text), spooled at inbound/messages/notice-<id>.json, \
        keyed on the runtime-minted notice-id (never the provider messag\
        e.id). AMMP, section \"The Inbound Message (body spool)\". Runti\
@@ -2762,6 +2962,14 @@ Internet-Draft                    AMMP                      October 2026
        , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
        "body_text": { "type": "string" },
        "id": { "type": "string" },
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 53]
+
+Internet-Draft                    AMMP                      October 2026
+
+
        "date": { "type": "string" },
        "from": { "type": "string" },
        "to": { "type": "string" },
@@ -2794,14 +3002,6 @@ Internet-Draft                    AMMP                      October 2026
                "then": { "properties": { "disposition": { "const": "cle\
        an" } } } }
            ]
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 50]
-
-Internet-Draft                    AMMP                      October 2026
-
-
          }
        }
      }
@@ -2815,6 +3015,16 @@ Appendix E.  Binding-Record Schema
    artifact defined in Section 9.  This envelope is closed, for the
    reason given in Section 9.1 — an anti-secret-leak lint rather than a
    compatibility surface.
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 54]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    NOTE: '\' line wrapping per RFC 8792
 
@@ -2843,21 +3053,6 @@ Appendix E.  Binding-Record Schema
 
                Figure 11: schemas/binding-record.schema.json
 
-
-
-
-
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 51]
-
-Internet-Draft                    AMMP                      October 2026
-
-
 Appendix F.  Golden Examples
 
    _(Normative.)_ The two documents below are reproduced byte-verbatim
@@ -2874,6 +3069,18 @@ F.1.  Invalid Deliver Notice — a content_ref that fails the binding
    The drop rule of Section 7.1 is two independent checks: this document
    is schema-valid and is caught only by the content_ref post-check
    (Section 7.2, Section 10.3).
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 55]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    content_ref names a different notice's Sidecar directory and a non-
    matching index — it is neither <notice_id>.attachments/0 for its own
@@ -2906,14 +3113,6 @@ F.1.  Invalid Deliver Notice — a content_ref that fails the binding
      }
    }
 
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 52]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    Figure 12: fixtures/invalid/notice-attachment-ref-index-mismatch.json
 
 F.2.  Invalid Submit Request carrying an unrecognized member
@@ -2928,6 +3127,16 @@ F.2.  Invalid Submit Request carrying an unrecognized member
    The validator's own errors for this document:
 
    $: additional property 'x_injected' not allowed
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 56]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    NOTE: '\' line wrapping per RFC 8792
 
@@ -2960,16 +3169,6 @@ Appendix G.  Conformance Suite
    statement- to peer-statement, control- to peer-control, directory- to
    peer-directory and roster- to roster.
 
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 53]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *What the validator checks.* Schema validation in the JSON Schema
    2020-12 dialect [JSON-SCHEMA-2020-12], plus two *named post-checks*
    that standard JSON Schema cannot express:
@@ -2984,6 +3183,16 @@ Internet-Draft                    AMMP                      October 2026
    schema-valid and fails only the second post-check (Appendix F.1), so
    a Connector conformance claim requires running both checks of
    Section 7.1.
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 57]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *Pattern anchoring.* Every schema pattern that ends in $ is written
    (?!\n)$, because a bare $ matches before a final newline in several
@@ -3018,14 +3227,6 @@ Internet-Draft                    AMMP                      October 2026
    *  The write-side and read-side path properties, and caps,
       allowlists, and quotas.
 
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 54]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  Single writer and single drainer per Namespace.
 
    *  No spooled body for a quarantined or blocked message
@@ -3039,6 +3240,20 @@ Internet-Draft                    AMMP                      October 2026
       field, even where schema validation was bypassed upstream, and
       body_text placed after the header section the Runtime terminated
       (Section 5.1).
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 58]
+
+Internet-Draft                    AMMP                      October 2026
+
+
+   *  The stamp on each message handed to the provider: both fields set
+      once, the principal taken from the Runtime's configuration, the
+      DKIM signature covering both, and stamp in the Result
+      (Section 5.2, Section 6.1).
 
    *  What an implementation does with a valid document: the untrusted-
       content posture and the presentation obligations (Section 7.1),
@@ -3071,17 +3286,6 @@ Appendix H.  A Deferred Seam-Visible "Handled" Signal (Non-Normative)
 
              Figure 14: Sketch only — not part of this protocol
 
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 55]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    A Runtime could then delete the acknowledged Notice and its spooled
    message, and finally the marker itself.  This is presented purely as
    a sketch: no directory and no wire member is introduced by this
@@ -3094,6 +3298,14 @@ Internet-Draft                    AMMP                      October 2026
    bloats its own inbox.  Neither crosses a trust boundary that matters,
    and neither touches any record of the exchange the Runtime keeps on
    its own side.  That is what distinguishes this case from every other
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 59]
+
+Internet-Draft                    AMMP                      October 2026
+
+
    "the Agent writes it, so it cannot be trusted" case in this document
    — but it is a distinction a future version would need to state
    explicitly rather than assume.
@@ -3124,20 +3336,6 @@ Internet-Draft                    AMMP                      October 2026
       relied on has to be Runtime-written or kept outside this protocol
       entirely.
 
-
-
-
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 56]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  *It must not grow the read surface.* The read available today is a
       point lookup from a notice identifier to a body.  "Search my
       archive" is a materially larger capability — decompression,
@@ -3153,6 +3351,16 @@ Internet-Draft                    AMMP                      October 2026
    problem.  There is no second data point yet to generalize from, and
    specifying now would freeze one side's convention as the protocol's
    answer.
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 60]
+
+Internet-Draft                    AMMP                      October 2026
+
 
    *One honesty note for a future implementer.* The sketch's own
    garbage-collection step is not atomic: if a Runtime crashes between
@@ -3184,16 +3392,6 @@ Appendix I.  Changes since draft-rapp-ammp-00
       keeps the Volume rules a profile builds on, so an implementation
       without the profile is unaffected.
 
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 57]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  *Requirements state properties, not mechanism.* Reviewers found
       the -00 too long, much of it detail that interoperation does not
       need.  Each requirement now states what interoperability or safety
@@ -3212,6 +3410,14 @@ Internet-Draft                    AMMP                      October 2026
       life of a Namespace's outbound/ tree, and a notice_id is unique
       for the life of its tree, both including after a restore from an
       older copy, which can lack identifiers already used.  A req_id
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 61]
+
+Internet-Draft                    AMMP                      October 2026
+
+
       need not be monotonic, and the formula deriving it from the
       directory is gone, since any value never reused interoperates; the
       Submit-Request Schema (Appendix A) agrees.  Rejecting or stripping
@@ -3239,17 +3445,6 @@ Internet-Draft                    AMMP                      October 2026
       7 show conformance fixtures instead of hand-written examples, so
       the suite checks every example.
 
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 58]
-
-Internet-Draft                    AMMP                      October 2026
-
-
    *  *Three gaps closed.* The -00 did not say how an attached message
       with its own attachments is published (Section 7.2), that Agent-
       chosen names can leak data through the DNS (Section 11.7), or
@@ -3269,6 +3464,22 @@ Internet-Draft                    AMMP                      October 2026
       -  In the Result, stamp replaces attestation, which IETF readers
          take to mean remote attestation, and possibly_sent reports a
          send the Runtime cannot confirm (Section 6.1).
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 62]
+
+Internet-Draft                    AMMP                      October 2026
+
+
+      -  A Runtime stamps every message an Agent submitted: Agent-of
+         [AGENT-ATTRIBUTION] names the principal, a new AMMP-Mediated-By
+         field names the Runtime, and a DKIM signature covers both
+         (Section 5.2).  The Result's stamp reports them, and the Non-
+         goals, a new Privacy Considerations section and IANA
+         Considerations follow.
 
 Authors' Addresses
 
@@ -3301,4 +3512,17 @@ Authors' Addresses
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 59]
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 63]

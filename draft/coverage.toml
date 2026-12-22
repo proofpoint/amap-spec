@@ -695,3 +695,38 @@ class = "fixture"
 fixtures = ["valid/request-reqid-max-length.json", "invalid/request-reqid-too-long.json", "valid/notice-notice-id-max-length.json", "invalid/notice-notice-id-too-long.json", "valid/message-notice-id-max-length.json", "invalid/message-notice-id-too-long.json", "valid/peer-notice-id-max-length.json", "invalid/peer-notice-id-too-long.json"]
 note = "maxLength 64 on req_id (submit-request) and notice_id (deliver-notice, inbound-message, peer-notice): each pair is one fixture at the limit and one over, which fails only on maxLength. The notice, message and peer pairs carry a content_ref bound to the identifier, so they pin content_ref's prefix too (sec-7-2). The 255-octet arithmetic, which no document shows, is in IMPLEMENTING.md section 7.1. Added in step 16."
 text = "A req_id or notice_id MUST be at most 64 characters long, so that every name this layout builds from it, a .tmp sibling included, fits in a file name of 255 octets."
+
+[[sentence]]
+id = "c71cfd0b564b"
+section = "sec-5-2"
+class = "operational"
+note = "The stamp is a property of the mail message, not of any Volume document; listed in the NOT-CHECKED docstring of fixtures/validate.py. Check: submit a valid request, capture the message as handed to the provider, and confirm one Agent-of naming the configured principal and one AMMP-Mediated-By whose r= is the Runtime's domain; repeat for a request held for human review and then released (IMPLEMENTING.md section 8). Classified in step 18."
+text = "A Runtime MUST set the stamp on every message it hands to the provider for a Submit Request."
+
+[[sentence]]
+id = "4a6764726768"
+section = "sec-5-2"
+class = "operational"
+note = "Runtime configuration is not a document. Check: submit requests whose subject, body and an attached message/rfc822 part carry an Agent-of line naming another address, and confirm that the sent message's Agent-of names only the configured principal. Classified in step 18."
+text = "The Runtime MUST take that address from its own configuration, never from the Submit Request or anything else the Agent wrote."
+
+[[sentence]]
+id = "6b1774ed0c6d"
+section = "sec-5-2"
+class = "operational"
+note = "A property of the composed message. Check: in a Runtime built from several components, add an Agent-of and an AMMP-Mediated-By field to the message before the component that signs it, and confirm that the message handed to the provider carries exactly one of each, the Runtime's (IMPLEMENTING.md section 8). Classified in step 18."
+text = "The message MUST carry exactly one instance of each field, the one the Runtime set, so that no copy the Agent supplied, by any route, reaches a recipient."
+
+[[sentence]]
+id = "885288bdcc05"
+section = "sec-5-2"
+class = "operational"
+note = "A property of the DKIM signature on the sent message. Check: verify the signature on a captured message, and confirm that its d= equals the r= domain or a parent of it and that its h= lists Agent-of and AMMP-Mediated-By. Classified in step 18."
+text = "The Runtime MUST sign the message with DKIM , with a signing domain equal to the domain that AMMP-Mediated-By names or a parent of it, and that signature MUST cover both fields."
+
+[[sentence]]
+id = "b472ff398c24"
+section = "sec-6-1"
+class = "operational"
+note = "The schema pins the member's shape only (valid/result-accepted.json, valid/result-possibly-sent.json; invalid/result-stamp-missing-principal.json, invalid/result-stamp-missing-runtime.json). Whether a Result was for a message that carried the stamp (mail, as against the companion's same-host peer lane) is not visible in the document. Check: submit a request and confirm that the accepted Result's stamp equals the Agent-of address and the r= domain on the sent message. Classified in step 18."
+text = "A Runtime MUST include stamp in every accepted or possibly_sent Result for a message that carried the stamp."
