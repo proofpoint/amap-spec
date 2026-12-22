@@ -530,8 +530,9 @@ after the Runtime had already handled it (section 5.1).
 ## 8. Composing outbound mail
 
 *Serves:* core draft, "Outbound: Submit Request", "Field semantics and
-obligations": "Recipient syntax and header-injection discipline"; "Security
-Considerations": "Recipient policy and header injection".
+obligations": "Recipient syntax and header-injection discipline", and "The
+Stamp"; "Security Considerations": "Recipient policy and header injection" and
+"What the stamp shows".
 
 The draft requires that no Agent-authored string introduces a header
 boundary into the composed message. The Runtime rejects or strips CR, LF and
@@ -557,6 +558,33 @@ An attachment's `filename` goes into a `Content-Disposition:` parameter,
 encoded as RFC 2231 describes rather than copied in raw. `body_text` may
 carry line breaks; it cannot add a header because the composer writes the
 empty line that ends the header section before it.
+
+The stamp is set last, just before the message is signed. The composer
+removes any `Agent-of` or `AMMP-Mediated-By` field already present in what it
+was handed, then sets each once: `Agent-of` from the principal configured for
+the Agent's Namespace, and `AMMP-Mediated-By: r=<domain>` with the Runtime's
+own domain. In a Runtime built from several components, the component that
+signs cannot assume that an earlier one removed them, so it removes them
+again. A Runtime with no principal configured for an Agent has a
+configuration fault, not a policy decision to make; it refuses that Agent's
+requests with a `rejected` Result rather than sending them unstamped. The
+Result's `stamp` copies the values set: `principal` is the address in
+`Agent-of`, and `runtime` the domain in `r=`.
+
+The DKIM signature lists `Agent-of` and `AMMP-Mediated-By` in its `h=` tag
+once more than each occurs in the message. RFC 6376 describes this: a header
+field name listed in `h=` with no matching instance signs the absence of
+another, so an instance added after signing breaks the signature. Its signing
+domain is the `r=` domain or a parent of it.
+
+The draft-chuang-agent-attribution-header-fields document asks receivers to
+check that the address in `Agent-of` is aligned with a passing DKIM signing
+domain. Where the principal's address is in a different organizational domain
+from the Runtime's, the message therefore carries two signatures: one by the
+Runtime's domain, and one aligned with the principal's address. A Runtime that
+hands messages to a hosted provider that signs only a fixed set of header
+fields signs the message itself before handing it over, since the provider's
+signature may cover neither field.
 
 ## 9. Connector practice
 

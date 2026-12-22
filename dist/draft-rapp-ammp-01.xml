@@ -49,7 +49,8 @@ ownership, write and delete rights, and the path, symlink, and concurrency
 discipline a runtime observes; the JSON document shapes for submit requests,
 results, deliver notices, spooled message bodies, and an optional binding
 record; the correlation and versioning rules, including a direction-aware
-unknown-member tolerance rule; and two conformance classes. An optional
+unknown-member tolerance rule; the header fields with which a runtime marks
+mail an agent submitted; and two conformance classes. An optional
 profile, specified in a companion document, gives agent-to-agent traffic
 within one principal its own tree.</t>
 
@@ -206,7 +207,8 @@ particular agent harness, language, or tool interface.</t>
             <t><strong>AMMP is not a mail transport.</strong> It neither defines nor replaces SMTP,
 IMAP, or any provider-side mail infrastructure. It describes what a runtime
 and a connector exchange <em>locally</em>; whatever the runtime does with a mail
-provider is out of scope.</t>
+provider is out of scope, except the stamp (<xref target="sec-5-2"/>): the
+header fields that mark a message as one an Agent submitted.</t>
           </li>
           <li>
             <t><strong>AMMP is not agent-to-agent RPC.</strong> It defines no remote
@@ -331,6 +333,22 @@ narrow ASCII addr-spec (<xref target="sec-5-1"/>), and internationalized
 addresses are out of scope for now.</t>
           </li>
           <li>
+            <t><strong>Proof of origin.</strong> The stamp
+(<xref target="sec-5-2"/>) is covered by a DKIM signature, and DKIM
+<xref target="RFC6376"/> and DMARC <xref target="RFC9989"/> prove only the
+signing domain: a recipient learns which domain released the message, not
+which Agent wrote it or for whom. Proof of the Agent and the principal is the
+likely next step: a signed origin statement, in the form
+<xref target="AMMP-PEER"/> uses for its peer statement, whose claims are
+limited to facts (the Runtime, the Agent, the principal, the time, and a
+binding to the Message-ID and the body), signed with keys a recipient can
+discover in the DNS or at a well-known location, and whose verification a
+recipient records in Authentication-Results <xref target="RFC8601"/>. It could
+travel as a new tag of <tt>AMMP-Mediated-By</tt>, or in the Agent-attribution
+field that <xref target="AGENT-ATTRIBUTION"/> reserves; the authors would
+rather converge on one carrier than define two.</t>
+          </li>
+          <li>
             <t><strong>A consumption signal.</strong> Whether a connector should be able to
 tell its runtime that a notice has been handled
 (<xref target="app-i"/>).</t>
@@ -451,6 +469,11 @@ document, derived only from the Tree it was read from: mail for
         </li>
 
         <li>
+          <t><strong>Principal</strong> — the party an Agent acts for. The stamp
+names it by an address (<xref target="sec-5-2"/>).</t>
+        </li>
+
+        <li>
           <t><strong>Result</strong> — the Runtime-authored verdict for one consumed Submit Request
 (<xref target="sec-6"/>).</t>
         </li>
@@ -484,6 +507,13 @@ Ordinal.</t>
           <t><strong>Staging</strong> — Runtime-private storage outside the Volume, unreachable from
 any Agent's mount, into which the Runtime copies Agent-authored bytes
 before acting on them (<xref target="sec-4-1"/>).</t>
+        </li>
+
+        <li>
+          <t><strong>Stamp</strong> — the header fields with which a Runtime marks
+each message an Agent submitted as written by an Agent and released by that
+Runtime (<xref target="sec-5-2"/>); the Result's <tt>stamp</tt> member
+reports them.</t>
         </li>
 
         <li>
@@ -718,6 +748,11 @@ recipient policy was evaluated (<xref target="sec-5"/>);</t>
             <t>nothing quarantined or unverified becomes a Notice (<xref target="sec-7"/>), and
 <tt>clean</tt> is asserted only for bytes the publishing component has verified,
 with every <tt>content_ref</tt> bound to the Notice it sits in (<xref target="sec-7-2"/>);</t>
+          </li>
+          <li>
+            <t>the stamp is set, and covered by the Runtime's DKIM signature, on
+every message handed to the provider, whichever component composes or signs it
+(<xref target="sec-5-2"/>);</t>
           </li>
           <li>
             <t>attribution is carried between components by Runtime configuration,
@@ -1046,6 +1081,60 @@ check, not a trust boundary (<xref target="sec-11-8"/>).</t>
           </li>
         </ul>
       </section>
+      <section anchor="sec-5-2">
+        <name>The Stamp</name>
+        <t>The <strong>stamp</strong> lets a recipient tell that a message was
+written by an Agent and released through a Runtime. It is two header fields
+that the Runtime sets: <tt>Agent-of</tt>, defined in
+<xref target="AGENT-ATTRIBUTION"/>, names the principal, and
+<tt>AMMP-Mediated-By</tt>, defined here, names the Runtime. The Result reports
+the stamp (<xref target="sec-6-1"/>).</t>
+        <ul spacing="normal">
+          <li>
+            <t><strong>Every message.</strong> A Runtime MUST set the stamp on
+every message it hands to the provider for a Submit Request.</t>
+          </li>
+          <li>
+            <t><strong>The principal.</strong> <tt>Agent-of</tt> names the
+principal by an address at which a person responsible for the Agent can be
+reached. The Runtime MUST take that address from its own configuration, never
+from the Submit Request or anything else the Agent wrote.</t>
+          </li>
+          <li>
+            <t><strong>Only the Runtime's.</strong> The message MUST carry
+exactly one instance of each field, the one the Runtime set, so that no copy
+the Agent supplied, by any route, reaches a recipient.</t>
+          </li>
+          <li>
+            <t><strong>Signed.</strong> The Runtime MUST sign the message with
+DKIM <xref target="RFC6376"/>, with a signing domain equal to the domain that
+<tt>AMMP-Mediated-By</tt> names or a parent of it, and that signature MUST
+cover both fields. <tt>Agent-of</tt> also needs a signature aligned with
+the principal's address (<xref target="AGENT-ATTRIBUTION"/>), which may be a
+second one.</t>
+          </li>
+        </ul>
+        <t>The syntax of <tt>AMMP-Mediated-By</tt>, in ABNF
+<xref target="RFC5234"/>, is:</t>
+        <sourcecode type="abnf"><![CDATA[
+ammp-mediated-by = "AMMP-Mediated-By:" tag-list CRLF
+                     ; tag-list: [RFC6376], Section 3.2
+mediated-r-tag   = %x72 [FWS] "=" [FWS] domain-name
+                     ; domain-name: [RFC6376], Section 3.5
+]]></sourcecode>
+        <t>The value follows the rules of <xref target="RFC6376" section="3.2"/>:
+a tag that a reader does not recognize is ignored, so a later revision can add
+one, such as a signed statement, without a break. This document defines one
+tag, <tt>r</tt>, which the field always carries: the Runtime's domain name.
+For example:</t>
+        <sourcecode type="text"><![CDATA[
+Agent-of: owner@example.com
+AMMP-Mediated-By: r=relay.example.com
+]]></sourcecode>
+        <t>Whether a Runtime also sets <tt>Auto-Submitted</tt>
+<xref target="RFC3834"/>, which asks automatic responders not to answer, is
+its own policy; the stamp does not depend on it.</t>
+      </section>
     </section>
     <section anchor="sec-6">
       <name>Outbound: Result</name>
@@ -1117,13 +1206,16 @@ and MUST NOT infer the <tt>outcome</tt> from any code.</t>
           <li>
             <t><tt>recipients</tt> is the set the Runtime transmitted to, and
 <tt>message_id</tt> the <xref target="RFC5322"/> message identifier it
-assigned. <tt>stamp</tt>, on an <tt>accepted</tt> or
-<tt>possibly_sent</tt> Result, reports how the Runtime marked the message as
-one an Agent submitted: <tt>principal</tt> is the address it named as the
-party the Agent acts for, and <tt>runtime</tt> the identifier it named for
-itself as the Runtime that released the message. In this document a stamp is
-not a proof: it reports what the Runtime applied, and nothing in it is signed.
-A Connector surfaces it and does not verify it.</t>
+assigned. <tt>stamp</tt> reports the stamp the Runtime set on the message
+(<xref target="sec-5-2"/>): <tt>principal</tt> is the address its
+<tt>Agent-of</tt> field names, and <tt>runtime</tt> the domain its
+<tt>AMMP-Mediated-By</tt> field names. A Runtime MUST include <tt>stamp</tt>
+in every <tt>accepted</tt> or <tt>possibly_sent</tt> Result for a message that
+carried the stamp. In this document a stamp is not a proof of who wrote a
+message or for whom: the member carries no signature, and the DKIM signature
+over the fields on the message proves only which domain applied them
+(<xref target="sec-11-17"/>). A Connector surfaces it and does not verify
+it.</t>
           </li>
           <li>
             <t><strong><tt>attachments[]</tt></strong> holds one diagnostic entry per
@@ -1815,10 +1907,62 @@ addresses, and the mail they carry, onto the public Internet. A deployment's
 own mail system that is authoritative for such a name may carry it, and then
 MUST NOT relay it onward.</t>
       </section>
+      <section anchor="sec-11-17">
+        <name>What the stamp shows</name>
+        <t>An Agent that could set <tt>Agent-of</tt> could attribute its mail
+to any person; the Runtime sets it from its own configuration and lets no
+copy the Agent supplied through (<xref target="sec-5-2"/>). The DKIM
+signature that covers the stamp stops a party after the Runtime from altering
+it. An instance added after signing is not covered, and a signature that lists
+each field name once more than the field occurs makes such an addition break
+it (<xref target="AMMP-IMPL"/>, section 8). The signature proves the signing
+domain only: a recipient learns which domain released the message as one an
+Agent wrote, not which Agent wrote it, nor that the principal approved it. A
+message without a stamp is not evidence that a person wrote it, since only a
+Runtime that implements this document sets one.</t>
+      </section>
+    </section>
+    <section anchor="sec-privacy">
+      <name>Privacy Considerations</name>
+      <t>The stamp (<xref target="sec-5-2"/>) discloses three things to every
+recipient, and to every system that carries or stores the message
+<xref target="RFC6973"/>: that an Agent wrote the message; the principal's
+address, which links the Agent's correspondence to a person who may not
+otherwise appear in it; and the Runtime's domain, which can identify the
+organization or service that operates the Agent. The deployment chooses the
+address it configures for the principal, knowing that recipients will see it
+and may use it. The Result's <tt>stamp</tt> tells the Agent the same facts, so
+what was disclosed in its name is visible on its side of the boundary. Apart
+from the stamp, this protocol defines nothing that leaves the Runtime's
+host.</t>
     </section>
     <section anchor="sec-12">
       <name>IANA Considerations</name>
-      <t>This document requests no IANA action. The header fields that the
+      <t>IANA is requested to register the following header field in the
+"Permanent Message Header Field Names" registry, following the procedure of
+<xref target="RFC3864"/>:</t>
+      <table anchor="tab-iana-headers">
+        <name>Header field registration</name>
+        <thead>
+          <tr>
+            <th align="left">Header Field Name</th>
+            <th align="left">Protocol</th>
+            <th align="left">Status</th>
+            <th align="left">Reference</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td align="left">AMMP-Mediated-By</td>
+            <td align="left">mail</td>
+            <td align="left">standard</td>
+            <td align="left"><xref target="sec-5-2"/> of this document</td>
+          </tr>
+        </tbody>
+      </table>
+      <t>Change controller: IETF.</t>
+      <t>This document does not register <tt>Agent-of</tt>, which
+<xref target="AGENT-ATTRIBUTION"/> defines. The header fields that the
 peer-origin profile carries between hosts are registered by
 <xref target="AMMP-PEER"/>.</t>
       <section anchor="sec-iana-open">
@@ -1837,6 +1981,50 @@ Result (<xref target="sec-6-1"/>).</t>
       <name>References</name>
       <references anchor="sec-normative-references">
         <name>Normative References</name>
+        <reference anchor="AGENT-ATTRIBUTION" target="https://datatracker.ietf.org/doc/draft-chuang-agent-attribution-header-fields/">
+          <front>
+            <title>Agent Attribution Header Fields</title>
+            <author initials="W." surname="Chuang"/>
+            <author initials="E." surname="Gustafsson"/>
+            <date year="2026" month="November" day="16"/>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-chuang-agent-attribution-header-fields-01"/>
+        </reference>
+        <reference anchor="RFC3864" target="https://www.rfc-editor.org/info/rfc3864">
+          <front>
+            <title>Registration Procedures for Message Header Fields</title>
+            <author fullname="G. Klyne" initials="G." surname="Klyne"/>
+            <author fullname="M. Nottingham" initials="M." surname="Nottingham"/>
+            <author fullname="J. Mogul" initials="J." surname="Mogul"/>
+            <date month="September" year="2004"/>
+          </front>
+          <seriesInfo name="BCP" value="90"/>
+          <seriesInfo name="RFC" value="3864"/>
+          <seriesInfo name="DOI" value="10.17487/RFC3864"/>
+        </reference>
+        <reference anchor="RFC5234" target="https://www.rfc-editor.org/info/rfc5234">
+          <front>
+            <title>Augmented BNF for Syntax Specifications: ABNF</title>
+            <author fullname="D. Crocker" initials="D." role="editor" surname="Crocker"/>
+            <author fullname="P. Overell" initials="P." surname="Overell"/>
+            <date month="January" year="2008"/>
+          </front>
+          <seriesInfo name="STD" value="68"/>
+          <seriesInfo name="RFC" value="5234"/>
+          <seriesInfo name="DOI" value="10.17487/RFC5234"/>
+        </reference>
+        <reference anchor="RFC6376" target="https://www.rfc-editor.org/info/rfc6376">
+          <front>
+            <title>DomainKeys Identified Mail (DKIM) Signatures</title>
+            <author fullname="D. Crocker" initials="D." role="editor" surname="Crocker"/>
+            <author fullname="T. Hansen" initials="T." role="editor" surname="Hansen"/>
+            <author fullname="M. Kucherawy" initials="M." role="editor" surname="Kucherawy"/>
+            <date month="September" year="2011"/>
+          </front>
+          <seriesInfo name="STD" value="76"/>
+          <seriesInfo name="RFC" value="6376"/>
+          <seriesInfo name="DOI" value="10.17487/RFC6376"/>
+        </reference>
         <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119">
           <front>
             <title>Key words for use in RFCs to Indicate Requirement Levels</title>
@@ -1972,6 +2160,49 @@ Result (<xref target="sec-6-1"/>).</t>
       </references>
       <references anchor="sec-informative-references">
         <name>Informative References</name>
+        <reference anchor="RFC3834" target="https://www.rfc-editor.org/info/rfc3834">
+          <front>
+            <title>Recommendations for Automatic Responses to Electronic Mail</title>
+            <author fullname="K. Moore" initials="K." surname="Moore"/>
+            <date month="August" year="2004"/>
+          </front>
+          <seriesInfo name="RFC" value="3834"/>
+          <seriesInfo name="DOI" value="10.17487/RFC3834"/>
+        </reference>
+        <reference anchor="RFC6973" target="https://www.rfc-editor.org/info/rfc6973">
+          <front>
+            <title>Privacy Considerations for Internet Protocols</title>
+            <author fullname="A. Cooper" initials="A." surname="Cooper"/>
+            <author fullname="H. Tschofenig" initials="H." surname="Tschofenig"/>
+            <author fullname="B. Aboba" initials="B." surname="Aboba"/>
+            <author fullname="J. Peterson" initials="J." surname="Peterson"/>
+            <author fullname="J. Morris" initials="J." surname="Morris"/>
+            <author fullname="M. Hansen" initials="M." surname="Hansen"/>
+            <author fullname="R. Smith" initials="R." surname="Smith"/>
+            <date month="July" year="2013"/>
+          </front>
+          <seriesInfo name="RFC" value="6973"/>
+          <seriesInfo name="DOI" value="10.17487/RFC6973"/>
+        </reference>
+        <reference anchor="RFC9989" target="https://www.rfc-editor.org/info/rfc9989">
+          <front>
+            <title>Domain-Based Message Authentication, Reporting, and Conformance (DMARC)</title>
+            <author fullname="T. Herr" initials="T." role="editor" surname="Herr"/>
+            <author fullname="J. Levine" initials="J." role="editor" surname="Levine"/>
+            <date month="May" year="2026"/>
+          </front>
+          <seriesInfo name="RFC" value="9989"/>
+          <seriesInfo name="DOI" value="10.17487/RFC9989"/>
+        </reference>
+        <reference anchor="RFC8601" target="https://www.rfc-editor.org/info/rfc8601">
+          <front>
+            <title>Message Header Field for Indicating Message Authentication Status</title>
+            <author fullname="M. Kucherawy" initials="M." surname="Kucherawy"/>
+            <date month="May" year="2019"/>
+          </front>
+          <seriesInfo name="RFC" value="8601"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8601"/>
+        </reference>
         <reference anchor="AMMP-PEER" target="https://datatracker.ietf.org/doc/draft-rapp-ammp-peer/">
           <front>
             <title>The Peer-Origin Profile for the Agent Mediated Messaging Protocol (AMMP)</title>
@@ -2623,6 +2854,12 @@ validation was bypassed upstream, and <tt>body_text</tt> placed after the
 header section the Runtime terminated (<xref target="sec-5-1"/>).</t>
         </li>
         <li>
+          <t>The stamp on each message handed to the provider: both fields set
+once, the principal taken from the Runtime's configuration, the DKIM signature
+covering both, and <tt>stamp</tt> in the Result (<xref target="sec-5-2"/>,
+<xref target="sec-6-1"/>).</t>
+        </li>
+        <li>
           <t>What an implementation does with a valid document: the
 untrusted-content posture and the presentation obligations
 (<xref target="sec-7-1"/>), <tt>task_id</tt> as correlation rather than
@@ -2819,6 +3056,14 @@ so.</t>
 which IETF readers take to mean remote attestation, and
 <tt>possibly_sent</tt> reports a send the Runtime cannot confirm
 (<xref target="sec-6-1"/>).</t>
+            </li>
+            <li>
+              <t>A Runtime stamps every message an Agent submitted:
+<tt>Agent-of</tt> <xref target="AGENT-ATTRIBUTION"/> names the principal, a
+new <tt>AMMP-Mediated-By</tt> field names the Runtime, and a DKIM signature
+covers both (<xref target="sec-5-2"/>). The Result's <tt>stamp</tt> reports
+them, and the Non-goals, a new Privacy Considerations section and IANA
+Considerations follow.</t>
             </li>
           </ul>
         </li>
