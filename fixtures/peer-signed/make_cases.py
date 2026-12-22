@@ -57,7 +57,9 @@ def sha(b: bytes) -> str:
 
 
 def sbytes(st) -> bytes:
-    return json.dumps(st, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    # Members starting with "_" are the generator's own (the signing key id), never signed.
+    return json.dumps({k: v for k, v in st.items() if not k.startswith("_")},
+                      separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
 _n = [0]
@@ -75,15 +77,30 @@ def nid() -> str:
 
 
 def stmt(**kw) -> dict:
-    st = {"v": 1, "key_id": "test1", "kind": "peer", "id": nid(), "from": PLANNER, "to": BUILDER,
+    kid = kw.pop("key_id", "test1")
+    st = {"_kid": kid, "v": 1, "kind": "peer", "id": nid(), "from": PLANNER, "to": BUILDER,
           "ts": "2026-10-09T15:00:00Z", "subject": "Run the conformance suite",
           "body_sha256": sha(BODY.encode()), "attachments": []}
     st.update({k.rstrip("_"): v for k, v in kw.items()})
     return st
 
 
-def field(key_id, sb, sig) -> str:
-    return f" k={key_id}; s={b64u(sb)}; b={b64u(sig)}"
+def jws_header(kid) -> bytes:
+    return json.dumps({"alg": "Ed25519", "kid": kid}, separators=(",", ":")).encode("ascii")
+
+
+def jws(kid, payload, header=None, sign_key=None):
+    """The header and payload segments of a compact JWS, and the signature over
+    its JWS Signing Input. `header` replaces the protected header's bytes;
+    `sign_key` the key that signs (default: kid)."""
+    h = b64u(jws_header(kid) if header is None else header)
+    p = b64u(payload)
+    return h, p, ed25519_ref.sign(SECRETS[sign_key or kid], f"{h}.{p}".encode("ascii"))
+
+
+def field(kid, payload, header=None, sign_key=None) -> str:
+    h, p, sig = jws(kid, payload, header, sign_key)
+    return f" {h}.{p}.{b64u(sig)}"
 
 
 def cand(st, *, raw=None, sign_key=None, header=None, body=None, charset="utf-8",
@@ -92,8 +109,7 @@ def cand(st, *, raw=None, sign_key=None, header=None, body=None, charset="utf-8"
     `header` the field body (False: no field); `body` the body octets
     (None: BODY; False: no body leaf)."""
     sb = raw if raw is not None else sbytes(st)
-    sig = ed25519_ref.sign(SECRETS[sign_key or st["key_id"]], sb)
-    hv = field(st["key_id"], sb, sig) if header is None else header
+    hv = field(st["_kid"], sb, sign_key=sign_key) if header is None else header
     dom = st["from"].rpartition("@")[2]
     fields = [["Message-ID", mid if mid is not None else f" <{st['id']}@{dom}>"]]
     if hv is not False:
@@ -255,17 +271,19 @@ def build():
         "keeps the field's multiplicity: two fields is a failure, and the valid one is never selected.",
         c, pre("mail", "header_count"))
     sb = sbytes(st)
-    sig = ed25519_ref.sign(SECRETS["test1"], sb)
-    one("mail-header-padding", "base64url with '=' padding.",
-        cand(st, header=f" k=test1; s={b64u(sb)}=; b={b64u(sig)}"), pre("mail", "header_encoding"))
-    one("mail-header-unknown-tag", "A tag other than k, s and b.",
-        cand(st, header=field("test1", sb, sig) + "; x=1"), pre("mail", "header_encoding"))
-    one("mail-header-k-pattern", "k is not a key_id (it is validated before any lookup or log).",
-        cand(st, header=f" k=../../etc; s={b64u(sb)}; b={b64u(sig)}"), pre("mail", "header_encoding"))
+    h, p, sig = jws("test1", sb)
+    one("mail-jws-padding", "The payload segment is base64url with '=' padding.",
+        cand(st, header=f" {h}.{p}=.{b64u(sig)}"), pre("mail", "header_encoding"))
+    one("mail-jws-four-segments", "A fourth segment after the signature.",
+        cand(st, header=field("test1", sb) + ".eA"), pre("mail", "header_encoding"))
+    one("mail-jws-kid-pattern", "The header's kid is not a key id (it is validated before any lookup "
+        "or log); the JWS is otherwise correctly signed.",
+        cand(st, header=field("test1", sb, header=b'{"alg":"Ed25519","kid":"../../etc"}')),
+        pre("mail", "header_encoding"))
     one("mail-header-non-ascii", "A non-ASCII octet in the field body.",
-        cand(st, header=field("test1", sb, sig) + "é"), pre("mail", "header_encoding"))
-    one("mail-signature-length", "b decodes to 63 bytes.",
-        cand(st, header=field("test1", sb, sig[:63])), pre("mail", "header_encoding"))
+        cand(st, header=field("test1", sb) + "é"), pre("mail", "header_encoding"))
+    one("mail-signature-length", "The signature segment decodes to 63 bytes.",
+        cand(st, header=f" {h}.{p}.{b64u(sig[:63])}"), pre("mail", "header_encoding"))
     c = cand(st)
     c["fields"][1][1] = {"oversize": True}
     one("mail-header-oversize", "The admitting component carried an oversize marker (the field body "
@@ -273,7 +291,7 @@ def build():
 
     # ------------------------------------------------- key and signature (pre-auth)
     st = stmt(key_id="test9")
-    one("mail-unknown-key", "k=test9 names no configured key.", cand(st, sign_key="test1"),
+    one("mail-unknown-key", "kid test9 names no configured key.", cand(st, sign_key="test1"),
         pre("mail", "unknown_key"))
     st = stmt()
     one("mail-key-expired", "test1's not_after (inclusive) is before now.", cand(st),
@@ -283,17 +301,18 @@ def build():
         cand(st), peer(st), patch={"key_validity": {"test1": {"not_after": NOW}}})
     st = stmt()
     sb = sbytes(st)
-    sig = ed25519_ref.sign(SECRETS["test1"], sb)
+    h, p, sig = jws("test1", sb)
     bad = sb.replace(b"conformance suite", b"conformance suitE")
     one("mail-signature-invalid", "The statement was altered after signing.",
-        cand(st, header=field("test1", bad, sig)), pre("mail", "signature"))
+        cand(st, header=f" {h}.{b64u(bad)}.{b64u(sig)}"), pre("mail", "signature"))
 
     # --------------------------------------------- the statement (authenticated)
-    st = stmt(key_id="test2")
-    sb = sbytes(st)
-    one("mail-key-id-mismatch", "Signed with test1 and k=test1, but the statement says test2.",
-        cand(st, header=field("test1", sb, ed25519_ref.sign(SECRETS["test1"], sb))),
-        pre("mail", "key_id_mismatch"))
+    st = stmt()
+    _, p, sig = jws("test1", sbytes(st))
+    swapped = b64u(b'{"kid":"test1","alg":"Ed25519"}')
+    one("mail-jws-header-altered", 'Signed under the header {"alg":"Ed25519","kid":"test1"}, sent with '
+        "the same members in the other order: the signature covers the header's bytes.",
+        cand(st, header=f" {swapped}.{p}.{b64u(sig)}"), pre("mail", "signature"))
     st = stmt()
     dup = sbytes(st)[:-1] + b',"to":"reviewer@host-c.fleet.example"}'
     one("mail-statement-duplicate-member", "`to` appears twice in validly signed bytes.",
@@ -674,7 +693,7 @@ def build():
     HB = {"name": "host-b", "runtime": "amap.router@host-b.fleet.example", "domains": [A2],
           "keys": [{"key_id": "test3", "public_key": PUB["test3"]}]}
     case("config-duplicate-key-id-across-peers", "key_id test1 configured for two different peers: "
-         "the receiver selects by k alone, so uniqueness is across ALL peers, and the configuration is "
+         "the receiver selects by kid alone, so uniqueness is across ALL peers, and the configuration is "
          "refused at load.", [],
          patch={"peers": [HA, dict(HB, keys=[{"key_id": "test1", "public_key": PUB["test3"]}])]},
          config_error="duplicate_key_id")
@@ -700,16 +719,14 @@ def build():
     about = "4f0c9a2e7b1d4c83a6e5f2b9d0c17e48"
 
     def cstmt(**kw):
-        c = {"v": 1, "key_id": "test3", "kind": "control", "id": nid(),
+        c = {"_kid": "test3", "v": 1, "kind": "control", "id": nid(),
              "from": "amap.router@host-c.fleet.example", "to": "amap.router@host-a.fleet.example",
              "ts": "2026-10-09T15:10:05Z", "about": about, "outcome": "refused", "cause": "no_edge"}
         c.update(kw)
         return c
 
     def ccand(c, **kw):
-        sb = sbytes(c)
-        sig = ed25519_ref.sign(SECRETS[kw.get("sign_key", c["key_id"])], sb)
-        hv = kw.get("header", field(c["key_id"], sb, sig))
+        hv = kw.get("header") or field(c["_kid"], sbytes(c), kw.get("jws_header"), kw.get("sign_key"))
         return {"fields": [["Message-ID", f" <{c['id']}@host-c.fleet.example>"],
                            [kw.get("name", "AMAP-Peer-Control"), hv]],
                 "body": None, "attachments": []}
@@ -746,10 +763,10 @@ def build():
           {"candidate": ccand(c2), "expect": pre("drop", "duplicate_about")}], receiver=RA)
     c = cstmt()
     sb = sbytes(c)
+    h, _, sig = jws("test3", sb)
     one("control-bad-signature", "Altered after signing: dropped, never mailed.",
-        ccand(c, header=field("test3", sb.replace(b"no_edge", b"no_edgf"),
-                              ed25519_ref.sign(SECRETS["test3"], sb))), pre("drop", "signature"),
-        receiver=RA)
+        ccand(c, header=f" {h}.{b64u(sb.replace(b'no_edge', b'no_edgf'))}.{b64u(sig)}"),
+        pre("drop", "signature"), receiver=RA)
     c = cstmt(from_="builder@host-c.fleet.example")
     c["from"] = c.pop("from_")
     one("control-from-not-runtime", "Signed by host-c's key, but `from` is an agent, not host-c's "
@@ -770,7 +787,7 @@ def build():
     one("control-field-carrying-statement", "A peer statement carried in AMAP-Peer-Control: it fails "
         "the control schema and is dropped.",
         {"fields": [["Message-ID", f" <{st['id']}@host-c.fleet.example>"],
-                    ["AMAP-Peer-Control", field("test3", sb, ed25519_ref.sign(SECRETS["test3"], sb))]],
+                    ["AMAP-Peer-Control", field("test3", sb)]],
          "body": None, "attachments": []},
         pre("drop", "statement_schema"), receiver=RA)
     c = cstmt()
@@ -804,6 +821,82 @@ def build():
         "and the schema rejects it: check 5(a), mail, demoted, with no control notice.",
         cand(st), pre("mail", "statement_schema"))
 
+    # ------------------------------------------- the JWS protected header (check 1)
+    # Added after every other case, so that no earlier case's minted id moves. Unless a case says
+    # otherwise, its header is signed as sent with test1, so it fails at check 1 for its header alone.
+    def hcase(name, description, header):
+        st = stmt()
+        one(name, description, cand(st, header=field("test1", sbytes(st), header=header)),
+            pre("mail", "header_encoding"))
+
+    hcase("mail-jws-alg-none", 'alg "none": the Unsecured JWS algorithm, refused.',
+          b'{"alg":"none","kid":"test1"}')
+    st = stmt()
+    h, p, _ = jws("test1", sbytes(st), header=b'{"alg":"none"}')
+    one("multi-jws-unsecured", 'An Unsecured JWS as an attacker sends it: header {"alg":"none"}, no kid, '
+        "and an empty signature segment. Three check 1 failures, one outcome.",
+        cand(st, header=f" {h}.{p}."), pre("mail", "header_encoding"))
+    hcase("mail-jws-alg-eddsa", 'alg "EdDSA", which names no curve, over a valid Ed25519 signature: a '
+          "verifier that takes EdDSA as Ed25519 would place it.", b'{"alg":"EdDSA","kid":"test1"}')
+    hcase("mail-jws-alg-other", 'alg "HS256": any algorithm other than Ed25519 is refused.',
+          b'{"alg":"HS256","kid":"test1"}')
+    hcase("mail-jws-alg-case", 'alg "ed25519": alg values are compared exactly.',
+          b'{"alg":"ed25519","kid":"test1"}')
+    hcase("mail-jws-typ", 'The header adds "typ": the header is exactly alg and kid.',
+          b'{"alg":"Ed25519","kid":"test1","typ":"JWT"}')
+    x = b64u(bytes.fromhex(PUB["test1"]))
+    hcase("mail-jws-jwk", "The header embeds the signer's own public key as a jwk: a message never "
+          "chooses its key.",
+          ('{"alg":"Ed25519","kid":"test1","jwk":{"kty":"OKP","crv":"Ed25519","x":"' + x + '"}}').encode())
+    hcase("mail-jws-jku", 'The header adds "jku": a message never chooses where its key comes from.',
+          b'{"alg":"Ed25519","kid":"test1","jku":"https://keys.example/jwks.json"}')
+    hcase("mail-jws-crit", 'The header adds "crit".', b'{"alg":"Ed25519","kid":"test1","crit":["exp"]}')
+    hcase("mail-jws-b64", 'The header adds "b64", even with its default value.',
+          b'{"alg":"Ed25519","kid":"test1","b64":true}')
+    hcase("mail-jws-unknown-member", "The header adds a member no specification defines.",
+          b'{"alg":"Ed25519","kid":"test1","x-amap":"1"}')
+    hcase("mail-jws-no-kid", "The header has no kid, so no key can be chosen.", b'{"alg":"Ed25519"}')
+    hcase("mail-jws-duplicate-member", 'alg appears twice, "none" then "Ed25519": a parser that keeps the '
+          "last value would accept it; the header is read with no repeated member name.",
+          b'{"alg":"none","kid":"test1","alg":"Ed25519"}')
+    st = stmt()
+    h, p, _ = jws("test1", sbytes(st))
+    one("mail-jws-two-segments", "Header and payload segments only, no signature segment.",
+        cand(st, header=f" {h}.{p}"), pre("mail", "header_encoding"))
+    st = stmt()
+    h, p, sig = jws("test1", sbytes(st))
+    one("mail-jws-detached-payload", "The payload segment is empty (the detached form of RFC 7515); the "
+        "signature is over the statement.", cand(st, header=f" {h}..{b64u(sig)}"),
+        pre("mail", "header_encoding"))
+    big = jws_header("test1")
+    hcase("mail-jws-header-oversize", "The protected header decodes to 257 bytes (the default header "
+          "padded with spaces before its closing brace): over the 256-byte cap.",
+          big[:-1] + b" " * (257 - len(big)) + b"}")
+    st = stmt()
+    one("peer-jws-header-at-limit", "The protected header decodes to exactly 256 bytes: at the cap, and "
+        "JSON whitespace is allowed.",
+        cand(st, header=field("test1", sbytes(st), header=big[:-1] + b" " * (256 - len(big)) + b"}")),
+        peer(st))
+    st = stmt()
+    one("peer-jws-member-order", 'The header {"kid":"test1","alg":"Ed25519"}, signed as sent: member order '
+        "is free, and nothing is canonicalized.",
+        cand(st, header=field("test1", sbytes(st), header=b'{"kid":"test1","alg":"Ed25519"}')), peer(st))
+    st = stmt()
+    h, p, _ = jws("test1", sbytes(st))
+    one("mail-jws-payload-only-signature", "A correct header, but the signature is over the payload bytes "
+        "alone rather than the JWS Signing Input: the signature covers the header.",
+        cand(st, header=f" {h}.{p}.{b64u(ed25519_ref.sign(SECRETS['test1'], sbytes(st)))}"),
+        pre("mail", "signature"))
+    st = stmt()
+    one("mail-statement-key-id", "A correctly signed JWS whose statement still carries a key_id member: "
+        "the closed schema does not define it (check 5(a)).",
+        cand(st, raw=sbytes(st).replace(b'"v":1,', b'"v":1,"key_id":"test1",')),
+        pre("mail", "statement_schema"))
+    c = cstmt()
+    one("control-jws-alg-eddsa", 'A Control Notice whose header has alg "EdDSA": the Control Notice runs '
+        "the same check 1, and is dropped.",
+        ccand(c, jws_header=b'{"alg":"EdDSA","kid":"test3"}'), pre("drop", "header_encoding"), receiver=RA)
+
 
 MIME = []
 
@@ -815,7 +908,7 @@ def mime(name, description, raw: bytes, candidate):
 def build_mime():
     st = stmt()
     sb = sbytes(st)
-    hv = field("test1", sb, ed25519_ref.sign(SECRETS["test1"], sb)).strip()
+    hv = field("test1", sb).strip()
     folded = hv[:60] + "\r\n " + hv[60:]
     head = (f"From: {PLANNER}\r\nTo: {BUILDER}\r\nSubject: Run the conformance suite\r\n"
             f"Message-ID: <{st['id']}@{A}>\r\nAMAP-Peer-Statement: {folded}\r\nMIME-Version: 1.0\r\n")
@@ -896,12 +989,12 @@ def build_mime():
               "attachments": [{"octets_b64": b64(csv)}]})
     two = (f"From: {PLANNER}\r\nTo: {BUILDER}\r\nSubject: Run the conformance suite\r\n"
            f"Message-ID: <{st['id']}@{A}>\r\nAMAP-Peer-Statement: {folded}\r\n").encode() \
-        + b"AMAP-Peer-Statement: k=test1; s=\xc3\xa9; b=AAAA\r\n" \
+        + b"AMAP-Peer-Statement: eyJhbGciOiJFZDI1NTE5In0.\xc3\xa9.AAAA\r\n" \
         + ("MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
            + b64(BODY.encode()) + "\r\n").encode()
     inter = (f"From: {PLANNER}\r\nTo: {BUILDER}\r\nSubject: Run the conformance suite\r\n"
              f"AMAP-Peer-Statement: {folded}\r\nMessage-ID: <{st['id']}@{A}>\r\n").encode() \
-        + b"AMAP-Peer-Statement: k=test1; s=\xc3\xa9; b=AAAA\r\n" \
+        + b"AMAP-Peer-Statement: eyJhbGciOiJFZDI1NTE5In0.\xc3\xa9.AAAA\r\n" \
         + ("MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
            + b64(BODY.encode()) + "\r\n").encode()
     mime("interleaved-fields-message-order", "The fields arrive as Statement, "
@@ -922,7 +1015,7 @@ def build_mime_late():
     # Added after every other MIME case, so that no earlier case's minted id moves.
     st = stmt()
     sb = sbytes(st)
-    hv = field("test1", sb, ed25519_ref.sign(SECRETS["test1"], sb)).strip()
+    hv = field("test1", sb).strip()
     folds, raw_len = 14, 12300
     pad = raw_len - len(hv) - folds * 2
     chunks = [hv[i * len(hv) // (folds + 1):(i + 1) * len(hv) // (folds + 1)] for i in range(folds + 1)]

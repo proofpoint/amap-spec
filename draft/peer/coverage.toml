@@ -291,11 +291,18 @@ fixtures = ["invalid/statement-id-dotted.json"]
 text = "An id used only on one host MAY also contain \".\", as the notice_id character set allows; an id sent between hosts MUST NOT."
 
 [[sentence]]
-id = "3ed8a813d2f2"
+id = "0569f23c9196"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-key-id-mismatch.json"]
-text = "The signed key_id MUST equal k."
+fixtures = ["peer-signed/cases/mail-jws-alg-none.json", "peer-signed/cases/mail-jws-alg-eddsa.json", "peer-signed/cases/mail-jws-typ.json", "peer-signed/cases/mail-jws-jwk.json", "peer-signed/cases/mail-jws-no-kid.json", "peer-signed/cases/mail-jws-kid-pattern.json", "peer-signed/cases/peer-jws-member-order.json"]
+text = "The protected header MUST contain exactly two members: alg, whose value is Ed25519 (), and kid, which names the signing key () and matches ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$."
+
+[[sentence]]
+id = "ee21d10bb4e4"
+section = "sec-peer-carriage"
+class = "fixture"
+fixtures = ["peer-signed/cases/mail-jws-header-oversize.json", "peer-signed/cases/peer-jws-header-at-limit.json"]
+text = "The protected header MUST NOT exceed 256 bytes."
 
 [[sentence]]
 id = "1e0ca6eeb9a1"
@@ -487,11 +494,11 @@ note = "Logging behaviour."
 text = "Every outcome other than peer and \"mail, no statement\" MUST be logged with its cause."
 
 [[sentence]]
-id = "354220739700"
+id = "32e3d6d5fc42"
 section = "sec-peer-outcomes"
 class = "fixture"
 fixtures = ["peer-signed/cases/mail-signature-invalid.json", "peer-signed/cases/mail-unknown-key.json", "peer-signed/cases/seq-duplicate-exact.json", "peer-signed/cases/control-replay.json"]
-text = "A Control Notice () MUST be sent only when every one of these holds; a configured k alone is never enough:"
+text = "A Control Notice () MUST be sent only when every one of these holds; a configured kid alone is never enough:"
 
 [[sentence]]
 id = "d5b84e1d993c"
@@ -924,7 +931,7 @@ text = "MUST tolerate unknown members on a Peer Notice, whose envelope is open (
 id = "09d306325d6d"
 section = "sec-peer-exposure"
 class = "operational"
-note = "Runtime behaviour when computing the stamp."
+note = "Runtime behaviour when computing the exposure record."
 text = "Notices the Runtime authors in the mail tree (the delivery failure notices of ) are not external mail, and MUST NOT make the boolean true."
 
 [[sentence]]

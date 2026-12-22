@@ -1,6 +1,5 @@
 {
   "v": 1,
-  "key_id": "test1",
   "kind": "peer",
   "id": "4f0c9a2e.7b1d4c83",
   "from": "planner@host-a.fleet.example",

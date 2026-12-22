@@ -1,5 +1,5 @@
 {
-  "description": "key_id test1 configured for two different peers: the receiver selects by k alone, so uniqueness is across ALL peers, and the configuration is refused at load.",
+  "description": "key_id test1 configured for two different peers: the receiver selects by kid alone, so uniqueness is across ALL peers, and the configuration is refused at load.",
   "receiver_patch": {
     "peers": [
       {
