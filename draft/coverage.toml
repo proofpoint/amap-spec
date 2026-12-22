@@ -680,3 +680,11 @@ section = "sec-10-3"
 class = "operational"
 note = "Validating one's own output, and the obligations no validator can observe (the Conformance Suite appendix lists them), are checked by running the implementation, not by the fixtures. Merged for draft-rapp-ammp-01 (step 09) from the four producing-side and behavioral bullets of the two classes."
 text = "An implementation claiming either class MUST validate the documents it emits against their schemas, and MUST meet the obligations of Sections through that no document validator can observe, which lists."
+
+[[sentence]]
+id = "41dda873035e"
+section = "sec-4-1"
+class = "fixture"
+fixtures = ["valid/request-reqid-max-length.json", "invalid/request-reqid-too-long.json", "valid/notice-notice-id-max-length.json", "invalid/notice-notice-id-too-long.json", "valid/message-notice-id-max-length.json", "invalid/message-notice-id-too-long.json", "valid/peer-notice-id-max-length.json", "invalid/peer-notice-id-too-long.json"]
+note = "maxLength 64 on req_id (submit-request) and notice_id (deliver-notice, inbound-message, peer-notice): each pair is one fixture at the limit and one over, which fails only on maxLength. The notice, message and peer pairs carry a content_ref bound to the identifier, so they pin content_ref's prefix too (sec-7-2). The 255-octet arithmetic, which no document shows, is in IMPLEMENTING.md section 7.1. Added in step 16."
+text = "A req_id or notice_id MUST be at most 64 characters long, so that every name this layout builds from it, a .tmp sibling included, fits in a file name of 255 octets."

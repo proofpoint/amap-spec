@@ -1964,8 +1964,8 @@ NOTE: '\' line wrapping per RFC 8792
     ge"],
   "properties": {
     "contract_version": { "const": "2" },
-    "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A\
-    -Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+    "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
+    , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "ts": { "type": "string", "minLength": 1 },
     "kind": { "const": "peer" },
     "message": {
@@ -2778,7 +2778,7 @@ NOTE: '\' line wrapping per RFC 8792
       <t>This document's fixtures are part of the conformance suite of
 <xref target="AMMP" section="G" relative="#app-h"/>, and the same validator checks them.</t>
       <t>This document's part of the suite contains
-<strong>62 fixtures — 21 valid and 41 invalid</strong>.</t>
+<strong>64 fixtures — 22 valid and 42 invalid</strong>.</t>
       <table>
         <thead>
           <tr>
@@ -2832,6 +2832,12 @@ NOTE: '\' line wrapping per RFC 8792
           <tr>
             <td align="left">
               <tt>valid/peer-minimal.json</tt></td>
+            <td align="left">
+              <tt>peer-notice.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>valid/peer-notice-id-max-length.json</tt></td>
             <td align="left">
               <tt>peer-notice.schema.json</tt></td>
           </tr>
@@ -2982,6 +2988,12 @@ NOTE: '\' line wrapping per RFC 8792
           <tr>
             <td align="left">
               <tt>invalid/peer-message-id-encoded.json</tt></td>
+            <td align="left">
+              <tt>peer-notice.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/peer-notice-id-too-long.json</tt></td>
             <td align="left">
               <tt>peer-notice.schema.json</tt></td>
           </tr>
@@ -3250,6 +3262,13 @@ titled for the ordering rule they state; and the summaries of
 of <xref target="sec-peer-corr"/> state that section's rule, present if and
 only if the placing Runtime resolved it, where they had asked for the member
 on every reply.</t>
+        </li>
+        <li>
+          <t><strong>Identifier length.</strong> A Peer Notice's
+<tt>notice_id</tt> is at most 64 characters, as
+<xref target="AMMP" section="4.1" relative="#sec-4-1"/> now requires of every
+<tt>notice_id</tt>, and the peer-notice schema (<xref target="app-f"/>) says
+so.</t>
         </li>
         <li>
           <t><strong>Schema descriptions.</strong> The schemas

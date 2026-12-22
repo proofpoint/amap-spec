@@ -966,7 +966,9 @@ Internet-Draft                    AMMP                      October 2026
    *Filename identifiers are the authority for paths.* An identifier
    taken from a file's _contents_ MUST NOT determine a write path.  The
    Runtime derives identifiers from the validated filename, on a
-   restricted character set.
+   restricted character set.  A req_id or notice_id MUST be at most 64
+   characters long, so that every name this layout builds from it, a
+   .tmp sibling included, fits in a file name of 255 octets.
 
    *Write-side path discipline.* Every write, rename, directory
    creation, or archive move a Runtime makes into or within a Namespace
@@ -997,8 +999,6 @@ Internet-Draft                    AMMP                      October 2026
    ordinals equal to the Descriptor's array index, which is the sole
    binding authority.  A Descriptor's filename is display-only, and MUST
    NOT be used as a path.
-
-
 
 
 
@@ -2430,6 +2430,7 @@ Internet-Draft                    AMMP                      October 2026
        "req_id": {
          "type": "string",
          "minLength": 1,
+         "maxLength": 64,
          "description": "never reused for the life of the Namespace's o\
        utbound/ tree; filename-safe (path authority is the filename, no\
        t this field — the filename-authority-for-paths obligation of se\
@@ -2457,7 +2458,6 @@ Internet-Draft                    AMMP                      October 2026
        e forms are exactly what make allowlist evaluation non-mechanica\
        l). EAI/SMTPUTF8 is out of scope at this version.",
                "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9\
-       .-]+(?!\\n)$"
 
 
 
@@ -2466,6 +2466,7 @@ Rapp & Adams              Expires 24 April 2027                [Page 44]
 Internet-Draft                    AMMP                      October 2026
 
 
+       .-]+(?!\\n)$"
              },
              "minItems": 1
            },
@@ -2506,7 +2507,6 @@ Internet-Draft                    AMMP                      October 2026
    }
 
                 Figure 7: schemas/submit-request.schema.json
-
 
 
 
@@ -2622,8 +2622,8 @@ Appendix C.  Deliver-Notice Schema
        ge"],
      "properties": {
        "contract_version": { "const": "2" },
-       "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A\
-       -Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+       "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
+       , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
        "ts": { "type": "string", "minLength": 1 },
        "kind": { "const": "deliver" },
 
@@ -2750,8 +2750,8 @@ Internet-Draft                    AMMP                      October 2026
      "required": ["contract_version", "notice_id", "body_text"],
      "properties": {
        "contract_version": { "const": "2" },
-       "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A\
-       -Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+       "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
+       , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
        "body_text": { "type": "string" },
        "id": { "type": "string" },
        "date": { "type": "string" },
@@ -2933,9 +2933,9 @@ Appendix G.  Conformance Suite
 
    The suite is the golden documents under fixtures/valid/ and fixtures/
    invalid/, and a validator, fixtures/validate.py.  This document's
-   part of the suite contains *59 fixtures — 21 valid and 38 invalid*;
+   part of the suite contains *65 fixtures — 24 valid and 41 invalid*;
    the fixtures of the companion document [AMMP-PEER] make up the rest
-   of the 121.
+   of the 129.
 
    *Running it.* python3 fixtures/validate.py takes no arguments and
    needs no counterpart, network, or dependency.  It exits 0 if and only
@@ -3158,8 +3158,8 @@ Appendix I.  Changes since draft-rapp-ammp-00
    That history, with the reasons for several rules, is in the
    Historical Background appendix of draft-rapp-ammp-00, the frozen
    contract text (spec/contract.md) and the repository's history at
-   https://github.com/proofpoint/amap-spec.  None of the changes below
-   alters the wire: contract_version is still "2".
+   https://github.com/proofpoint/amap-spec.  Only the last entry below
+   alters the wire; contract_version is still "2".
 
    *  *The peer lane is a companion document.* The peer-origin profile,
       the Peer Directory and the Fleet Roster moved to [AMMP-PEER], with
@@ -3231,11 +3231,23 @@ Internet-Draft                    AMMP                      October 2026
       project publishes it, Core and Validation together, rather than as
       an expired Internet-Draft; RFC 8792 is informative.
 
+   *  *Wire changes.*
+
+      -  A req_id or notice_id is at most 64 characters (Section 4.1),
+         so that every file name built from it fits in 255 octets; the
+         -00 set no limit.  The schemas that carry them say so.
+
 Authors' Addresses
 
    Daniel Rapp
    Proofpoint, Inc.
    Email: drapp@proofpoint.com
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 58]
+
+Internet-Draft                    AMMP                      October 2026
 
 
    J. Trent Adams
@@ -3245,4 +3257,48 @@ Authors' Addresses
 
 
 
-Rapp & Adams              Expires 24 April 2027                [Page 58]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 59]

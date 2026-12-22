@@ -33,7 +33,7 @@ Run the gate. It is stdlib-only, needs no network, and takes under a second:
 
 ```sh
 python3 fixtures/validate.py
-# 121 fixtures checked, 0 unexpected.
+# 129 fixtures checked, 0 unexpected.
 # 114 signed peer cases and 10 MIME cases checked, RFC 8032 vectors ok, 0 unexpected.
 ```
 

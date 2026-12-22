@@ -28,7 +28,7 @@ operator's decisions for it are D11 to D14 in `revision/DESIGN.md`.
 | 13 | Nested attachments and DNS exfiltration (#47) | 12 | operator | done |
 | 14 | How a Connector learns its own agent_id (#24) | 13 | operator | done |
 | 15 | Stage 1 leftovers | 14 | auto | done |
-| 16 | Bound identifier lengths (#46) | 15 | operator | todo |
+| 16 | Bound identifier lengths (#46) | 15 | operator | done |
 | 17 | The Result: rename `attestation`, add an outcome for a send that may have happened (#28, #71) | 15 | operator | todo |
 | 18 | Agent origin on outgoing mail (#41) | 17 | operator | todo |
 | 19 | The peer statement and Control Notice as compact JWS (#50) | 15 | operator | todo |
@@ -409,9 +409,10 @@ break (D5, D11). Every Stage 1 convention holds. In addition:
   resets it. Nobody implements an intermediate state of `rev-01`.
 - **No compatibility path.** The old shapes (the `k=; s=; b=` field, the
   `AMAP-Peer-*` names, `attestation`) are not accepted alongside the new ones.
-- **Length.** The core stays at most 24,000 words (D1). If a step's changes entry
-  cannot fit in the 600-word appendix by tightening others, the step stops and puts
-  it to the operator.
+- **Length.** The core stays at most 24,000 words (D1). Its changes appendix
+  may grow to 700 words for Stage 3. The core's Stage 3 changes share one entry
+  for the wire changes, which step 16 creates and steps 17, 18 and 21 extend; the
+  earlier entries are not tightened to make room.
 - **No network.** References are written from what the plan states; a step that
   needs to read an outside document stops and asks.
 
@@ -529,8 +530,25 @@ MIME cases. The IANA request moves to the Permanent Message Header Field Names
 registry (RFC 3864 section 4), status "standard", change controller IETF (D14).
 CLAUDE.md stops listing the header fields among the names not yet renamed.
 
-**Acceptance.** No `AMAP-Peer-` remains outside the frozen `spec/` files and the
-changes entries. The gate passes.
+The step also removes the old name from what a reader of either draft sees:
+- **Schema `$id`s** become `https://ammp-spec/schemas/<name>.schema.json`,
+  in `schemas/`, the drafts' copies and the site's.
+- **The example Runtime address** becomes neutral: "`runtime@<domain>` or
+  equivalent" in the companion's text, and `runtime@...` in its examples, the
+  fixtures and `fixtures/peer-signed/` (regenerated), replacing
+  `amap.router@...`.
+- **Out-of-date prose** that names the protocol AMAP in the present tense
+  (CONFORMANCE.md, `draft/README.md`, CLAUDE.md) says AMMP. Sentences that
+  record the rename or the dated counsel approval keep the old name.
+- **The site's JavaScript names** (`AMAP_SCHEMAS`, `AMAP_EXAMPLES`,
+  `AMAPValidator`) are renamed.
+
+The repository name, `draft/draft-amap.xml`, the `amap-*` repository names and
+the `~/.amap-spec` mount path are not renamed.
+
+**Acceptance.** No `AMAP-Peer-`, `amap-spec/schemas` or `amap.router` remains
+outside the frozen `spec/` files, `revision/` and the changes entries. The gate
+passes.
 
 ## Step 21: Reset the wire version to `"1"` (#25)
 

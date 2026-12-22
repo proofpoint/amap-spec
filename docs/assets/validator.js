@@ -23,7 +23,7 @@
  *     numbers become Num {v, isFloat}.
  *   - Equality for const / enum / index uses Python's == semantics: True == 1,
  *     False == 0, 1 == 1.0, and deep comparison of lists and dicts.
- *   - minLength counts code points, as Python's len() does on str (JavaScript's
+ *   - minLength and maxLength count code points, as Python's len() does on str (JavaScript's
  *     .length counts UTF-16 units).
  *   - pattern: validate.py rewrites a trailing "$" to "\Z" because Python's
  *     "$" also matches before a final "\n". A JavaScript RegExp without the m
@@ -269,6 +269,8 @@
     if (typeof value === "string") {
       if (has(schema, "minLength") && Array.from(value).length < schema.minLength)
         errs.push(path + ": shorter than minLength " + schema.minLength);
+      if (has(schema, "maxLength") && Array.from(value).length > schema.maxLength)
+        errs.push(path + ": longer than maxLength " + schema.maxLength);
       if (has(schema, "pattern") && !pattern(schema.pattern).test(value))
         errs.push(path + ": " + pyRepr(value) + " fails pattern " + schema.pattern);
     }
