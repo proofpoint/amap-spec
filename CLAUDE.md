@@ -60,8 +60,8 @@ language** — README's "What AMMP is not" says this normatively; keep it true.
 | Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml`, the `amap-*` names and the `AMAP-Peer-*` header fields are not renamed yet |
 | Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion, `draft/peer/draft-ammp-peer.xml`, now carrying the peer-origin profile, the Peer Directory and the Fleet Roster); neither is posted |
 | Wire `contract_version` | **`"2"`** — the draft's Versioning section says why it is not reset to `"1"` |
-| `README.md` claims | **132 fixtures** — matches the gate |
-| Actual gate result | **132 fixtures (47 valid, 85 invalid), 0 unexpected**, then **114 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
+| `README.md` claims | **133 fixtures** — matches the gate |
+| Actual gate result | **133 fixtures (47 valid, 86 invalid), 0 unexpected**, then **135 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
 | Canonical prose | `draft/draft-amap.xml` (core) and `draft/peer/draft-ammp-peer.xml` (companion), hand-edited; `make -C draft` renders and gates both |
 
 The draft's body no longer carries the contract's own version number: before
@@ -152,9 +152,9 @@ python3 fixtures/validate.py
 
 Stdlib only — no `jsonschema` dependency, no network, **no counterpart
 present**. Exit 0 iff every `valid/` fixture passes and every `invalid/` one
-fails. Verified: `132 fixtures checked, 0 unexpected.` It then runs
+fails. Verified: `133 fixtures checked, 0 unexpected.` It then runs
 `fixtures/peer-signed/check_cases.py` (the signed peer cases, MIME cases and
-RFC 8032 vectors), which must also report 0 unexpected: `114 signed peer
+RFC 8032 vectors), which must also report 0 unexpected: `135 signed peer
 cases and 10 MIME cases checked, RFC 8032 vectors ok, 0 unexpected.`
 
 There is no pytest suite in this repo. (A `.pytest_cache/` directory exists; it

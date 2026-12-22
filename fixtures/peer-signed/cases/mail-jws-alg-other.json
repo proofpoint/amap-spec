@@ -1,0 +1,28 @@
+{
+  "description": "alg \"HS256\": any algorithm other than Ed25519 is refused.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <q0Wl5ujXPlA-tR4zJONFmw@host-a.fleet.example>"
+          ],
+          [
+            "AMAP-Peer-Statement",
+            " eyJhbGciOiJIUzI1NiIsImtpZCI6InRlc3QxIn0.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoicTBXbDV1alhQbEEtdFI0ekpPTkZtdyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.AVFGH8Rj5Yyp6EGZhf4CD2F-i5_goV9JMP7jwVBpD5gQRNGNNtTc33a-LhJoBZgnmrnxjIqX_NaplGfJUUW5BA"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "mail",
+        "cause": "header_encoding"
+      }
+    }
+  ]
+}

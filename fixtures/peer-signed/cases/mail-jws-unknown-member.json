@@ -1,0 +1,28 @@
+{
+  "description": "The header adds a member no specification defines.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <V9ncd_9KSTj9odyfSW8CKQ@host-a.fleet.example>"
+          ],
+          [
+            "AMAP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEiLCJ4LWFtYXAiOiIxIn0.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiVjluY2RfOUtTVGo5b2R5ZlNXOENLUSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.5XWiEL6lQVxA7RQBBIu5V7oRejmUPi103VPNOG5t0ydshHI7W84ak8MSFdWTDATXMPU_zxF3foO_GhxC1UazDQ"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "mail",
+        "cause": "header_encoding"
+      }
+    }
+  ]
+}

@@ -65,12 +65,9 @@ not support the profile is unaffected by this document.</t>
         <name>Open Questions</name>
         <t><strong>Identity between Runtimes.</strong> This document signs
 traffic between hosts with Ed25519 keys configured per Runtime
-(<xref target="sec-peer-keys"/>). Whether that identity should instead be carried
-by an existing mechanism is open, and the candidates differ in what they would
-replace: a workload-identity system such as SPIFFE would replace the configured
-keys (distribution and attestation), while a standard signed envelope such as
-JWS with EdDSA (RFC 7515, RFC 8037) or COSE (RFC 9052) would replace the
-statement's own encoding, which is close to a detached JWS already. DKIM and
+(<xref target="sec-peer-keys"/>). Whether a workload-identity system such as
+SPIFFE should replace the configured keys, and with them how keys are
+distributed and attested, is open. DKIM and
 ARC sign on behalf of a mail domain rather than a Runtime, so they neither
 bind a message to the issuing Runtime nor carry the statement's members.</t>
       </section>
@@ -633,15 +630,16 @@ specifies.</t>
         <section anchor="sec-peer-stmt">
           <name>The Statement</name>
           <t>The sending Runtime builds a <em>statement</em>, a small JSON object,
-signs its exact bytes with Ed25519 (<xref target="RFC8032" section="5.1"/>), and
-carries the bytes and the signature in one header field
-(<xref target="sec-peer-carriage"/>). The receiver verifies the signature over
-the bytes it received <em>before</em> parsing them. Nothing is re-serialized:
+and signs its exact bytes as the payload of a JSON Web Signature (JWS)
+<xref target="RFC7515"/> with Ed25519 (<xref target="RFC8032" section="5.1"/>),
+which it carries in one header field (<xref target="sec-peer-carriage"/>). The
+receiver verifies the signature over the bytes it received <em>before</em>
+parsing the statement. Nothing is re-serialized:
 no canonicalization is defined, and whatever serialization the sender chose is
 the one that is signed.</t>
           <t>The peer-statement schema (<xref target="app-f"/>) pins the statement:
 version <tt>v</tt> 1, closed at every level, with the members <tt>v</tt>,
-<tt>key_id</tt>, <tt>kind</tt> (<tt>"peer"</tt>), <tt>id</tt>,
+<tt>kind</tt> (<tt>"peer"</tt>), <tt>id</tt>,
 <tt>in_reply_to</tt> (optional), <tt>from</tt>, <tt>to</tt>, <tt>ts</tt>,
 <tt>subject</tt>, <tt>body_sha256</tt> (the digest of the body the receiver
 will publish), <tt>attachments</tt> (each with <tt>sha256</tt>,
@@ -699,18 +697,37 @@ address (<xref target="sec-peer-keys"/>).</t>
           <name>Carriage, and the Candidate the Verifier Sees</name>
           <t><strong>The header field.</strong></t>
           <sourcecode type="text"><![CDATA[
-AMAP-Peer-Statement: k=<key_id>; s=<statement>; b=<signature>
+AMAP-Peer-Statement: <header>.<payload>.<signature>
 ]]></sourcecode>
           <ul spacing="normal">
             <li>
-              <t><tt>s</tt> is the statement's bytes, and <tt>b</tt> is the 64-byte
-signature over exactly those bytes. Each is base64url without padding
-(<xref target="RFC4648" section="5"/>).</t>
+              <t>The field body is a JWS in the JWS Compact Serialization
+(<xref target="RFC7515" section="7.1"/>): three segments separated by
+"<tt>.</tt>", each base64url without padding
+(<xref target="RFC4648" section="5"/>). The payload is the statement's bytes,
+and the signature is the 64-byte Ed25519 signature over the JWS Signing Input
+that <xref target="RFC7515"/> defines.</t>
             </li>
             <li>
-              <t><tt>k</tt> is the statement's <tt>key_id</tt>, in the clear: the receiver
-verifies before it parses, so it must choose the key before it can read the
-statement. The signed <tt>key_id</tt> MUST equal <tt>k</tt>.</t>
+              <t>The protected header MUST contain exactly two members: <tt>alg</tt>,
+whose value is <tt>Ed25519</tt> (<xref target="RFC9864"/>), and <tt>kid</tt>,
+which names the signing key (<xref target="sec-peer-keys"/>) and matches
+<tt>^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$</tt>. The protected header MUST NOT
+exceed 256 bytes. The receiver chooses the key before it verifies, and
+verifies before it parses the statement, so the key id is in the header, where
+the signature covers it.</t>
+            </li>
+            <li>
+              <t>Nothing else is accepted in the header. Another <tt>alg</tt>,
+including <tt>none</tt> and the <tt>EdDSA</tt> of <xref target="RFC8037"/>,
+which names no curve, would let a message choose how it is verified;
+<tt>jwk</tt>, <tt>jku</tt>, <tt>x5u</tt> and <tt>x5c</tt> would let it choose
+its key, where this profile's keys are configured
+(<xref target="sec-peer-keys"/>); and <tt>crit</tt> and <tt>b64</tt> change how
+the payload is processed. There is no <tt>typ</tt>: the signed <tt>kind</tt>,
+the separate field names and a key used for nothing else already keep a
+statement and a Control Notice apart, from each other and from any other
+JWS.</t>
             </li>
             <li>
               <t>The field name is matched case-insensitively. The sending Runtime MUST
@@ -818,8 +835,8 @@ opaque. After unfolding and trimming, <tt>Message-ID</tt> MUST be exactly
 the id equal to the statement's <tt>id</tt> and the domain equal to the domain
 of <tt>from</tt>.</t>
           <t><strong>Logging.</strong> A receiver MUST NOT log a raw header field value
-unescaped. Fields are supplied by the attacker, and <tt>k</tt> is validated
-against the <tt>key_id</tt> pattern before it is used for anything.</t>
+unescaped. Fields are supplied by the attacker, and <tt>kid</tt> is validated
+against its pattern before it is used for anything.</t>
         </section>
         <section anchor="sec-peer-verify">
           <name>Verification</name>
@@ -833,11 +850,13 @@ passes every check is eligible for <tt>peer/</tt>.</t>
 candidate, and is ordinary mail. A message that also carries an
 <tt>AMAP-Peer-Control</tt> field is dropped
 (<xref target="sec-peer-control"/>). The field body is ASCII and is not
-oversize. With every SP, HTAB, CR and LF removed, it consists of exactly the
-tags <tt>k</tt>, <tt>s</tt> and <tt>b</tt>, each once, in any order, separated
-by "<tt>;</tt>". <tt>k</tt> matches the <tt>key_id</tt> pattern. <tt>s</tt> and
-<tt>b</tt> are unpadded base64url; <tt>b</tt> decodes to 64 bytes, and
-<tt>s</tt> to at most 8192.</t>
+oversize. With every SP, HTAB, CR and LF removed, it is three non-empty
+segments separated by "<tt>.</tt>", each unpadded base64url. The protected
+header decodes to at most 256 bytes of JSON, read as the statement is in check
+5(a), that is an object with exactly the members <tt>alg</tt>, whose value is
+<tt>Ed25519</tt>, and <tt>kid</tt>, which matches the pattern of
+<xref target="sec-peer-carriage"/>. The payload decodes to at most 8192 bytes,
+and the signature to 64.</t>
             </li>
             <li>
               <t><strong>Known statement.</strong> If the SHA-256 digest of the statement
@@ -848,18 +867,18 @@ outside the window, a key since expired or removed, or a body modified in
 transit.</t>
             </li>
             <li>
-              <t><strong>Key.</strong> <tt>k</tt> names exactly one configured key, valid at
+              <t><strong>Key.</strong> <tt>kid</tt> names exactly one configured key, valid at
 the receiver's clock (not-before ≤ now ≤ not-after, inclusive).</t>
             </li>
             <li>
               <t><strong>Signature.</strong> The signature is valid for that key over the
-received bytes, under the verification policy of
+JWS Signing Input as received, under the verification policy of
 <xref target="sec-peer-keys"/>.</t>
             </li>
             <li>
-              <t><strong>Statement.</strong> (a) The bytes are UTF-8 without a byte-order mark,
-and parse as JSON with no repeated member name and no non-JSON constant. They
-validate against the schema, and <tt>key_id</tt> equals <tt>k</tt>. (b) Every
+              <t><strong>Statement.</strong> (a) The payload is UTF-8 without a byte-order
+mark, and parses as JSON with no repeated member name and no non-JSON constant.
+It validates against the schema. (b) Every
 rule of <xref target="sec-peer-stmt"/> that the schema cannot express holds.</t>
             </li>
             <li>
@@ -1004,7 +1023,7 @@ failed; routing it as mail would be a silent transformation
 (<xref target="sec-peer-corr"/>).</t>
           <t><strong>Who is told.</strong> A Control Notice
 (<xref target="sec-peer-control"/>) MUST be sent only when every one of these
-holds; a configured <tt>k</tt> alone is never enough:</t>
+holds; a configured <tt>kid</tt> alone is never enough:</t>
           <ul spacing="normal">
             <li>
               <t>checks 1 to 5(a) passed, so the statement is authenticated by a
@@ -1215,8 +1234,8 @@ or certificate chain. A receiver MUST refuse to load a configuration in
 which:</t>
           <ul spacing="normal">
             <li>
-              <t>a <tt>key_id</tt> occurs twice, across all peers (the receiver
-selects a key by <tt>k</tt> alone);</t>
+              <t>a key id occurs twice, across all peers (the receiver selects a
+key by <tt>kid</tt> alone);</t>
             </li>
             <li>
               <t>a not-before time is later than its not-after time;</t>
@@ -1262,7 +1281,8 @@ by the admitting component. It MUST NOT be used to sign anything except this
 profile's statements and Control Notices, which their <tt>kind</tt> members
 keep apart.</t>
           <t><strong>Verification policy.</strong> Verification is Ed25519 as specified in
-<xref target="RFC8032"/>, with the cofactorless equation [S]B = R + [k]A. A
+<xref target="RFC8032"/>, which is the JWS algorithm <tt>Ed25519</tt> of
+<xref target="RFC9864"/>, with the cofactorless equation [S]B = R + [k]A. A
 verifier MUST reject a signature whose S is not less than L; a non-canonical
 encoding of R or A; and a key that failed the configuration checks above. A
 point encoding MUST be decoded canonically before any other check is applied to
@@ -1281,14 +1301,13 @@ implementation it ships.</t>
           <t>A receiving Runtime tells a configured sending Runtime what it did with a
 statement it did not place, using a signed <em>Control Notice</em>. The
 peer-control schema (<xref target="app-f"/>) pins it: version <tt>v</tt> 1,
-closed, with the members <tt>v</tt>, <tt>key_id</tt>, <tt>kind</tt>
+closed, with the members <tt>v</tt>, <tt>kind</tt>
 (<tt>"control"</tt>), <tt>id</tt>, <tt>from</tt>, <tt>to</tt>, <tt>ts</tt>,
 <tt>about</tt>, <tt>outcome</tt>, <tt>cause</tt>, and <tt>policy_code</tt>
 (with cause <tt>policy</tt>).</t>
           <t><strong>Form.</strong> A Control Notice is carried in an
-<tt>AMAP-Peer-Control</tt> header field with the <tt>k</tt>, <tt>s</tt> and
-<tt>b</tt> grammar of <xref target="sec-peer-carriage"/>, signed with the same
-per-Runtime key. Its <tt>kind</tt> makes it impossible to read as a peer
+<tt>AMAP-Peer-Control</tt> header field, as a JWS in the form of
+<xref target="sec-peer-carriage"/>, signed with the same per-Runtime key. Its <tt>kind</tt> makes it impossible to read as a peer
 statement, and the reverse. It carries no free text: the cause vocabulary is
 closed, and the receiving Runtime composes any words itself. It travels as mail
 between Runtime addresses.</t>
@@ -1409,7 +1428,7 @@ implementation choices; this section constrains only the properties above.</t>
 belongs on the assertion side. It records <em>delivery</em>, not
 <em>reading</em>: a Runtime can know that it delivered external mail to the
 sender's Namespace, but cannot know what the sender did with it.</t>
-<t>A Peer Notice asserting exposure, with the stamp in <tt>message.sender_exposure</tt>:</t>
+<t>A Peer Notice asserting exposure, with the exposure record in <tt>message.sender_exposure</tt>:</t>
         <figure anchor="fx-peer-exposure-true-src">
           <name>fixtures/valid/peer-exposure-true.json</name>
           <sourcecode type="json" name="peer-exposure-true.json"><![CDATA[
@@ -1579,7 +1598,7 @@ Notice carry their own version member, <tt>v</tt>, instead.</t>
             <td align="left">
               <strong>peer-statement</strong></td>
             <td align="left">
-              <em>(between hosts — <xref target="sec-peer-stmt"/>)</em> <tt>v, key_id, kind, id, from, to, ts, subject, body_sha256, attachments</tt>; carried in exactly one <tt>AMAP-Peer-Statement</tt> field with the tags <tt>k</tt>, <tt>s</tt> and <tt>b</tt></td>
+              <em>(between hosts — <xref target="sec-peer-stmt"/>)</em> <tt>v, kind, id, from, to, ts, subject, body_sha256, attachments</tt>; the payload of a JWS in exactly one <tt>AMAP-Peer-Statement</tt> field (<xref target="sec-peer-carriage"/>)</td>
             <td align="left">
               <tt>in_reply_to, sender_exposure, sender_since</tt></td>
           </tr>
@@ -1587,7 +1606,7 @@ Notice carry their own version member, <tt>v</tt>, instead.</t>
             <td align="left">
               <strong>peer-control</strong></td>
             <td align="left">
-              <em>(between hosts — <xref target="sec-peer-control"/>)</em> <tt>v, key_id, kind, id, from, to, ts, about, outcome, cause</tt>; carried in exactly one <tt>AMAP-Peer-Control</tt> field with the tags <tt>k</tt>, <tt>s</tt> and <tt>b</tt></td>
+              <em>(between hosts — <xref target="sec-peer-control"/>)</em> <tt>v, kind, id, from, to, ts, about, outcome, cause</tt>; the payload of a JWS in exactly one <tt>AMAP-Peer-Control</tt> field (<xref target="sec-peer-carriage"/>)</td>
             <td align="left">
               <tt>policy_code</tt> (REQUIRED with cause <tt>policy</tt>)</td>
           </tr>
@@ -1682,8 +1701,9 @@ including across a clock that steps backwards and a store that is lost. The
 profile does not promise exactly-once delivery, and says so; a deployment that
 needs it beyond the retention period has to forbid re-signing.</t>
       <t><strong>Parsing hostile input.</strong> The verifier reads data an attacker
-chose. It verifies the signature over the exact bytes received before parsing
-anything, defines no canonicalization (so there is no second parse to disagree
+chose. Before it verifies, it reads only the protected header, which is small
+and has exactly two members; it verifies the signature over the exact bytes
+received before parsing the statement, defines no canonicalization (so there is no second parse to disagree
 with the first), refuses duplicate JSON member names, and receives the message
 already reduced to a candidate (<xref target="sec-peer-carriage"/>), so that it
 never parses MIME itself. Oversize and invalid fields are carried as markers so
@@ -1699,8 +1719,8 @@ same-principal Agent, which may itself have read hostile external mail and be
 relaying it. The tree authenticates <em>who</em>, never <em>what</em>
 (<xref target="sec-peer-presentation"/>). <tt>sender_exposure</tt>
 (<xref target="sec-peer-exposure"/>) lets a Runtime say whether the sender
-was exposed to external mail, and absence of the stamp means that nothing was
-assessed.</t>
+was exposed to external mail, and absence of the exposure record means that
+nothing was assessed.</t>
       <t><strong>Exposure in transit.</strong> Between hosts, the statement travels in
 a header field. Its subject, addresses and attachment names are encoded rather
 than encrypted, and are visible to every mail system on the path, as the rest of
@@ -1850,6 +1870,27 @@ whether IANA should govern them.</t>
           <seriesInfo name="RFC" value="5322"/>
           <seriesInfo name="DOI" value="10.17487/RFC5322"/>
         </reference>
+        <reference anchor="RFC7515" target="https://www.rfc-editor.org/info/rfc7515">
+          <front>
+            <title>JSON Web Signature (JWS)</title>
+            <author fullname="M. Jones" initials="M." surname="Jones"/>
+            <author fullname="J. Bradley" initials="J." surname="Bradley"/>
+            <author fullname="N. Sakimura" initials="N." surname="Sakimura"/>
+            <date month="May" year="2015"/>
+          </front>
+          <seriesInfo name="RFC" value="7515"/>
+          <seriesInfo name="DOI" value="10.17487/RFC7515"/>
+        </reference>
+        <reference anchor="RFC9864" target="https://www.rfc-editor.org/info/rfc9864">
+          <front>
+            <title>Fully-Specified Algorithms for JOSE and COSE</title>
+            <author fullname="M. Jones" initials="M." surname="Jones"/>
+            <author fullname="O. Steele" initials="O." surname="Steele"/>
+            <date month="October" year="2025"/>
+          </front>
+          <seriesInfo name="RFC" value="9864"/>
+          <seriesInfo name="DOI" value="10.17487/RFC9864"/>
+        </reference>
         <reference anchor="RFC8032" target="https://www.rfc-editor.org/info/rfc8032">
           <front>
             <title>Edwards-Curve Digital Signature Algorithm (EdDSA)</title>
@@ -1908,6 +1949,15 @@ whether IANA should govern them.</t>
       </references>
       <references anchor="sec-informative-references">
         <name>Informative References</name>
+        <reference anchor="RFC8037" target="https://www.rfc-editor.org/info/rfc8037">
+          <front>
+            <title>CFRG Elliptic Curve Diffie-Hellman (ECDH) and Signatures in JSON Object Signing and Encryption (JOSE)</title>
+            <author fullname="I. Liusvaara" initials="I." surname="Liusvaara"/>
+            <date month="January" year="2017"/>
+          </front>
+          <seriesInfo name="RFC" value="8037"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8037"/>
+        </reference>
         <reference anchor="RFC8792" target="https://www.rfc-editor.org/info/rfc8792">
           <front>
             <title>Handling Long Lines in Content of Internet-Drafts and RFCs</title>
@@ -2111,27 +2161,28 @@ NOTE: '\' line wrapping per RFC 8792
   "description": "runtime -> runtime: the signed statement that carr\
     ies a peer message between hosts. AMMP-PEER, section \"Peer Traf\
     fic Between Hosts\". The sending runtime signs the statement's e\
-    xact UTF-8 bytes with Ed25519 and ships both in one AMAP-Peer-St\
-    atement header field (section \"Carriage, and the Candidate the \
-    Verifier Sees\"); the receiving runtime verifies the signature o\
-    ver the received bytes before parsing, then validates against th\
-    is schema. CLOSED at every level, unlike the runtime-authored no\
-    tices: these are signed bytes another runtime acts on, a member \
-    the receiver does not know is a member it cannot bind to what i\
-    t publishes, and the version member `v` is the only evolution pa\
-    th. A statement that fails this schema fails verification, and t\
-    he message is demoted to mail (sections \"Verification\" and \"O\
-    utcomes\"). Numbers are lexical integers (no fraction or exponen\
-    t) and strings contain no unpaired surrogate (section \"The Stat\
-    ement\", checked at check 5(b) of section \"Verification\"); th\
-    e schema cannot express either, nor calendar validity, interval \
-    order, the entropy of `id`, or any binding to the message: thos\
-    e are the verification steps of section \"Verification\".",
+    xact UTF-8 bytes as the payload of a compact JWS with alg Ed2551\
+    9, carried in one AMAP-Peer-Statement header field (section \"Ca\
+    rriage, and the Candidate the Verifier Sees\"); the receiving ru\
+    ntime verifies the signature before parsing the payload, then va\
+    lidates it against this schema. The signing key is named by the \
+    JWS header's kid, not by a member here. CLOSED at every level, u\
+    nlike the runtime-authored notices: these are signed bytes anoth\
+    er runtime acts on, a member the receiver does not know is a mem\
+    ber it cannot bind to what it publishes, and the version member \
+    `v` is the only evolution path. A statement that fails this sche\
+    ma fails verification, and the message is demoted to mail (secti\
+    ons \"Verification\" and \"Outcomes\"). Numbers are lexical inte\
+    gers (no fraction or exponent) and strings contain no unpaired s\
+    urrogate (section \"The Statement\", checked at check 5(b) of se\
+    ction \"Verification\"); the schema cannot express either, nor c\
+    alendar validity, interval order, the entropy of `id`, or any bi\
+    nding to the message: those are the verification steps of sectio\
+    n \"Verification\".",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "v",
-    "key_id",
     "kind",
     "id",
     "from",
@@ -2145,12 +2196,6 @@ NOTE: '\' line wrapping per RFC 8792
     "v": {
       "type": "integer",
       "const": 1
-    },
-    "key_id": {
-      "type": "string",
-      "description": "names one key in the signing peer's configure\
-    d key set; opaque, unique within that set, 1-64 characters.",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(?!\\n)$"
     },
     "kind": {
       "const": "peer"
@@ -2348,21 +2393,20 @@ NOTE: '\' line wrapping per RFC 8792
     ceiving runtime sends to a configured sending runtime about wha\
     t it did with an authenticated peer statement that it did not pl\
     ace (refused, dropped, or demoted). AMMP-PEER, section \"Contro\
-    l Notices\". Carried in an AMAP-Peer-Control header field with t\
-    he same k/s/b grammar as AMAP-Peer-Statement, signed with the sa\
-    me per-runtime key; `kind` is \"control\", so a control notice n\
-    ever validates as a peer statement and is never placed for an ag\
-    ent. CLOSED at every level, and it carries no free text: the rec\
-    eiving runtime composes any agent-facing words itself (the deliv\
-    ery failure notice of section \"Correlation and Replies\"). The \
-    schema cannot check that `about` names a peer message this runti\
-    me issued to the notice's signer; that is the receiving runtime'\
-    s check (section \"Control Notices\").",
+    l Notices\". Carried as the payload of a compact JWS in an AMAP-\
+    Peer-Control header field, in the same form as AMAP-Peer-Stateme\
+    nt, signed with the same per-runtime key; `kind` is \"control\"\
+    , so a control notice never validates as a peer statement and i\
+    s never placed for an agent. CLOSED at every level, and it carri\
+    es no free text: the receiving runtime composes any agent-facin\
+    g words itself (the delivery failure notice of section \"Correla\
+    tion and Replies\"). The schema cannot check that `about` names \
+    a peer message this runtime issued to the notice's signer; that \
+    is the receiving runtime's check (section \"Control Notices\").",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "v",
-    "key_id",
     "kind",
     "id",
     "from",
@@ -2376,10 +2420,6 @@ NOTE: '\' line wrapping per RFC 8792
     "v": {
       "type": "integer",
       "const": 1
-    },
-    "key_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(?!\\n)$"
     },
     "kind": {
       "const": "control"
@@ -2778,7 +2818,7 @@ NOTE: '\' line wrapping per RFC 8792
       <t>This document's fixtures are part of the conformance suite of
 <xref target="AMMP" section="G" relative="#app-h"/>, and the same validator checks them.</t>
       <t>This document's part of the suite contains
-<strong>64 fixtures — 22 valid and 42 invalid</strong>.</t>
+<strong>65 fixtures — 22 valid and 43 invalid</strong>.</t>
       <table>
         <thead>
           <tr>
@@ -3035,6 +3075,12 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
+              <tt>invalid/control-key-id.json</tt></td>
+            <td align="left">
+              <tt>peer-control.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
               <tt>invalid/control-kind-peer.json</tt></td>
             <td align="left">
               <tt>peer-control.schema.json</tt></td>
@@ -3113,7 +3159,7 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
-              <tt>invalid/statement-key-id-empty.json</tt></td>
+              <tt>invalid/statement-key-id.json</tt></td>
             <td align="left">
               <tt>peer-statement.schema.json</tt></td>
           </tr>
@@ -3190,7 +3236,7 @@ either at verification or at configuration, which are two separate gates;</t>
 splitter;</t>
         </li>
         <li>
-          <t><tt>cases/</tt>: 114 sequences of candidates and events (a crash at each
+          <t><tt>cases/</tt>: 135 sequences of candidates and events (a crash at each
 point of <xref target="sec-peer-replay"/>, recovery, loss of the store with and
 without H, an operator bound, clock and window changes, and edge and key
 changes), each step with the outcome, cause, published members and Control
@@ -3269,6 +3315,20 @@ on every reply.</t>
 <xref target="AMMP" section="4.1" relative="#sec-4-1"/> now requires of every
 <tt>notice_id</tt>, and the peer-notice schema (<xref target="app-f"/>) says
 so.</t>
+        </li>
+        <li>
+          <t><strong>Signed statements are compact JWS.</strong> A Peer
+Statement or Control Notice is now the payload of a JWS in the compact
+serialization (<xref target="RFC7515"/>), replacing the <tt>k</tt>,
+<tt>s</tt> and <tt>b</tt> tags. The protected header is exactly
+<tt>alg</tt>, which is <tt>Ed25519</tt> (<xref target="RFC9864"/>), and
+<tt>kid</tt>, in at most 256 bytes; any other member or algorithm fails check
+1. <tt>kid</tt> replaces the <tt>key_id</tt> member, which both schemas drop,
+since the signature now covers it. <tt>v</tt> stays 1: a statement in either
+form fails the other form's check 1, so no receiver reads it under the wrong
+rules. The 12288-octet field limit still holds an 8192-byte statement with its
+header, folded at 78 columns. The open question on a standard signed envelope
+is answered; SPIFFE remains open.</t>
         </li>
         <li>
           <t><strong>Schema descriptions.</strong> The schemas
