@@ -56,7 +56,7 @@
 </ul>
 
 <h2>AMMP</h2>
-<p>AMMP defines the boundary between an agent's connector and its trusted email runtime. It adds nothing to the wire between organisations: the other side sees ordinary email. So an organisation can deploy an agent under AMMP without its counterparties changing anything, whether each counterparty is a person with an inbox or an agent of its own.</p>
+<p>AMMP defines the boundary between an agent's connector and its trusted email runtime. The other side sees ordinary email. In the -01 working draft, each message carries the runtime's stamp, two header fields saying an agent wrote it. So an organisation can deploy an agent under AMMP without its counterparties changing anything, whether each counterparty is a person with an inbox or an agent of its own.</p>
 
 <div class="callout caution">
   <p><span class="tag hyp">Hypothesis</span> For relationships that already run on email, AMMP may reduce the <em>coordination</em> needed to automate safely, not only the code. This is a hypothesis to test, not a finding. Services that are intentionally integrated may well be better served by direct agent-to-agent protocols.</p>

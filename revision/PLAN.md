@@ -34,7 +34,7 @@ operator's decisions for it are D11 to D14 in `revision/DESIGN.md`.
 | 19 | The peer statement and Control Notice as compact JWS (#50) | 15 | operator | done |
 | 20 | Rename the `AMAP-Peer-*` header fields; Permanent registration (#26, #29) | 19 | auto | done |
 | 21 | Reset the wire version to `"1"` (#25) | 16, 17, 18, 19, 20 | auto | done |
-| 22 | The explainer site follows the -01 working draft | 21 | auto | todo |
+| 22 | The explainer site follows the -01 working draft | 21 | auto | done |
 
 Status is `todo` or `done`. A step inserted later takes a letter suffix (`07a`) so
 existing numbers never move. Only the operator adds a row or changes a Merge value.

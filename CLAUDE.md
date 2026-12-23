@@ -318,9 +318,10 @@ the point of the gate.
 1. **A capability change starts HERE** — a PR against `schemas/` +
    `fixtures/` + the draft's prose, *before* either side builds it. **Neither a runtime
    nor a connector may invent a wire field locally.**
-2. **Additive ⇒ MINOR. Breaks an existing fixture ⇒ MAJOR**, taken deliberately
-   by both sides. A version mismatch **fails closed**; it never silently
-   mis-parses.
+2. **A change that a consumer of the current wire major would reject or misread
+   as a whole document needs a new major,** taken deliberately by both sides;
+   anything less leaves `contract_version` alone. A version mismatch **fails
+   closed**; it never silently mis-parses.
 3. Add the fixtures in the same change. The fixtures *are* the other side — a
    field with no fixture is a field no implementer can prove they handle.
 4. Add an entry to its draft's changes appendix ("Changes since

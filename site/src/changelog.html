@@ -5,19 +5,35 @@
 
 <h2>Where versions stand</h2>
 <div class="grid three">
-  <div class="card trust"><h3>Internet-Draft</h3><p><a href="https://datatracker.ietf.org/doc/draft-rapp-ammp/">draft-rapp-ammp-00</a>, posted 22 October 2026. An individual Internet-Draft: no working group has adopted it.</p></div>
-  <div class="card"><h3>Wire version</h3><p><code>contract_version</code> is <code>"2"</code>. A consumer accepts the wire version it supports and refuses any other value, failing closed.</p></div>
+  <div class="card trust"><h3>Internet-Draft</h3><p><a href="https://datatracker.ietf.org/doc/draft-rapp-ammp/">draft-rapp-ammp-00</a>, posted 22 October 2026. An individual Internet-Draft: no working group has adopted it. Its next revision, <code>draft-rapp-ammp-01</code>, and a companion draft, <code>draft-rapp-ammp-peer-00</code>, are in preparation in the <a href="https://github.com/proofpoint/amap-spec">specification repository</a>. Neither is posted.</p></div>
+  <div class="card"><h3>Wire version</h3><p><code>contract_version</code> is <code>"1"</code> in the -01 working draft and in the schemas and fixtures. The -00, and the implementations built on it, use <code>"2"</code>, so each refuses the other's documents by version. A consumer accepts the wire version it supports and refuses any other value, failing closed.</p></div>
   <div class="card agent"><h3>Implementations</h3><p>Released together as pinned sets in <a href="https://github.com/proofpoint/amap-release">amap-release</a>. As of 27 October 2026, the most recent is <code>amap-2026-10-10</code>; the <a href="https://github.com/proofpoint/amap-release#releases">releases list</a> is always current.</p></div>
 </div>
 
 <h2>Internet-Draft revisions</h2>
 <ul>
+  <li><strong>draft-rapp-ammp-01 and draft-rapp-ammp-peer-00, in preparation, not posted.</strong>
+    <ul>
+      <li>The peer lane is a companion draft. The peer-origin profile, the Peer Directory and the Fleet Roster moved to <code>draft-rapp-ammp-peer-00</code>, with their schemas and conformance cases. An implementation without the profile is unaffected.</li>
+      <li>Requirements state properties, not mechanism. Each requirement states what interoperation or safety needs, and any means that achieves it conforms. How an implementation might meet them is in <a href="https://github.com/proofpoint/amap-spec/blob/main/IMPLEMENTING.md">IMPLEMENTING.md</a>, a non-normative guide.</li>
+      <li>Three gaps closed: how an attached message with its own attachments is published, that names an agent chooses can leak data through the DNS, and where a connector learns its own <code>agent_id</code> and address.</li>
+      <li>One wire break, taken all at once:
+        <ul>
+          <li>A <code>req_id</code> or <code>notice_id</code> is at most 64 characters.</li>
+          <li>The Result's <code>attestation</code> member is now <code>stamp</code>, and a new outcome, <code>possibly_sent</code>, reports a send the runtime cannot confirm.</li>
+          <li>The runtime stamps every message an agent submitted: <code>Agent-of</code> names the principal, a new <code>AMMP-Mediated-By</code> header field names the runtime, and a DKIM signature covers both. <code>AMMP-Mediated-By</code> is requested in the Permanent registry.</li>
+          <li>The wire version is <code>"1"</code>.</li>
+        </ul>
+      </li>
+      <li>In the companion, a peer statement or control notice is the payload of a compact JWS (RFC 7515), signed with Ed25519 and naming its key in <code>kid</code>. The header fields are <code>AMMP-Peer-Statement</code> and <code>AMMP-Peer-Control</code>, renamed from the -00's names, and are requested in the Permanent registry rather than the Provisional one.</li>
+    </ul>
+  </li>
   <li><strong>draft-rapp-ammp-00, 22 October 2026.</strong> The first submission. The contract's prose and the peer-origin profile became one document. The protocol was renamed from AMAP, the Agent Mailbox Access Protocol, to AMMP, the Agent Mediated Messaging Protocol, because it mediates all of an agent's correspondence, not only a mailbox, and because the acronym AMAP was already used by an expired 2003 draft. Nothing on the wire changed.</li>
 </ul>
 <p>Open questions for -01 are tracked in the <a href="https://github.com/proofpoint/amap-spec/issues?q=is%3Aissue+milestone%3Adraft-rapp-ammp-01">draft-rapp-ammp-01 milestone</a>.</p>
 
 <h2>Before the IETF</h2>
-<p>The contract was versioned on its own scale, 1.0.0 to 3.1.0, while implementations were built against it. That scale numbered the document, not the wire: the wire value has been <code>"2"</code> since contract 2.0.0, and the draft keeps it, so nothing on the wire was renumbered when the contract reached 3.x. That history, newest first, is the "Historical Background" appendix of the draft. In short:</p>
+<p>The contract was versioned on its own scale, 1.0.0 to 3.1.0, while implementations were built against it. That scale numbered the document, not the wire: the wire value was <code>"2"</code> from contract 2.0.0 through draft-rapp-ammp-00, so nothing on the wire was renumbered when the contract reached 3.x. That history, newest first, is the "Historical Background" appendix of draft-rapp-ammp-00. In short:</p>
 <ul>
   <li><strong>3.1.0.</strong> The outbound extension space and the peer-origin profile.</li>
   <li><strong>3.0.0.</strong> Direction-aware tolerance: documents the runtime writes are open to new members, documents the agent writes are closed. Six safety holes closed.</li>
@@ -29,4 +45,4 @@
 <p>An entry that turned out to be wrong is left standing with a correction attached, rather than rewritten.</p>
 
 <h2>How changes are versioned</h2>
-<p>The wire major, <code>contract_version</code>, changes only when a counterpart speaking the old major could no longer accept whole documents safely. Changes short of that leave it alone. Contract 3.0.0 tightened obligations and moved fixtures, yet the wire stayed <code>"2"</code>, because a bump would have made every major-2 counterpart refuse all traffic. A consumer that reads a version it doesn't support fails closed, as a logged version refusal, never a silent mis-parse. Draft revisions are numbered separately. Every capability change lands as specification, schemas and fixtures together. See <a href="get-involved.html">Get involved</a>.</p>
+<p>The wire major, <code>contract_version</code>, changes only when a counterpart speaking the old major could no longer accept whole documents safely. Changes short of that leave it alone. Contract 3.0.0 tightened obligations and moved fixtures, yet the wire stayed <code>"2"</code>, because a bump would have made every counterpart of major <code>"2"</code> refuse all traffic. The -01 working draft starts the wire over at <code>"1"</code> for the shape it defines. A consumer that reads a version it doesn't support fails closed, as a logged version refusal, never a silent mis-parse. Draft revisions are numbered separately. Every capability change lands as specification, schemas and fixtures together. See <a href="get-involved.html">Get involved</a>.</p>

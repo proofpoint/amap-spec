@@ -10,7 +10,7 @@
 </section>
 
 <div class="callout">
-  <p><span class="tag open">Where this is</span> <a href="https://datatracker.ietf.org/doc/draft-rapp-ammp/">draft-rapp-ammp-00</a> was posted to the IETF Datatracker on 22 October 2026 as an individual Internet-Draft, with Standards Track as its intended status. No working group has adopted it, and it belongs to no stream yet. It reflects one team's thinking, one reference runtime and two reference connectors, and nothing in it is settled. We expect the community to change it, including in ways we haven't anticipated.</p>
+  <p><span class="tag open">Where this is</span> <a href="https://datatracker.ietf.org/doc/draft-rapp-ammp/">draft-rapp-ammp-00</a> was posted to the IETF Datatracker on 22 October 2026 as an individual Internet-Draft, with Standards Track as its intended status. No working group has adopted it, and it belongs to no stream yet. Its next revision, <code>draft-rapp-ammp-01</code>, and a companion draft, <code>draft-rapp-ammp-peer-00</code>, are in preparation in the <a href="https://github.com/proofpoint/amap-spec">public repository</a>, and neither is posted; the <a href="changelog.html">changelog</a> lists what they change. Among the changes, identifiers are limited to 64 characters and the Result gains a <code>possibly_sent</code> outcome, for a send the runtime cannot confirm. It reflects one team's thinking, one reference runtime and two reference connectors, and nothing in it is settled. We expect the community to change it, including in ways we haven't anticipated.</p>
 </div>
 
 <h2>The problem</h2>
@@ -33,17 +33,17 @@
   </div>
   <div class="card agent">
     <h3>Between organisations</h3>
-    <p>When an agent's mail arrives elsewhere, the recipient needs to know which agent sent it, for whom, and what that should be taken to mean. Domain authentication (SPF, DKIM, DMARC) proves the sending domain, not the agent. That gap sits squarely in the email-authentication work the IETF already does. AMMP doesn't solve it; it identifies it.</p>
+    <p>When an agent's mail arrives elsewhere, the recipient needs to know which agent sent it, for whom, and what that should be taken to mean. Domain authentication (SPF, DKIM, DMARC) proves the sending domain, not the agent. That gap sits squarely in the email-authentication work the IETF already does. The -01 working draft takes a first step: a <em>stamp</em>, two header fields covered by a DKIM signature, which tells a recipient that an agent wrote the message and which domain released it. It does not prove which agent, or for whom. That proof is the draft's likely next step, and it is not yet specified.</p>
   </div>
 </div>
 
 <h2>The question we expect first</h2>
 <div class="callout caution">
-  <p><strong>"AMMP is a local interface over a filesystem, and it adds nothing to the mail between organisations. Why is that IETF work?"</strong></p>
+  <p><strong>"AMMP is a local interface over a filesystem. Why is that IETF work?"</strong></p>
   <p>It's a fair question, and we'd like the community's view rather than to argue it. Our reasons for thinking parts of it may belong here:</p>
   <ul>
     <li>The boundary is where independently built components meet. The IETF has specified interfaces between independently built mail components before, such as LMTP (<a href="https://www.rfc-editor.org/rfc/rfc2033">RFC 2033</a>) for local delivery.</li>
-    <li>It doesn't stay local. The draft's optional peer-origin profile carries signed statements between runtimes on different hosts, naming which agent sent a message.</li>
+    <li>It doesn't stay local. In the -01 working draft, every message an agent sends carries the runtime's stamp. The optional peer-origin profile, now a companion draft in preparation, carries signed statements between runtimes on different hosts.</li>
     <li>The cross-organisation piece, agent sender identity in email, is plainly in the IETF's territory, and it depends on what the local boundary guarantees.</li>
   </ul>
   <p>It may turn out that the IETF work is the cross-organisation identity, and the local boundary is better described as an applicability statement or documented elsewhere. That's one of the outcomes we want to discuss.</p>
@@ -54,15 +54,15 @@
   <div class="card">
     <h3>Possibly in scope</h3>
     <ul>
-      <li><strong>The boundary specification.</strong> The documents and filesystem obligations between an untrusted agent connector and a trusted mail runtime, with conformance fixtures. This is the current draft.</li>
-      <li><strong>Agent sender identity in email.</strong> What a recipient can verify about which agent sent a message, and on whose behalf, without prior arrangement. Not yet drafted.</li>
+      <li><strong>The boundary specification.</strong> The documents and filesystem obligations between an untrusted agent connector and a trusted mail runtime, with conformance fixtures. This is the current draft, with the peer-origin profile in a companion draft.</li>
+      <li><strong>Agent sender identity in email.</strong> What a recipient can verify about which agent sent a message, and on whose behalf, without prior arrangement. The -01 working draft specifies a first part, the stamp. Proof of the agent and the principal is not yet drafted.</li>
       <li><strong>Guidance for deployers.</strong> How agents can take part in email workflows within an organisation's existing security, retention and approval requirements.</li>
     </ul>
   </div>
   <div class="card">
     <h3>Out of scope</h3>
     <ul>
-      <li>Any change to SMTP, IMAP or the message format. Counterparties receive ordinary email.</li>
+      <li>Any change to SMTP, IMAP or the message format. Counterparties receive ordinary email, and the stamp is two ordinary header fields.</li>
       <li>A new mail transport, or agent-to-agent RPC.</li>
       <li>A policy language, or how a runtime decides what to allow.</li>
       <li>Detecting prompt injection, or grading how well a runtime screens mail.</li>
@@ -78,11 +78,13 @@
   <thead><tr><th>Work</th><th>How it relates</th></tr></thead>
   <tbody>
     <tr><td>SMTP (<a href="https://www.rfc-editor.org/rfc/rfc5321">RFC 5321</a>), message format (<a href="https://www.rfc-editor.org/rfc/rfc5322">RFC 5322</a>), IMAP (<a href="https://www.rfc-editor.org/rfc/rfc9051">RFC 9051</a>), JMAP (<a href="https://www.rfc-editor.org/rfc/rfc8620">RFC 8620</a>)</td><td>Unchanged. A runtime uses them to send and receive; AMMP sits behind it, on the agent's side.</td></tr>
-    <tr><td>DKIM (<a href="https://www.rfc-editor.org/rfc/rfc6376">RFC 6376</a>), DMARC (<a href="https://www.rfc-editor.org/rfc/rfc7489">RFC 7489</a>, being revised), ARC (<a href="https://www.rfc-editor.org/rfc/rfc8617">RFC 8617</a>)</td><td>They authenticate the sending domain. Agent sender identity would sit alongside them, and should reuse their deployment model where it can.</td></tr>
+    <tr><td>DKIM (<a href="https://www.rfc-editor.org/rfc/rfc6376">RFC 6376</a>), DMARC (<a href="https://www.rfc-editor.org/rfc/rfc7489">RFC 7489</a>, being revised), ARC (<a href="https://www.rfc-editor.org/rfc/rfc8617">RFC 8617</a>)</td><td>They authenticate the sending domain. Agent sender identity would sit alongside them, and should reuse their deployment model where it can. The -01 working draft's stamp is covered by a DKIM signature, and proves the signing domain only.</td></tr>
+    <tr><td><a href="https://datatracker.ietf.org/doc/draft-chuang-agent-attribution-header-fields/">Agent Attribution Header Fields</a> (an individual Internet-Draft)</td><td>Defines <code>Agent-of</code>, which the -01 working draft's stamp uses to name an agent's principal. The -01 cites it normatively.</td></tr>
     <tr><td><a href="https://datatracker.ietf.org/wg/wimse/about/">WIMSE</a>, OAuth token exchange (<a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693</a>)</td><td>Workload identity and delegation: candidate foundations for who an agent is and on whose behalf it acts.</td></tr>
     <tr><td>HTTP Message Signatures (<a href="https://www.rfc-editor.org/rfc/rfc9421">RFC 9421</a>)</td><td>Signed requests from automated agents on the web. A possible model for signed agent statements.</td></tr>
+    <tr><td>JWS (<a href="https://www.rfc-editor.org/rfc/rfc7515">RFC 7515</a>), fully specified algorithms (<a href="https://www.rfc-editor.org/rfc/rfc9864">RFC 9864</a>)</td><td>The companion draft carries each signed peer statement as a compact JWS, signed with Ed25519.</td></tr>
     <tr><td><a href="https://datatracker.ietf.org/wg/scitt/about/">SCITT</a></td><td>Transparent, append-only statements: a possible model for records of what an agent was asked to do, and did, that others can rely on.</td></tr>
-    <tr><td>RATS (<a href="https://www.rfc-editor.org/rfc/rfc9334">RFC 9334</a>)</td><td>Remote attestation. The draft currently uses the word "attestation" for a sender-identity stamp on a result, which collides with RATS usage. Renaming it is <a href="https://github.com/proofpoint/amap-spec/issues/28">issue #28</a>.</td></tr>
+    <tr><td>RATS (<a href="https://www.rfc-editor.org/rfc/rfc9334">RFC 9334</a>)</td><td>Remote attestation. The -00 used the word "attestation" for the sender-identity stamp on a result, which collides with RATS usage. The -01 working draft renames the member <code>stamp</code> (<a href="https://github.com/proofpoint/amap-spec/issues/28">issue #28</a>).</td></tr>
   </tbody>
 </table>
 </div>
@@ -93,20 +95,26 @@
   <li><strong>What, if anything, should the IETF take on:</strong> the local boundary, agent sender identity in email, guidance for deployers, or some combination? And in which area?</li>
   <li><strong>What should a recipient be able to verify</strong> about an agent's message, and what should it be taken to mean?</li>
 </ol>
-<p>The -00 lists the questions its authors already know are open (§ Why This Work Is Brought to the IETF). Each is tracked as an issue, and everything intended for -01 is in the <a href="https://github.com/proofpoint/amap-spec/issues?q=is%3Aissue+milestone%3Adraft-rapp-ammp-01">draft-rapp-ammp-01 milestone</a>:</p>
+<p>The -00 listed the questions its authors already knew were open. The -01 working draft, in preparation, answers some of them:</p>
+<ul>
+  <li><strong>The wire version.</strong> The -00 started at <code>"2"</code>. The -01 resets it to <code>"1"</code> (<a href="https://github.com/proofpoint/amap-spec/issues/25">issue #25</a>).</li>
+  <li><strong>The name of the <code>attestation</code> member.</strong> It is now <code>stamp</code> (<a href="https://github.com/proofpoint/amap-spec/issues/28">issue #28</a>).</li>
+  <li><strong>Document structure.</strong> The peer-origin profile, the Peer Directory and the Fleet Roster are now a companion draft, <code>draft-rapp-ammp-peer-00</code> (<a href="https://github.com/proofpoint/amap-spec/issues/33">issue #33</a>).</li>
+  <li><strong>A standard signed envelope.</strong> Peer statements are compact JWS with Ed25519 (<a href="https://github.com/proofpoint/amap-spec/issues/27">issue #27</a>).</li>
+  <li><strong>Header-field registration.</strong> The header fields, <code>AMMP-Mediated-By</code> in the core and <code>AMMP-Peer-Statement</code> and <code>AMMP-Peer-Control</code> in the companion, are requested in the Permanent registry (<a href="https://github.com/proofpoint/amap-spec/issues/29">issue #29</a>).</li>
+</ul>
+<p>These remain open, and each is tracked in the <a href="https://github.com/proofpoint/amap-spec/issues?q=is%3Aissue+milestone%3Adraft-rapp-ammp-01">draft-rapp-ammp-01 milestone</a> (§ Why This Work Is Brought to the IETF):</p>
 <ol class="steps">
-  <li><strong>The wire version.</strong> It starts at <code>"2"</code> because implementations already emit and check it. Whether to reset it to <code>"1"</code> is a fair question (<a href="https://github.com/proofpoint/amap-spec/issues/25">issue #25</a>).</li>
-  <li><strong>Registries.</strong> Whether the wire version, the result <code>reason_code</code> vocabulary, or the control notice's outcome and cause vocabularies should be governed by IANA (<a href="https://github.com/proofpoint/amap-spec/issues/29">issue #29</a>).</li>
-  <li><strong>The name of the <code>attestation</code> member.</strong> In the draft it is the identity stamp a runtime applied to an outbound message; in IETF usage, attestation usually means remote attestation of platform state (<a href="https://github.com/proofpoint/amap-spec/issues/28">issue #28</a>).</li>
-  <li><strong>Identity between runtimes.</strong> The peer-origin profile signs traffic between hosts with Ed25519 keys configured per runtime. A workload-identity system such as SPIFFE would replace the configured keys; a standard signed envelope such as JWS with EdDSA or COSE would replace the statement's own encoding (<a href="https://github.com/proofpoint/amap-spec/issues/27">issue #27</a>).</li>
-  <li><strong>Document structure.</strong> Whether the peer-origin profile belongs in this document or in a companion (<a href="https://github.com/proofpoint/amap-spec/issues/33">issue #33</a>).</li>
+  <li><strong>Proof of origin.</strong> The stamp proves only the domain that released a message. Proving which agent wrote it, and for whom, is the likely next step: a signed origin statement with keys a recipient can discover. It is not yet specified.</li>
+  <li><strong>Registries.</strong> Whether the wire version and the result <code>reason_code</code> vocabulary should be governed by IANA. The companion asks the same of the control notice's vocabularies (<a href="https://github.com/proofpoint/amap-spec/issues/29">issue #29</a>).</li>
+  <li><strong>Identity between runtimes.</strong> Whether a workload-identity system such as SPIFFE should replace the runtimes' configured Ed25519 keys (companion, § Open Questions; <a href="https://github.com/proofpoint/amap-spec/issues/27">issue #27</a>).</li>
   <li><strong>Internationalized addresses.</strong> Addresses are restricted to a narrow ASCII addr-spec for now (<a href="https://github.com/proofpoint/amap-spec/issues/34">issue #34</a>).</li>
   <li><strong>A consumption signal.</strong> Whether a connector should be able to tell its runtime that a notice has been handled (<a href="https://github.com/proofpoint/amap-spec/issues/35">issue #35</a>).</li>
   <li><strong>What's missing from the trust model?</strong> The most useful review is an attack it doesn't account for, or an obligation that can't be met.</li>
 </ol>
 
 <h2>Next steps</h2>
-<p>The -00 is posted. The next IETF meeting is <a href="https://www.ietf.org/meeting/127/">IETF 127</a>, in San Francisco on 14–20 November 2026. We intend to use the dispatch process to find the right home for the work, and to work toward a BoF if there is interest. Review before then is the most useful thing anyone can offer.</p>
+<p>The -00 is posted, and the -01 and its companion are in preparation. <a href="https://www.ietf.org/meeting/127/">IETF 127</a>, 14–20 November 2026, brought only informal discussions of the draft. We intend to use the dispatch process to find the right home for the work, and to work toward a BoF if there is interest. Review is the most useful thing anyone can offer.</p>
 
 <h2 id="take-part">How to take part</h2>
 <div class="grid two">
