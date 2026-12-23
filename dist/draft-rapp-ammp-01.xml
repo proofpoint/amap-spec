@@ -316,12 +316,6 @@ open; others will surely be raised, and every one of them deserves a fresh
 look now that more people are reading the work.</t>
         <ul spacing="normal">
           <li>
-            <t><strong>The wire version.</strong> The wire version starts at
-<tt>"2"</tt> rather than <tt>"1"</tt>, because implementations already emit and
-check <tt>"2"</tt> (<xref target="sec-10-1"/>). Whether to reset it is a fair
-question.</t>
-          </li>
-          <li>
             <t><strong>Registries.</strong> Whether the wire version or the Result
 <tt>reason_code</tt> vocabulary should be governed by IANA
 (<xref target="sec-12"/>). <xref target="AMMP-PEER"/> asks the same of its own
@@ -995,7 +989,7 @@ bytes (<xref target="sec-4-1"/>).</t>
 NOTE: '\' line wrapping per RFC 8792
 
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "req_id": "00000010",
   "agent_id": "agent.research",
   "ts": "2026-07-21T04:10:00Z",
@@ -1150,7 +1144,7 @@ conformance suite.</t>
 NOTE: '\' line wrapping per RFC 8792
 
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "req_id": "00000010",
   "outcome": "queued_for_human",
   "detail": "no outbound screener wired; attachments fail-closed to \
@@ -1248,7 +1242,7 @@ conformance suite.</t>
 NOTE: '\' line wrapping per RFC 8792
 
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "notice_id": "1721457600000000003-4242",
   "ts": "2026-07-21T04:06:00Z",
   "kind": "deliver",
@@ -1396,7 +1390,7 @@ conformance suite.</t>
           <name>fixtures/valid/message-clean.json</name>
           <sourcecode type="json" name="message-clean.json"><![CDATA[
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "notice_id": "1721457600000000000-4242",
   "id": "42",
   "date": "Mon, 20 Jul 2026 04:00:00 +0000",
@@ -1455,7 +1449,7 @@ A Connector learns its Agent's <tt>agent_id</tt> and address as
         <name>fixtures/valid/identity-basic.json</name>
         <sourcecode type="json" name="identity-basic.json"><![CDATA[
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "agent_id": "agent-research",
   "address": "agent@example.org",
   "provisioned_ts": "2026-07-20T04:10:56Z"
@@ -1554,14 +1548,8 @@ Notice under <xref target="sec-7-1"/>) does not require one, since a new major
 would make every counterpart on the old one refuse all traffic. Revisions of
 this document are not wire versions: a revision that requires no new wire major
 leaves <tt>contract_version</tt> unchanged.</t>
-        <t><strong>Why the wire version is <tt>"2"</tt>.</strong> Before this
-document, implementations exchanged an earlier, incompatible shape under
-<tt>"1"</tt>, with no attachments and closed envelopes. Reusing <tt>"1"</tt>
-would give one major two meanings and defeat the fail-closed rule where it is
-needed, so the wire version starts at <tt>"2"</tt>, which is also what current
-implementations emit and check (<xref target="app-history"/>). The authors would
-be glad of the community's view on whether a reset is nonetheless worth its
-cost.</t>
+        <t><strong>The current wire version.</strong> This document defines wire
+version <tt>"1"</tt>, and its schemas pin <tt>contract_version</tt> to it.</t>
         <t><strong>Change control.</strong> A capability change starts with a
 change to this document, its schemas, and its fixtures, before either side
 implements it; neither a Runtime nor a Connector may invent a wire member
@@ -1623,7 +1611,7 @@ normative.</t>
               <td align="left">
                 <em>(the file itself is OPTIONAL — <xref target="sec-9"/>)</em>; if present: <tt>agent_id, address, provisioned_ts</tt></td>
               <td align="left">
-                <tt>label</tt>; <tt>contract_version</tt> (optional — if present, pinned to <tt>"2"</tt>)</td>
+                <tt>label</tt>; <tt>contract_version</tt> (optional — if present, pinned to <tt>"1"</tt>)</td>
             </tr>
           </tbody>
         </table>
@@ -1669,7 +1657,7 @@ submit-request schema (<xref target="app-a"/>).</t>
 <tt>result-*</tt> fixture, including those carrying unrecognized members or
 unrecognized advisory values, and MUST drop every invalid <tt>notice-*</tt>
 fixture under the rule of <xref target="sec-7-1"/>, except
-<tt>invalid/notice-version-1.json</tt>, which it MUST refuse by version
+<tt>invalid/notice-version-2.json</tt>, which it MUST refuse by version
 instead (<xref target="sec-10-1"/>). Accepting a Notice means relaying it, not
 fetching its bytes (<xref target="sec-7-2"/>).</t>
           </li>
@@ -2333,7 +2321,7 @@ NOTE: '\' line wrapping per RFC 8792
   "required": ["contract_version", "req_id", "draft"],
   "additionalProperties": false,
   "properties": {
-    "contract_version": { "const": "2" },
+    "contract_version": { "const": "1" },
     "req_id": {
       "type": "string",
       "minLength": 1,
@@ -2433,7 +2421,7 @@ NOTE: '\' line wrapping per RFC 8792
   "type": "object",
   "required": ["contract_version", "req_id", "outcome"],
   "properties": {
-    "contract_version": { "const": "2" },
+    "contract_version": { "const": "1" },
     "req_id": { "type": "string", "minLength": 1 },
     "outcome": {
       "type": "string",
@@ -2510,7 +2498,7 @@ NOTE: '\' line wrapping per RFC 8792
   "required": ["contract_version", "notice_id", "ts", "kind", "messa\
     ge"],
   "properties": {
-    "contract_version": { "const": "2" },
+    "contract_version": { "const": "1" },
     "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
     , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "ts": { "type": "string", "minLength": 1 },
@@ -2616,7 +2604,7 @@ NOTE: '\' line wrapping per RFC 8792
   "type": "object",
   "required": ["contract_version", "notice_id", "body_text"],
   "properties": {
-    "contract_version": { "const": "2" },
+    "contract_version": { "const": "1" },
     "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
     , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "body_text": { "type": "string" },
@@ -2686,7 +2674,7 @@ NOTE: '\' line wrapping per RFC 8792
   "required": ["agent_id", "address", "provisioned_ts"],
   "additionalProperties": false,
   "properties": {
-    "contract_version": { "const": "2" },
+    "contract_version": { "const": "1" },
     "agent_id": { "type": "string", "minLength": 1 },
     "address": { "type": "string", "minLength": 1 },
     "provisioned_ts": { "type": "string", "minLength": 1 },
@@ -2719,7 +2707,7 @@ $.attachments[0].content_ref: 'OTHER-NOTICE.attachments/7' !=
           <name>fixtures/invalid/notice-attachment-ref-index-mismatch.json</name>
           <sourcecode type="json" name="notice-attachment-ref-index-mismatch.json"><![CDATA[
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "notice_id": "n-index-mismatch",
   "ts": "2026-07-21T04:06:00Z",
   "kind": "deliver",
@@ -2753,7 +2741,7 @@ $: additional property 'x_injected' not allowed
           <sourcecode type="json" name="request-extra-field.json"><![CDATA[
 NOTE: '\' line wrapping per RFC 8792
 
-{ "contract_version": "2", "req_id": "00000021", "x_injected": "surp\
+{ "contract_version": "1", "req_id": "00000021", "x_injected": "surp\
     rise",
   "draft": { "to": ["a@b"], "subject": "s", "body_text": "b" } }
 ]]></sourcecode>
@@ -2962,8 +2950,7 @@ version (<xref target="sec-10-1"/>); draft-rapp-ammp-00 corresponds to
 is in the Historical Background appendix of draft-rapp-ammp-00, the frozen
 contract text (<tt>spec/contract.md</tt>) and the repository's
 history at <eref target="https://github.com/proofpoint/amap-spec"/>.
-Only the last entry below alters the wire; <tt>contract_version</tt> is still
-<tt>"2"</tt>.</t>
+Only the last entry below alters the wire.</t>
       <ul spacing="normal">
         <li>
           <t><strong>The peer lane is a companion document.</strong> The
@@ -3066,6 +3053,12 @@ new <tt>AMMP-Mediated-By</tt> field names the Runtime, and a DKIM signature
 covers both (<xref target="sec-5-2"/>). The Result's <tt>stamp</tt> reports
 them, and the Non-goals, a new Privacy Considerations section and IANA
 Considerations follow.</t>
+            </li>
+            <li>
+              <t>The wire version is now <tt>"1"</tt>
+(<xref target="sec-10-1"/>). The -00 and its implementations used
+<tt>"2"</tt> for a shape this document replaces, so each side refuses the
+other's documents by version.</t>
             </li>
           </ul>
         </li>

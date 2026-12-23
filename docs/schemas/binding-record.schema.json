@@ -7,7 +7,7 @@
   "required": ["agent_id", "address", "provisioned_ts"],
   "additionalProperties": false,
   "properties": {
-    "contract_version": { "const": "2" },
+    "contract_version": { "const": "1" },
     "agent_id": { "type": "string", "minLength": 1 },
     "address": { "type": "string", "minLength": 1 },
     "provisioned_ts": { "type": "string", "minLength": 1 },

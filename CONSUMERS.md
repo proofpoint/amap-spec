@@ -37,7 +37,9 @@ corresponds to contract 3.1.0 (wire `contract_version` `"2"`); its body no
 longer says "DRAFT". It also folds in cross-host statement changes made since
 those dates (the statement id grammar, point decoding, the size limit and
 replay-store recovery), so a peer-lane consumer pinned at those dates has
-something to re-check.
+something to re-check. The -01, not yet posted,
+resets the wire `contract_version` to `"1"`: a consumer that speaks `"2"`
+refuses its documents by version, so every class above has to move.
 
 **Classes, not instances, and that is deliberate.** Naming individual
 implementations here would publish a roster of deployments that are not

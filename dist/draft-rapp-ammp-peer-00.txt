@@ -197,7 +197,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    that Agent may address.
 
    {
-     "contract_version": "2",
+     "contract_version": "1",
      "router": "runtime@fleet.example",
      "written_at": "2026-09-18T12:00:00Z",
      "delegate_to": [
@@ -1757,7 +1757,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    message.sender_exposure:
 
    {
-     "contract_version": "2",
+     "contract_version": "1",
      "notice_id": "7b2a1c0d9e8f47a6b5c4d3e2f1a0b9c8",
      "ts": "2026-09-03T12:05:00Z",
      "kind": "peer",
@@ -1924,7 +1924,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    +==================+=====================+==========================+
    | *directory*      | _(the artifact      | contract_version (if     |
    |                  | itself is OPTIONAL  | present, pinned to       |
-   |                  | — Section 3)_; if   | "2")                     |
+   |                  | — Section 3)_; if   | "1")                     |
    |                  | present: router,    |                          |
    |                  | written_at,         |                          |
    |                  | delegate_to,        |                          |
@@ -2325,7 +2325,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
      "required": ["contract_version", "notice_id", "ts", "kind", "messa\
        ge"],
      "properties": {
-       "contract_version": { "const": "2" },
+       "contract_version": { "const": "1" },
        "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
        , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
        "ts": { "type": "string", "minLength": 1 },
@@ -3055,7 +3055,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
      ],
      "properties": {
        "contract_version": {
-         "const": "2"
+         "const": "1"
        },
        "router": {
          "type": "string",
@@ -3156,7 +3156,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
      ],
      "properties": {
        "contract_version": {
-         "const": "2"
+         "const": "1"
        },
        "router": {
          "type": "string",
@@ -3252,7 +3252,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    NOTE: '\' line wrapping per RFC 8792
 
-   { "contract_version": "2", "notice_id": "9f1c2b7e4d3a4f60b8e2c1d5a7f\
+   { "contract_version": "1", "notice_id": "9f1c2b7e4d3a4f60b8e2c1d5a7f\
        39e04", "ts": "2026-07-20T04:00:00Z", "kind": "deliver",
      "message": { "id": "9f1c2b7e4d3a4f60b8e2c1d5a7f39e04", "from": "pl\
        anner@fleet.example", "subject": "s", "preview": "p", "mailbox"\
@@ -3328,7 +3328,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    +----------------------------------------+--------------------------+
    |invalid/directory-missing-mail-to.json  |directory.schema.json     |
    +----------------------------------------+--------------------------+
-   |invalid/directory-version-1.json        |directory.schema.json     |
+   |invalid/directory-version-2.json        |directory.schema.json     |
    +----------------------------------------+--------------------------+
    |invalid/peer-attachment-ref-index-      |peer-notice.schema.json   |
    |mismatch.json                           |                          |
@@ -3370,7 +3370,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    +----------------------------------------+--------------------------+
    |invalid/roster-missing-members.json     |roster.schema.json        |
    +----------------------------------------+--------------------------+
-   |invalid/roster-version-1.json           |roster.schema.json        |
+   |invalid/roster-version-2.json           |roster.schema.json        |
    +----------------------------------------+--------------------------+
    |invalid/control-free-text.json          |peer-control.schema.json  |
    +----------------------------------------+--------------------------+
@@ -3594,6 +3594,10 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       register both in the Permanent registry, where draft-rapp-ammp-00
       asked for the Provisional one (Section 8.1).
 
+   *  *Wire version.* The Peer Notice, the Peer Directory and the Fleet
+      Roster carry contract_version "1", the wire version [AMMP] now
+      defines; draft-rapp-ammp-00 used "2".
+
    *  *Schema descriptions.* The schemas (Appendix A, Appendix B,
       Appendix C) cite this document's sections as this document's,
       where they had cited [AMMP] for sections that moved here.
@@ -3615,10 +3619,6 @@ Authors' Addresses
    J. Trent Adams
    Proofpoint, Inc.
    Email: tadams@proofpoint.com
-
-
-
-
 
 
 
