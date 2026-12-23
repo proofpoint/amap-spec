@@ -1,16 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/submit-request.schema.json",
+  "$id": "https://ammp-spec/schemas/submit-request.schema.json",
   "title": "submit-request",
   "description": "agent -> runtime: an inert outbound request. AMMP, section \"Outbound: Submit Request\". Agent-authored: this document's envelope stays CLOSED (additionalProperties:false) at every level per the asymmetry of section \"Versioning\" — an unrecognized member here is a designed, legible `rejected` refusal, never a silent drop.",
   "type": "object",
   "required": ["contract_version", "req_id", "draft"],
   "additionalProperties": false,
   "properties": {
-    "contract_version": { "const": "2" },
+    "contract_version": { "const": "1" },
     "req_id": {
       "type": "string",
       "minLength": 1,
+      "maxLength": 64,
       "description": "never reused for the life of the Namespace's outbound/ tree; filename-safe (path authority is the filename, not this field — the filename-authority-for-paths obligation of section \"Obligations\").",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
     },

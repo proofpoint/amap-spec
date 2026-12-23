@@ -13,8 +13,8 @@
             " <bwPJy_mXy_qhj8SGMkGKyQ@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJid1BKeV9tWHlfcWhqOFNHTWtHS3lRIiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MDA6MDBaIiwic3ViamVjdCI6IlJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W119; b=IWGa6OFcd3rUudLehhc4yIe51cZAnT-5VgPxdd52LuyKnMdIFmZ5lSO9xQcWWAkYp0Pi-8KkAH9IpyRtPCB8Bg"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiYndQSnlfbVh5X3FoajhTR01rR0t5USIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.yLgrYNzi-w8Jj_-hWT9FM8MIZ2SUAD2P13_9mOo80gybZQZ2FGLG1UxapxOYjR6bK1YNDC35wBGdfruDM4V5Cg"
           ]
         ],
         "body": {
@@ -49,8 +49,8 @@
             " <bwPJy_mXy_qhj8SGMkGKyQ@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJid1BKeV9tWHlfcWhqOFNHTWtHS3lRIiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MDA6MDBaIiwic3ViamVjdCI6IlJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W119; b=IWGa6OFcd3rUudLehhc4yIe51cZAnT-5VgPxdd52LuyKnMdIFmZ5lSO9xQcWWAkYp0Pi-8KkAH9IpyRtPCB8Bg"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiYndQSnlfbVh5X3FoajhTR01rR0t5USIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.yLgrYNzi-w8Jj_-hWT9FM8MIZ2SUAD2P13_9mOo80gybZQZ2FGLG1UxapxOYjR6bK1YNDC35wBGdfruDM4V5Cg"
           ]
         ],
         "body": {
@@ -75,7 +75,7 @@
             "control": {
               "outcome": "demoted",
               "cause": "ts_window",
-              "to": "amap.router@host-a.fleet.example",
+              "to": "runtime@host-a.fleet.example",
               "about": "bwPJy_mXy_qhj8SGMkGKyQ"
             }
           }
@@ -91,8 +91,8 @@
             " <dhso-Eigjs1twvI6ROfEgw@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJkaHNvLUVpZ2pzMXR3dkk2Uk9mRWd3IiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MTU6MDFaIiwic3ViamVjdCI6IlJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W119; b=cjB2ywNPHuna3YEXvo2jrIw8bUXbHXP54Aiv48xtlTtGXH8yARO6zqBVqayN3cqJnjqy9KE9-83Kd3NH7BlcBQ"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiZGhzby1FaWdqczF0d3ZJNlJPZkVndyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjE1OjAxWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.eI4FaPrZditZoJRwB0zY_Ry_qNBaCRw8JHiJPgeSd_qiSK5poJ87lh1JgLp5yIiH6DSlRVl5psyDRWVLgwdWCg"
           ]
         ],
         "body": {

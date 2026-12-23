@@ -1,10 +1,10 @@
 {
-  "description": "key_id test1 configured for two different peers: the receiver selects by k alone, so uniqueness is across ALL peers, and the configuration is refused at load.",
+  "description": "key_id test1 configured for two different peers: the receiver selects by kid alone, so uniqueness is across ALL peers, and the configuration is refused at load.",
   "receiver_patch": {
     "peers": [
       {
         "name": "host-a",
-        "runtime": "amap.router@host-a.fleet.example",
+        "runtime": "runtime@host-a.fleet.example",
         "domains": [
           "host-a.fleet.example"
         ],
@@ -21,7 +21,7 @@
       },
       {
         "name": "host-b",
-        "runtime": "amap.router@host-b.fleet.example",
+        "runtime": "runtime@host-b.fleet.example",
         "domains": [
           "host-b.fleet.example"
         ],

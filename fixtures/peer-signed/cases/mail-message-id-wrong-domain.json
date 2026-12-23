@@ -9,8 +9,8 @@
             " <dFCHDdpnt-zh30h02HfWXw@host-b.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJkRkNIRGRwbnQtemgzMGgwMkhmV1h3IiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MDA6MDBaIiwic3ViamVjdCI6IlJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W119; b=NcokUQmccvFfgXIVk-aDF56O8W4VyTRB9Fz1HHN8l2rHnn_T-_vRxXAciWG2raIu2CD-Q71bpcRxN4xk0xMBDA"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiZEZDSERkcG50LXpoMzBoMDJIZldYdyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.D2XcwtrDBXuzPbsadFKs8CkpT2ZsvOaPpKFMFYYrNGGGxZWZP9pNWXUuj9_FUx2x07dqKLF2Vf4oCYBH4IllBw"
           ]
         ],
         "body": {
@@ -25,7 +25,7 @@
         "control": {
           "outcome": "demoted",
           "cause": "message_id",
-          "to": "amap.router@host-a.fleet.example",
+          "to": "runtime@host-a.fleet.example",
           "about": "dFCHDdpnt-zh30h02HfWXw"
         }
       }

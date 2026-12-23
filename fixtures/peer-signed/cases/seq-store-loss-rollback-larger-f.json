@@ -22,8 +22,8 @@
             " <Um9sbGJhY2tMYXJnZXJGMDAx@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJVbTlzYkdKaFkydE1ZWEpuWlhKR01EQXgiLCJmcm9tIjoicGxhbm5lckBob3N0LWEuZmxlZXQuZXhhbXBsZSIsInRvIjoiYnVpbGRlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNToxNTowMFoiLCJzdWJqZWN0IjoiUnVuIHRoZSBjb25mb3JtYW5jZSBzdWl0ZSIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXX0; b=KEJouPxqJ5Z282bBdCFoBOg-dTgEcVf8BS-kZ8sRcdvU-4UVw-fIg0wtJz1RMkWYxjIBCzVVdpku5QUMys9PDg"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiVW05c2JHSmhZMnRNWVhKblpYSkdNREF4IiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MTU6MDBaIiwic3ViamVjdCI6IlJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W119.5hZ3ZzfzBb7ZOPmtfBLxiS6rg-HRI5_ri6CUZ53qC5MiIxjcCSImyKlr1pTrjyS38JJKcugzL1_VC94FTmk9Dg"
           ]
         ],
         "body": {
@@ -67,8 +67,8 @@
             " <Um9sbGJhY2tMYXJnZXJGMDAx@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJVbTlzYkdKaFkydE1ZWEpuWlhKR01EQXgiLCJmcm9tIjoicGxhbm5lckBob3N0LWEuZmxlZXQuZXhhbXBsZSIsInRvIjoiYnVpbGRlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNToxNTowMFoiLCJzdWJqZWN0IjoiUnVuIHRoZSBjb25mb3JtYW5jZSBzdWl0ZSIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXX0; b=KEJouPxqJ5Z282bBdCFoBOg-dTgEcVf8BS-kZ8sRcdvU-4UVw-fIg0wtJz1RMkWYxjIBCzVVdpku5QUMys9PDg"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiVW05c2JHSmhZMnRNWVhKblpYSkdNREF4IiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MTU6MDBaIiwic3ViamVjdCI6IlJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W119.5hZ3ZzfzBb7ZOPmtfBLxiS6rg-HRI5_ri6CUZ53qC5MiIxjcCSImyKlr1pTrjyS38JJKcugzL1_VC94FTmk9Dg"
           ]
         ],
         "body": {
@@ -83,7 +83,7 @@
         "control": {
           "outcome": "demoted",
           "cause": "ts_window",
-          "to": "amap.router@host-a.fleet.example",
+          "to": "runtime@host-a.fleet.example",
           "about": "Um9sbGJhY2tMYXJnZXJGMDAx"
         }
       }
@@ -97,8 +97,8 @@
             " <Um9sbGJhY2tMYXJnZXJGMDAy@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJVbTlzYkdKaFkydE1ZWEpuWlhKR01EQXkiLCJmcm9tIjoicGxhbm5lckBob3N0LWEuZmxlZXQuZXhhbXBsZSIsInRvIjoiYnVpbGRlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNToxNTowMVoiLCJzdWJqZWN0IjoiUnVuIHRoZSBjb25mb3JtYW5jZSBzdWl0ZSIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXX0; b=mOetX038ZdySqPvqquqPlG6Nk2W3NYYR8MrZpj4HR8Y8EF6nHOfhg0c0y0tF6hRM-4L2KUBcWxIWPF78-ycODg"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiVW05c2JHSmhZMnRNWVhKblpYSkdNREF5IiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MTU6MDFaIiwic3ViamVjdCI6IlJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W119.41tNmzdFkoE18f4ReIqqRI4Jl0sEx6lxrI8Q2t_PFr3PtfdI7NT_KqDW8fIXWCWXqpbVTt8Zp5SG61gpKaBmAA"
           ]
         ],
         "body": {

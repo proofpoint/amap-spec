@@ -33,8 +33,8 @@ Run the gate. It is stdlib-only, needs no network, and takes under a second:
 
 ```sh
 python3 fixtures/validate.py
-# 121 fixtures checked, 0 unexpected.
-# 114 signed peer cases and 10 MIME cases checked, RFC 8032 vectors ok, 0 unexpected.
+# 133 fixtures checked, 0 unexpected.
+# 137 signed peer cases and 10 MIME cases checked, RFC 8032 vectors ok, 0 unexpected.
 ```
 
 If you touched `schemas/`, `fixtures/` or the draft, also run the draft build.
@@ -53,9 +53,11 @@ classified in `draft/coverage.toml`, so a new MUST needs a stated answer to
 
 ## The shape of a change
 
-**Additive ⇒ MINOR. Breaks an existing fixture ⇒ MAJOR.** A major is taken
-deliberately by both implementation sides, not unilaterally here. A version
-mismatch must fail closed; it must never silently mis-parse.
+**A change that a consumer of the current wire major would reject or misread as
+a whole document needs a new major;** anything less leaves `contract_version`
+alone. A major is taken deliberately by both implementation sides, not
+unilaterally here. A version mismatch must fail closed; it must never silently
+mis-parse.
 
 **Fixtures go in the same change.** `fixtures/valid/` must pass and
 `fixtures/invalid/` must fail. Note that the schema is chosen by **filename

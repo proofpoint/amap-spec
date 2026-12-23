@@ -26,7 +26,7 @@
 <main id="main" class="wrap">
 <p class="eyebrow">Identity and accountability</p>
 <h1>AMMP can verify the sender. The ecosystem must define the agent.</h1>
-<p class="lede">Agent identity and accountability have to come from outside AMMP, and AMMP has to fit whatever emerges. The specification carries identity but deliberately doesn't define it: its scope puts "how identity is minted, how senders are verified" out of scope. "The wire fixes the vocabulary; it never fixes the computation."</p>
+<p class="lede">Agent identity and accountability have to come from outside AMMP, and AMMP has to fit whatever emerges. The specification carries identity but deliberately doesn't define it: AMMP "adds no new transport and no new identity scheme", and how an agent's identity is established "is left to work designed for that purpose". The wire "defines only the shapes of requests and verdicts, never the computation that produces them" (§ Why This Work Is Brought to the IETF; § Non-goals).</p>
 
 <p class="small">From left to right: verifying <em>which</em> agent sent a message → establishing <em>who</em> that agent is and what it may commit to.</p>
 <div class="grid three">
@@ -35,7 +35,8 @@
     <p><span class="tag spec">Specified</span></p>
     <ul>
       <li>The runtime owns each agent's sending identity, and the agent can't choose it (§ Architecture; § Submit Request).</li>
-      <li>Configured peer runtimes exchange signed statements, which the sending runtime signs with Ed25519, naming which of its agents sent a message. The keys belong to runtimes, not agents. A message that fails verification is treated as ordinary mail (§ Peer Traffic Between Hosts).</li>
+      <li>Configured peer runtimes exchange signed statements, naming which of their agents sent a message. In the companion draft each is a compact JWS, signed with Ed25519. The keys belong to runtimes, not agents. A message that fails verification is treated as ordinary mail (companion, § Peer Traffic Between Hosts).</li>
+      <li><span class="tag open">-01, in preparation</span> The runtime stamps every message an agent sends with two header fields: <code>Agent-of</code>, naming the principal from the runtime's own configuration, and <code>AMMP-Mediated-By</code>, naming the runtime. No copy the agent supplied reaches a recipient, and a DKIM signature covers both (§ The Stamp).</li>
       <li>A record of each request, verdict and policy path, in an audit log the agent cannot write.</li>
     </ul>
   </div>
@@ -44,8 +45,8 @@
     <p><span class="tag hyp">Could extend</span></p>
     <ul>
       <li>Sender verification any recipient can check without prior setup: "DKIM for agents".</li>
-      <li>What a <code>verifiable</code> attestation should prove to someone outside the fleet. Results already carry an attestation slot whose form can be <code>self-stamp</code> or <code>verifiable</code> (§ Result). The name collides with remote attestation in the IETF's RATS work (RFC 9334); renaming it is <a href="https://github.com/proofpoint/amap-spec/issues/28">issue #28</a>.</li>
-      <li>Whether identity between runtimes should come from an existing mechanism. A workload-identity system such as SPIFFE would replace the configured Ed25519 keys; a standard signed envelope such as JWS with EdDSA or COSE would replace the statement's own encoding (<a href="https://github.com/proofpoint/amap-spec/issues/27">issue #27</a>).</li>
+      <li>Proof of which agent sent a message, and for whom. The stamp's DKIM signature proves only the signing domain. The -01 working draft names the likely next step: a signed origin statement, in the form the companion uses for peer statements, with keys a recipient can discover in the DNS or at a well-known location. It is not specified.</li>
+      <li>Whether identity between runtimes should come from a workload-identity system such as SPIFFE, replacing the configured Ed25519 keys (<a href="https://github.com/proofpoint/amap-spec/issues/27">issue #27</a>). The companion draft already uses JWS for the statement itself.</li>
       <li>Reputation models for agent senders, akin to those built on authentication signals such as DKIM.</li>
     </ul>
   </div>
@@ -63,7 +64,7 @@
 
 <h2>Why a signature still matters when bad actors can sign too</h2>
 <p><span class="tag hyp">Hypothesis</span> This is the argument DKIM has always faced. A signature doesn't prove a message is legitimate. What it provides is a verifiable identifier to hang reputation on, and once DKIM was enforced broadly, it became the handle that reputation systems are built on.</p>
-<p>The same could hold for agents. If legitimate agent senders adopt verifiable sender identity, bad actors either do the same, and so become identifiable and scorable, or stand out by not doing it. Either way, defenders get a stronger signal for telling good agent traffic from bad. Today's signing works only runtime-to-runtime, between configured peers. Extending it is whitespace, not something AMMP already does.</p>
+<p>The same could hold for agents. If legitimate agent senders adopt verifiable sender identity, bad actors either do the same, and so become identifiable and scorable, or stand out by not doing it. Either way, defenders get a stronger signal for telling good agent traffic from bad. Today the only signature that names an agent runs runtime to runtime, between configured peers. In the -01 working draft any recipient can check the DKIM signature over the stamp, but that proves the domain, not the agent. Extending it is whitespace, not something AMMP already does.</p>
 
 <h2>What authentication proves, and what it doesn't</h2>
 <div class="table-wrap">
@@ -71,12 +72,13 @@
   <thead><tr><th>Signal</th><th>Proves</th><th>Does not prove</th></tr></thead>
   <tbody>
     <tr><td>SPF, DKIM, DMARC</td><td>The sending <em>domain</em></td><td>Which agent sent it, or that it may commit anyone</td></tr>
-    <tr><td>AMMP signed peer statements</td><td>Which runtime vouched for which of its agents</td><td>That the agent is authorised to commit its organisation</td></tr>
+    <tr><td>The stamp, DKIM-signed <span class="tag open">-01</span></td><td>That the message was released, by the signing domain, as one an agent wrote, and the principal's address it names</td><td>Which agent wrote it, or that the principal approved it</td></tr>
+    <tr><td>AMMP signed peer statements (companion)</td><td>Which runtime vouched for which of its agents</td><td>That the agent is authorised to commit its organisation</td></tr>
     <tr><td>An agent identity layer <span class="tag open">open</span></td><td>Who the agent is, and on whose behalf it acts</td><td>Left to the ecosystem to define</td></tr>
   </tbody>
 </table>
 </div>
-<p>An attestation stamps <em>sender identity</em>. It doesn't mark a message as AI-authored, and it shouldn't be read that way.</p>
+<p>The stamp marks a message as written by an agent and released through a runtime (§ The Stamp). Its signature proves only the domain that applied it, and a message without a stamp is not evidence that a person wrote it (§ What the stamp shows). It also tells every recipient the principal's address and the runtime's domain (§ Privacy Considerations).</p>
 
 <h2>Accountability needs a record the agent can't touch</h2>
 <p><span class="tag spec">Specified</span> The runtime keeps an audit log that the agent can never write. The specification doesn't define the log's contents, and durability and tamper-evidence are the runtime's responsibility. A production runtime can place agent email under the same communications governance organisations already apply to people's email, with no new regime for agents: retention, supervision and discovery.</p>

@@ -10,8 +10,8 @@
             " <c5Eb86Y361ezqCyIhaXWHQ@host-c.fleet.example>"
           ],
           [
-            "AMAP-Peer-Control",
-            " k=test3; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MyIsImtpbmQiOiJjb250cm9sIiwiaWQiOiJjNUViODZZMzYxZXpxQ3lJaGFYV0hRIiwiZnJvbSI6ImFtYXAucm91dGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJhbWFwLnJvdXRlckBob3N0LWEuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNToxMDowNVoiLCJhYm91dCI6IlNYTnpkV1ZrVkc5SWIzTjBRakF3TURBdyIsIm91dGNvbWUiOiJyZWZ1c2VkIiwiY2F1c2UiOiJub19lZGdlIn0; b=BVOYKYR7UiQdN0EWc0g9LEd2B-IhLMCMXyHpnraLEIM6b-Un0-JoXYqdmYvQN0iOpvl45loz4PrhmvTkpUxOCQ"
+            "AMMP-Peer-Control",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoiY29udHJvbCIsImlkIjoiYzVFYjg2WTM2MWV6cUN5SWhhWFdIUSIsImZyb20iOiJydW50aW1lQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjEwOjA1WiIsImFib3V0IjoiU1hOemRXVmtWRzlJYjNOMFFqQXdNREF3Iiwib3V0Y29tZSI6InJlZnVzZWQiLCJjYXVzZSI6Im5vX2VkZ2UifQ.2PVMSUEc_dbX1o4TpiGthxdEEfzS7x5YmcOI9bL9CgMsI31Pg0jL39NHk5RtXZMeiJkrYEhuLLvDl46AEk_DAA"
           ]
         ],
         "body": null,

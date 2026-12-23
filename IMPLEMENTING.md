@@ -332,8 +332,9 @@ restore of a Namespace from an older copy is covered in section 5.1.
 ### 7.1 Atomic publication and stale .tmp entries
 
 *Serves:* core draft, "Volume Layout", "Obligations": "All writes are
-atomic", "Single writer, single drainer" and "Commit sentinel"; "Volume
-Layout", "Deletion rights".
+atomic", "Single writer, single drainer", "Filename identifiers are the
+authority for paths" and "Commit sentinel"; "Volume Layout", "Deletion
+rights".
 
 Every artifact is published by writing a `.tmp` sibling in the same
 directory and renaming it into place (`renameat`, or `os.replace` in
@@ -377,6 +378,13 @@ The Agent can create `.tmp` entries too, including in `outbound/results/`.
 One planted at the name the Runtime is about to create makes the create fail
 (section 2.1). A Runtime that gives its `.tmp` files unpredictable names, or
 takes a fresh name after a failed create, is not stalled by it.
+
+**Names within the file-name limit.** The draft limits a `req_id` and a
+`notice_id` to 64 characters. The longest name the layout builds from one
+is a request's Sidecar directory, `req-<id>.attachments`: 80 octets at that
+limit, or 84 with a `.tmp` suffix. A file name of 255 octets, the limit of
+common filesystems, then leaves 171 octets for whatever a writer adds to
+its `.tmp` names, such as a random part or a writer prefix.
 
 ### 7.2 A full disk or an exhausted quota
 
@@ -487,20 +495,16 @@ no recorded answer. The provider may or may not have accepted the message.
 **At most once.** The Runtime does not hand the message off again. If the
 provider can say whether it accepted the message, for example by looking it
 up by its `message_id`, the Runtime asks and writes the Result that follows.
-If it cannot find out, it writes no Result yet. `accepted` would be untrue,
-and `rejected` would tell the Agent that nothing was sent. So would
-`queued_for_human`: the draft pairs that outcome with a request the Runtime
-does not send, so a Connector reads it as "not sent", and a person who
-approves it can send the message twice. Instead the Runtime leaves the
-request where it is, reports the unconfirmed send to its operator by a
-channel that does not depend on the Volume (section 7.2), and writes
-`accepted` or `rejected` once the provider's records have been checked. The
-draft allows the wait: it requires exactly one Result for each request the
-Runtime consumes, sets no deadline for it, and gives the Agent no signal
-that distinguishes "not yet" from "never". The Agent can wait a long time,
-but every Result it gets is true and the Runtime never sends the message
-twice; an Agent that stops waiting and submits the message again under a
-new `req_id` can still cause a duplicate.
+If it cannot find out, it writes `possibly_sent`, naming the recipients and
+the `message_id` of the hand-off, and reports the unconfirmed send to its
+operator by a channel that does not depend on the Volume (section 7.2).
+`accepted` would be untrue, and `rejected` or `queued_for_human` would tell
+the Agent that nothing was sent; a person who approved a held request could
+then send the message twice. How long the Runtime tries to find out first is
+its own choice: the draft sets no deadline for a Result, and an Agent cannot
+tell "not yet" from "never" while it waits. Once `possibly_sent` is written,
+the Runtime never hands that message off again, so a duplicate can come only
+from a new submission under a new `req_id`, which the outcome warns against.
 
 **At least once.** The Runtime hands the message off again, from the same
 staged copy, to the same recipients and with the same `message_id`. A
@@ -508,7 +512,9 @@ provider that suppresses duplicates, by an idempotency key or by
 `Message-ID`, then delivers it once; the key comes from the record, not from
 the `req_id` alone (section 5.1). Otherwise some recipients can receive two
 copies: receiving mail systems do not reliably discard a repeated
-`Message-ID`. A message can then be sent twice, but it is never lost.
+`Message-ID`. A message can then be sent twice, but it is never lost. If the
+provider never answers and the Runtime stops retrying, it writes
+`possibly_sent`, as above.
 
 Which is right depends on the deployment: where a lost message costs more
 than a duplicate, at least once; where a duplicate would do harm, at most
@@ -524,8 +530,9 @@ after the Runtime had already handled it (section 5.1).
 ## 8. Composing outbound mail
 
 *Serves:* core draft, "Outbound: Submit Request", "Field semantics and
-obligations": "Recipient syntax and header-injection discipline"; "Security
-Considerations": "Recipient policy and header injection".
+obligations": "Recipient syntax and header-injection discipline", and "The
+Stamp"; "Security Considerations": "Recipient policy and header injection" and
+"What the stamp shows".
 
 The draft requires that no Agent-authored string introduces a header
 boundary into the composed message. The Runtime rejects or strips CR, LF and
@@ -551,6 +558,33 @@ An attachment's `filename` goes into a `Content-Disposition:` parameter,
 encoded as RFC 2231 describes rather than copied in raw. `body_text` may
 carry line breaks; it cannot add a header because the composer writes the
 empty line that ends the header section before it.
+
+The stamp is set last, just before the message is signed. The composer
+removes any `Agent-of` or `AMMP-Mediated-By` field already present in what it
+was handed, then sets each once: `Agent-of` from the principal configured for
+the Agent's Namespace, and `AMMP-Mediated-By: r=<domain>` with the Runtime's
+own domain. In a Runtime built from several components, the component that
+signs cannot assume that an earlier one removed them, so it removes them
+again. A Runtime with no principal configured for an Agent has a
+configuration fault, not a policy decision to make; it refuses that Agent's
+requests with a `rejected` Result rather than sending them unstamped. The
+Result's `stamp` copies the values set: `principal` is the address in
+`Agent-of`, and `runtime` the domain in `r=`.
+
+The DKIM signature lists `Agent-of` and `AMMP-Mediated-By` in its `h=` tag
+once more than each occurs in the message. RFC 6376 describes this: a header
+field name listed in `h=` with no matching instance signs the absence of
+another, so an instance added after signing breaks the signature. Its signing
+domain is the `r=` domain or a parent of it.
+
+The draft-chuang-agent-attribution-header-fields document asks receivers to
+check that the address in `Agent-of` is aligned with a passing DKIM signing
+domain. Where the principal's address is in a different organizational domain
+from the Runtime's, the message therefore carries two signatures: one by the
+Runtime's domain, and one aligned with the principal's address. A Runtime that
+hands messages to a hosted provider that signs only a fixed set of header
+fields signs the message itself before handing it over, since the provider's
+signature may cover neither field.
 
 ## 9. Connector practice
 
@@ -626,9 +660,9 @@ outside the pattern, which would be unnecessary. The failure is a compile
 error, never a silent acceptance.
 
 `fixtures/validate.py` implements only the keywords these schemas use:
-`type`, `const`, `enum`, `minLength`, `pattern`, `minItems`, `minimum`,
-`items`, `required`, `properties`, `additionalProperties`, `allOf`, and a
-single `if`/`then` pair. All of them are standard JSON Schema 2020-12, so a
+`type`, `const`, `enum`, `minLength`, `maxLength`, `pattern`, `minItems`,
+`minimum`, `items`, `required`, `properties`, `additionalProperties`,
+`allOf`, and a single `if`/`then` pair. All of them are standard JSON Schema 2020-12, so a
 full validator gives the same results.
 
 ## 11. Minting task_id

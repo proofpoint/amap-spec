@@ -1,19 +1,22 @@
-<!-- title: Status | description: What exists today, what doesn't yet, and what's next for AMMP: draft-rapp-ammp-00, an individual Internet-Draft posted in October 2026, five public repositories. -->
+<!-- title: Status | description: What exists today, what doesn't yet, and what's next for AMMP: draft-rapp-ammp-00, an individual Internet-Draft posted in October 2026, a -01 and a companion draft in preparation, five public repositories. -->
 <p class="eyebrow">Status</p>
 <h1>What exists, and what does not yet</h1>
 <p class="lede">Enough to invite scrutiny, not enough to claim adoption.</p>
 
 <div class="grid four">
-  <div class="card trust"><h3>-00</h3><p>An individual Internet-Draft, <a href="https://datatracker.ietf.org/doc/draft-rapp-ammp/">draft-rapp-ammp-00</a>, posted on 22 October 2026, with {{FIXTURES}} conformance fixtures and a validator that uses only the standard library. Its internal version (v3.1.0, wire <code>contract_version</code> "2") reflects iteration before it reached the IETF, not a settled design.</p></div>
+  <div class="card trust"><h3>-00</h3><p>An individual Internet-Draft, <a href="https://datatracker.ietf.org/doc/draft-rapp-ammp/">draft-rapp-ammp-00</a>, posted on 22 October 2026, with 121 conformance fixtures and a validator that uses only the standard library. Its internal version (v3.1.0, wire <code>contract_version</code> "2") reflects iteration before it reached the IETF, not a settled design.</p></div>
   <div class="card trust"><h3>{{DOC_TYPES}}</h3><p>Document types, each with a published JSON Schema and fixtures that must pass and must fail.</p></div>
   <div class="card trust"><h3>0</h3><p>Third-party dependencies in the Claude Code connector that runs beside the agent: small enough to audit.</p></div>
   <div class="card trust"><h3>10 agents · 1 week</h3><p>Claude agents working together through AMMP, and finding real defects in the specification.</p></div>
 </div>
 
+<h2>In preparation: the -01</h2>
+<p>The next revision, <code>draft-rapp-ammp-01</code>, and a companion draft, <code>draft-rapp-ammp-peer-00</code>, are being prepared in the public repository. Neither is posted. The companion carries the peer-origin profile, the Peer Directory and the Fleet Roster. The -01 states each requirement as the property it protects. It also changes the wire once: identifiers of at most 64 characters, a <code>stamp</code> and a <code>possibly_sent</code> outcome on the Result, a stamp on every message an agent sends, and wire version <code>"1"</code>. In the companion, peer statements become compact JWS, under header fields named <code>AMMP-Peer-*</code>. The <a href="changelog.html">changelog</a> lists every change.</p>
+
 <h2>Open, so it can be checked</h2>
 <p>All five repositories are public under the Apache License 2.0:</p>
 <ul>
-  <li><a href="https://github.com/proofpoint/amap-spec">amap-spec</a>: the specification, JSON Schemas, conformance fixtures, and the Internet-Draft rendering</li>
+  <li><a href="https://github.com/proofpoint/amap-spec">amap-spec</a>: the specification, JSON Schemas, conformance fixtures, and the Internet-Drafts' sources and renderings</li>
   <li><a href="https://github.com/proofpoint/amap-router-local">amap-router-local</a>: the reference runtime</li>
   <li><a href="https://github.com/proofpoint/amap-connector-claude">amap-connector-claude</a>: the Claude Code connector</li>
   <li><a href="https://github.com/proofpoint/amap-connector-codex">amap-connector-codex</a>: the Codex connector</li>
@@ -38,7 +41,7 @@
 
 <h2>Next</h2>
 <div class="grid three">
-  <div class="card"><h3>The IETF</h3><p>The -00 is posted. Next is the dispatch process and, if there is interest, a BoF; the next meeting is IETF 127, 14–20 November 2026. AMMP is an individual draft, adopted by no working group, and not an IETF standard. See <a href="ietf.html">AMMP at the IETF</a>.</p></div>
+  <div class="card"><h3>The IETF</h3><p>The -00 is posted. The -01 and the companion draft are in preparation, not posted. IETF 127, 14–20 November 2026, brought only informal discussions of the draft. Next is the dispatch process and, if there is interest, a BoF. AMMP is an individual draft, adopted by no working group, and not an IETF standard. See <a href="ietf.html">AMMP at the IETF</a>.</p></div>
   <div class="card"><h3>Partners</h3><p>We're looking for development and interop partners, starting with a first deployment across independent organisations. There isn't one yet.</p></div>
   <div class="card"><h3>Agent platforms</h3><p>We're seeking collaboration across agent platforms, as more connectors mean a stronger test of the specification.</p></div>
 </div>

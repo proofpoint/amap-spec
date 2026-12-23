@@ -5,8 +5,9 @@ below is a brief: what must be true when the step is done. How to do it is the
 planner's job, written to `revision/steps/NN-<slug>.md`.
 
 Stage 1 (steps 01 to 11) was promoted to `main` in #66. Stage 2 (steps 12 to 15)
-adds what review asked for without changing the wire. Stage 3, the wire cutover in
-issue #49, is planned once the operator has decided #25 and #50.
+adds what review asked for without changing the wire and was promoted in #76.
+Stage 3 (steps 16 to 21) is the one coordinated wire cutover in issue #49; the
+operator's decisions for it are D11 to D14 in `revision/DESIGN.md`.
 
 ## Status
 
@@ -27,6 +28,13 @@ issue #49, is planned once the operator has decided #25 and #50.
 | 13 | Nested attachments and DNS exfiltration (#47) | 12 | operator | done |
 | 14 | How a Connector learns its own agent_id (#24) | 13 | operator | done |
 | 15 | Stage 1 leftovers | 14 | auto | done |
+| 16 | Bound identifier lengths (#46) | 15 | operator | done |
+| 17 | The Result: rename `attestation`, add an outcome for a send that may have happened (#28, #71) | 15 | operator | done |
+| 18 | Agent origin on outgoing mail (#41) | 17 | operator | done |
+| 19 | The peer statement and Control Notice as compact JWS (#50) | 15 | operator | done |
+| 20 | Rename the `AMAP-Peer-*` header fields; Permanent registration (#26, #29) | 19 | auto | done |
+| 21 | Reset the wire version to `"1"` (#25) | 16, 17, 18, 19, 20 | auto | done |
+| 22 | The explainer site follows the -01 working draft | 21 | auto | done |
 
 Status is `todo` or `done`. A step inserted later takes a letter suffix (`07a`) so
 existing numbers never move. Only the operator adds a row or changes a Merge value.
@@ -387,6 +395,210 @@ WORKFLOWS.md and `draft/README.md` follows `check_coverage`. Each changed
 normative sentence has a ledger row. A sentence left unclassified says why in
 its coverage note.
 
+## Stage 3: one coordinated wire cutover
+
+These steps change the wire. They land on `rev-01` one at a time and are
+promoted to `main` together, after step 21, so implementations take a single
+break (D5, D11). Every Stage 1 convention holds. In addition:
+
+- **The wire changes in `schemas/` and `fixtures/` in the same step as the
+  prose** (WORKFLOWS.md). Each change is pinned by fixtures: a `valid/` one that
+  shows the new shape and an `invalid/` one that the old or broken shape fails.
+  A schema keyword outside `validate.py`'s subset is implemented there in the same
+  step, or the fixture proves nothing.
+- **No intermediate wire version.** `contract_version` stays `"2"` until step 21
+  resets it. Nobody implements an intermediate state of `rev-01`.
+- **No compatibility path.** The old shapes (the `k=; s=; b=` field, the
+  `AMAP-Peer-*` names, `attestation`) are not accepted alongside the new ones.
+- **Length.** The core stays at most 24,000 words (D1). Its changes appendix
+  may grow to 800 words for Stage 3 (700 until step 17). The core's Stage 3 changes share one entry
+  for the wire changes, which step 16 creates and steps 17, 18 and 21 extend; the
+  earlier entries are not tightened to make room.
+- **No network.** References are written from what the plan states; a step that
+  needs to read an outside document stops and asks.
+
+## Step 16: Bound identifier lengths (#46)
+
+**Goal.** Every identifier that becomes a path component on the Volume has a
+`maxLength`: `req_id`, `notice_id`, the `content_ref` prefix and the
+`outbound/ext/<name>/` segment (already bounded at 64 in prose). Each limit
+leaves room under a 255-byte file name once the longest prefix and suffix the
+layout adds is counted (`req-`, `notice-`, `.json`, `.attachments`, `.tmp`). The
+draft states each limit once, where the identifier is defined.
+`fixtures/validate.py` implements `maxLength` in this step.
+
+The planner sets out the limits and the arithmetic for the operator. Whether
+this alone would be MINOR or MAJOR is moot: it lands in the step 21 break (D11).
+
+**Acceptance.** Each bounded identifier has a `valid/` fixture exactly at its
+limit and an `invalid/` fixture one over. `validate.py` rejects the over-limit
+fixtures because of `maxLength`, not by accident. Ledger rows and coverage
+classes for each changed normative sentence. The gate passes.
+
+## Step 17: The Result: rename `attestation`, add an outcome for a send that may have happened (#28, #71)
+
+**Goal.** Two changes to the Result.
+- **`attestation` is renamed** (#28), because IETF readers take attestation
+  to mean remote attestation of platform state (RFC 9334). The member records the
+  marking the Runtime applied to the outgoing message, and step 18 defines that
+  marking. The new name fits that meaning (#41 suggested `origin_stamp`). The
+  member's claims are defined, not left as an open object with an example.
+  The open question on the name is removed.
+- **An outcome for a send that may have happened** (#71). A Runtime that
+  cannot learn whether the provider accepted a message writes this outcome rather
+  than `accepted`, `rejected` or `queued_for_human`. It tells the Agent the
+  message may have been sent and must not be resent. `IMPLEMENTING.md` §7.4 is
+  updated to use it.
+
+The planner sets out the new names and the outcome's exact meaning for the
+operator.
+
+**Acceptance.** The schema, fixtures, golden examples and prose use the new
+names; no `attestation` remains in the core except in the changes entry. The new
+outcome has fixtures. Ledger rows and coverage classes. The gate passes.
+
+## Step 18: Agent origin on outgoing mail (#41)
+
+**Goal.** A recipient can tell that a message was written by an Agent and
+released through a Runtime (D13).
+- **`Agent-of`.** On every message an Agent submitted, the Runtime sets the
+  `Agent-of` header field defined in draft-chuang-agent-attribution-header-fields
+  (cited normatively), naming the principal the Agent acts for.
+- **A mediation field.** The Runtime also sets a header field of this
+  document's own, naming the Runtime that released the message. Its value can be
+  extended later with a signed statement without a break.
+- **Only the Runtime sets them.** The Runtime removes any copy of either field
+  the Agent supplied, and its domain's DKIM signature covers both. The Result's
+  member from step 17 reports what was applied.
+- **Scope.** The Non-goals are amended so that this marking is the one part of
+  the Runtime's handling of outgoing mail the core specifies. Privacy
+  Considerations say what the marking exposes (the principal's address, the
+  Runtime). IANA Considerations register the mediation field in the Permanent
+  registry (as D14 does for the companion's fields).
+- **The next step, documented.** A paragraph in the core's open questions says
+  that DKIM and DMARC prove only the domain, that proof of the Agent and the
+  principal is needed, and that the likely direction is a signed origin statement
+  in the companion's JWS profile (D12), with claims limited to facts (Runtime,
+  Agent, principal, time, a binding to the Message-ID and body), keys a recipient
+  can discover (DNS or a well-known location), and the result recorded in
+  `Authentication-Results`.
+
+The planner sets out for the operator: the mediation field's name and syntax;
+where the Runtime learns the principal's address; whether the Runtime also sets
+`Auto-Submitted` (RFC 3834, which silences auto-responders); and whether the
+marking is MUST or SHOULD under the interop test.
+
+**Acceptance.** The core says all of the above once each. The new header field has
+an IANA entry. Each new normative sentence has a ledger row and a coverage class
+(operational, unless a fixture can pin it). The gate passes.
+
+## Step 19: The peer statement and Control Notice as compact JWS (#50)
+
+**Goal.** The companion's signed header field carries a compact JWS
+(RFC 7515) under a narrow profile (D12), replacing the `k=; s=; b=` encoding.
+- **Protected header:** exactly `alg` and `kid`. `alg` is `Ed25519` (RFC 9864).
+  Refused: any other `alg` (including `EdDSA` and `none`), `typ`, `jwk`, `jku`,
+  `x5u`, `x5c`, `crit`, `b64`, and any unknown member. One sentence says why
+  there is no `typ`: the signed `kind`, the separate field names and the key
+  reserved for this profile already keep the two documents apart.
+- **Payload:** the statement or Control Notice as today, closed, verified before
+  it is parsed, never canonicalized. `key_id` is removed from both schemas,
+  because `kid` is now signed; the rule that the signed `key_id` equals `k` goes.
+  `v` stays 1.
+- **Kept:** the strict Ed25519 rules and configured keys in "Keys"; the
+  8192-byte statement limit. The 12288-octet field limit is recomputed for the
+  JWS header's overhead.
+- **Both documents.** Control Notices change the same way.
+- **References:** RFC 7515, RFC 8037 and RFC 9864. The open question on JWS is
+  answered and removed; the SPIFFE half stays.
+- **Fixtures.** `make_cases.py` and `check_cases.py` produce and check JWS;
+  every signed case is regenerated. New invalid cases cover at least: `alg`
+  `none`, `alg` `EdDSA`, another `alg`, `typ`, an embedded `jwk`, `crit`, an
+  unknown header member, a missing `kid`, a wrong number of segments, and
+  base64url with padding.
+
+**Acceptance.** The companion's carriage, verification steps, Control Notices,
+outcomes table and IANA text describe the JWS form only. `check_cases.py`
+reports every case as expected. Ledger rows and coverage classes (in
+`draft/peer/coverage.toml`). The gate passes.
+
+## Step 20: Rename the `AMAP-Peer-*` header fields; Permanent registration (#26, #29)
+
+**Goal.** `AMAP-Peer-Statement` and `AMAP-Peer-Control` become
+`AMMP-Peer-Statement` and `AMMP-Peer-Control` everywhere: the companion's prose,
+tables and IANA text, the schema descriptions, `fixtures/peer-signed/` and the
+MIME cases. The IANA request moves to the Permanent Message Header Field Names
+registry (RFC 3864 section 4), status "standard", change controller IETF (D14).
+CLAUDE.md stops listing the header fields among the names not yet renamed.
+
+The step also removes the old name from what a reader of either draft sees:
+- **Schema `$id`s** become `https://ammp-spec/schemas/<name>.schema.json`,
+  in `schemas/`, the drafts' copies and the site's.
+- **The example Runtime address** becomes neutral: "`runtime@<domain>` or
+  equivalent" in the companion's text, and `runtime@...` in its examples, the
+  fixtures and `fixtures/peer-signed/` (regenerated), replacing
+  `amap.router@...`.
+- **Out-of-date prose** that names the protocol AMAP in the present tense
+  (CONFORMANCE.md, `draft/README.md`, CLAUDE.md) says AMMP. Sentences that
+  record the rename or the dated counsel approval keep the old name.
+- **The site's JavaScript names** (`AMAP_SCHEMAS`, `AMAP_EXAMPLES`,
+  `AMAPValidator`) are renamed.
+
+The repository name, `draft/draft-amap.xml`, the `amap-*` repository names and
+the `~/.amap-spec` mount path are not renamed.
+
+**Acceptance.** No `AMAP-Peer-`, `amap-spec/schemas` or `amap.router` remains
+outside the frozen `spec/` files, `revision/` and the changes entries. The gate
+passes.
+
+## Step 21: Reset the wire version to `"1"` (#25)
+
+**Goal.** `contract_version` is `"1"` (D11) in every schema, fixture, example
+and golden example. The invalid fixtures that refuse the old value
+(`notice-version-1`, `directory-version-1`, `roster-version-1`) refuse `"2"`
+instead and are renamed to match. The Versioning section's "Why the wire version
+is "2"" is replaced by a short statement that this document defines version
+`"1"`, and the changes entry says that earlier drafts used `"2"` for a shape
+this one replaces. README, CLAUDE.md's version table, `draft/README.md` and
+`CONFORMANCE.md` follow.
+
+**Acceptance.** No `"2"` remains as a `contract_version` value outside the frozen
+files. The fixture counts in README and CLAUDE.md match the gate. The gate
+passes.
+
+## Step 22: The explainer site follows the -01 working draft
+
+**Goal.** The hand-written pages in `site/src/` no longer contradict the working
+draft, and say plainly what is in the -01 working source and not yet posted. No
+draft, schema or fixture changes, and no normative sentence changes, so the step
+has no ledger rows. `docs/` is regenerated, never hand-edited.
+
+- `attestation` becomes `stamp` (step 17): the glossary entry, `identity.html`,
+  and `ietf.html`, whose RATS row and open question say the name was settled.
+- `identity.html` no longer says the stamp "doesn't mark a message as
+  AI-authored". It describes `Agent-of` and `AMMP-Mediated-By` (D13, step 18),
+  signed by DKIM, and says per-agent proof is the documented next step.
+- The current wire version is `"1"` (D11) on `changelog.html`, `glossary.html`
+  and `implementers.html`, with a note that the posted -00 used `"2"`. The
+  history of earlier contract versions stays as written. `ietf.html`'s open
+  question about resetting it says it was decided.
+- `status.html`, `changelog.html` and `ietf.html` name the -01 work in progress:
+  the companion `draft-rapp-ammp-peer-00` (peer-origin profile, Peer Directory,
+  Fleet Roster), compact JWS for peer statements (step 19), the `AMMP-Peer-*`
+  header fields and Permanent registration (step 20), the 64-character
+  identifier limit (step 16) and the `possibly_sent` outcome (step 17).
+- `validator.html`'s prose agrees with the schemas it now runs.
+
+The site names only what is public (CLAUDE.md, "Posture"): no reviewer names, no
+other products, no host paths. Nothing about the -01 or the companion is
+described as posted, submitted or adopted. The deliberate "formerly AMAP" notes
+stay.
+
+**Acceptance.** No page in `site/src/` gives `"2"` as the current wire version or
+calls the Result's member `attestation`. `python3 site/build_site.py --check`
+reports that `docs/` matches `site/`, `node site/tools/test_validator.mjs`
+agrees, and the gate passes.
+
 ## At promotion to `main`
 
 Not a step. When the operator promotes `rev-01` to `main`, one PR, merged by the
@@ -399,4 +611,5 @@ operator, also:
 
 Sandboxes pick up a new mount at their next launch.
 
-Done for Stage 1 in #66. A later promotion needs only the merge.
+Done for Stage 1 in #66. A later promotion needs only the merge. Stage 3 is
+promoted only once step 22 is done.

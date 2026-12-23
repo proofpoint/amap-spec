@@ -55,9 +55,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ed25519_ref  # noqa: E402
 
-STATEMENT, CONTROL, MSGID = "amap-peer-statement", "amap-peer-control", "message-id"
+STATEMENT, CONTROL, MSGID = "ammp-peer-statement", "ammp-peer-control", "message-id"
 MAX_FIELD_OCTETS = 12288
 MAX_STATEMENT_BYTES = 8192
+MAX_HEADER_BYTES = 256
 MAX_F = 900
 KEY_ID = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 B64U = re.compile(r"\A[A-Za-z0-9_-]+\Z")
@@ -133,29 +134,31 @@ def _strict_json(sb: bytes):
 
 
 def parse_field(value):
-    """§5.3 check 1: the literal field value; remove SP, HTAB, CR, LF; then
-    exactly k, s and b. An admitting component's marker (oversize, invalid)
-    is a failure that still counts as one field."""
+    """§5.3 check 1: the literal field value; remove SP, HTAB, CR, LF; then a
+    compact JWS of exactly three unpadded base64url segments whose protected
+    header is exactly {"alg": "Ed25519", "kid": <key id>}, at most 256 bytes
+    and read as strictly as the statement. Returns the kid, the JWS Signing
+    Input, the payload (the statement's bytes) and the signature. An admitting
+    component's marker (oversize, invalid) is a failure that still counts as
+    one field."""
     if isinstance(value, dict):
         raise Outcome("mail", "header_size" if value.get("oversize") else "header_encoding")
     if any(ord(c) > 0x7F for c in value):
         raise Outcome("mail", "header_encoding")
-    compact = re.sub(r"[ \t\r\n]", "", value)
-    tags = {}
-    for part in compact.split(";"):
-        m = re.match(r"\A([a-z])=(.*)\Z", part, re.S)
-        if not m or m.group(1) in tags:
-            raise Outcome("mail", "header_encoding")
-        tags[m.group(1)] = m.group(2)
-    if set(tags) != {"k", "s", "b"} or not KEY_ID.match(tags["k"]):
+    segs = re.sub(r"[ \t\r\n]", "", value).split(".")
+    if len(segs) != 3:
         raise Outcome("mail", "header_encoding")
     try:
-        sb, sig = _b64u(tags["s"]), _b64u(tags["b"])
-    except ValueError:
+        hb, sb, sig = (_b64u(x) for x in segs)
+        if len(hb) > MAX_HEADER_BYTES or len(sb) > MAX_STATEMENT_BYTES or len(sig) != 64:
+            raise ValueError("size")
+        h = _strict_json(hb)
+    except (ValueError, UnicodeError):
         raise Outcome("mail", "header_encoding")
-    if len(sig) != 64 or len(sb) > MAX_STATEMENT_BYTES:
+    if not isinstance(h, dict) or set(h) != {"alg", "kid"} or h["alg"] != "Ed25519" \
+            or not isinstance(h["kid"], str) or not KEY_ID.match(h["kid"]):
         raise Outcome("mail", "header_encoding")
-    return tags["k"], sb, sig
+    return h["kid"], f"{segs[0]}.{segs[1]}".encode("ascii"), sb, sig
 
 
 def body_text(body) -> str:
@@ -331,7 +334,7 @@ class Receiver:
         if len(values) > 1 or any(n.lower() == other for n, _ in cand["fields"]):
             raise Outcome(fail, "header_count")        # markers keep multiplicity
         try:
-            k, sb, sig = parse_field(values[0])
+            k, signing_input, sb, sig = parse_field(values[0])
         except Outcome as o:
             raise Outcome(fail, o.result["cause"])
         digest = hashlib.sha256(sb).hexdigest()
@@ -342,7 +345,7 @@ class Receiver:
             raise Outcome(fail, "unknown_key")
         if not self.key_valid(kk):
             raise Outcome(fail, "key_validity")
-        if not ed25519_ref.verify(bytes.fromhex(kk["public_key"]), sb, sig):
+        if not ed25519_ref.verify(bytes.fromhex(kk["public_key"]), signing_input, sig):
             raise Outcome(fail, "signature")
         # From here the candidate is signed by a currently valid configured key.
         try:
@@ -351,8 +354,6 @@ class Receiver:
             raise Outcome(fail, "statement_json")
         if self.validate(st, self.schemas[schema_name]):
             raise Outcome(fail, "statement_schema")
-        if st["key_id"] != k:
-            raise Outcome(fail, "key_id_mismatch")
         return peer, st, digest
 
     def receive_statement(self, cand, crash):
@@ -589,8 +590,8 @@ def mime_candidate(raw: bytes) -> dict:
         else:
             atts.append(decoded)
     fields = []
-    wanted = {"message-id": "Message-ID", "amap-peer-statement": "AMAP-Peer-Statement",
-              "amap-peer-control": "AMAP-Peer-Control"}
+    wanted = {"message-id": "Message-ID", "ammp-peer-statement": "AMMP-Peer-Statement",
+              "ammp-peer-control": "AMMP-Peer-Control"}
     for raw_name, v in top.items():                  # one pass, in MESSAGE order (§5.2)
         name = wanted.get(raw_name.lower())
         if name is None:

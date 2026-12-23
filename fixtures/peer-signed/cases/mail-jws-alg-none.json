@@ -1,0 +1,28 @@
+{
+  "description": "alg \"none\": the Unsecured JWS algorithm, refused.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <j-QkNvqS8gFOPXq2k0bNjA@host-a.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJub25lIiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiai1Ra052cVM4Z0ZPUFhxMmswYk5qQSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.tiuObWYcePzNIS0Nb8NPuEgG7-2Hpq7_j6iWj0Hv-NN_cDo9qXxWQvugEhAtP-_dhlXb6jf-HeXnts9QcVKgBw"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "mail",
+        "cause": "header_encoding"
+      }
+    }
+  ]
+}

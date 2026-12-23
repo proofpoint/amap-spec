@@ -57,11 +57,11 @@ language** — README's "What AMMP is not" says this normatively; keep it true.
 
 | | |
 |---|---|
-| Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml`, the `amap-*` names and the `AMAP-Peer-*` header fields are not renamed yet |
+| Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml` and the `amap-*` names are not renamed yet |
 | Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion, `draft/peer/draft-ammp-peer.xml`, now carrying the peer-origin profile, the Peer Directory and the Fleet Roster); neither is posted |
-| Wire `contract_version` | **`"2"`** — the draft's Versioning section says why it is not reset to `"1"` |
-| `README.md` claims | **121 fixtures** — matches the gate |
-| Actual gate result | **121 fixtures (42 valid, 79 invalid), 0 unexpected**, then **114 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
+| Wire `contract_version` | **`"1"`** in the working source, reset for the -01 (#25); the posted -00 and the implementations built on it use `"2"`, so each side refuses the other's documents by version |
+| `README.md` claims | **133 fixtures** — matches the gate |
+| Actual gate result | **133 fixtures (47 valid, 86 invalid), 0 unexpected**, then **137 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
 | Canonical prose | `draft/draft-amap.xml` (core) and `draft/peer/draft-ammp-peer.xml` (companion), hand-edited; `make -C draft` renders and gates both |
 
 The draft's body no longer carries the contract's own version number: before
@@ -70,8 +70,8 @@ wire major. That history is in the frozen `spec/contract.md` §7, in the
 posted -00's "Historical Background" appendix, and in git; the working draft's
 last appendix, "Changes since draft-rapp-ammp-00", lists only what the -01
 changes. Revisions are draft revisions (-00, -01, ...). Do not collapse the
-two axes: a draft revision is not a wire version, and `"2"` is what goes on
-the wire and what a consumer version-checks.
+two axes: a draft revision is not a wire version, and `"1"` is what goes on
+the wire and what a consumer version-checks (the -00 used `"2"`).
 
 **The Internet-Draft XML is the canonical source (since 2026-09-24).**
 `draft/draft-amap.xml` is xml2rfc v3, hand-edited by the standards editor, and
@@ -152,16 +152,16 @@ python3 fixtures/validate.py
 
 Stdlib only — no `jsonschema` dependency, no network, **no counterpart
 present**. Exit 0 iff every `valid/` fixture passes and every `invalid/` one
-fails. Verified: `121 fixtures checked, 0 unexpected.` It then runs
+fails. Verified: `133 fixtures checked, 0 unexpected.` It then runs
 `fixtures/peer-signed/check_cases.py` (the signed peer cases, MIME cases and
-RFC 8032 vectors), which must also report 0 unexpected: `114 signed peer
+RFC 8032 vectors), which must also report 0 unexpected: `137 signed peer
 cases and 10 MIME cases checked, RFC 8032 vectors ok, 0 unexpected.`
 
 There is no pytest suite in this repo. (A `.pytest_cache/` directory exists; it
 is a leftover, not a suite.)
 
 `validate.py` implements a hand-rolled subset of JSON Schema 2020-12 —
-`type, const, enum, minLength, pattern, minItems, minimum, items, required,
+`type, const, enum, minLength, maxLength, pattern, minItems, minimum, items, required,
 properties, additionalProperties, allOf`, and a single `if`/`then` (no `else`).
 All of it is standard, so a full validator would agree; but **a schema keyword
 outside that list will be silently ignored**. If you add one, extend the
@@ -266,7 +266,7 @@ What the peer profile pins that mail does not:
   from the restricted write path, never copied from sender text.
 - `message.id` / `in_reply_to` / `references` are pinned to the `notice_id`
   charset — **bare on the wire**. The `<id@domain>` Message-ID encoding exists
-  only inside a mail header and is decoded before it enters any AMAP document.
+  only inside a mail header and is decoded before it enters any AMMP document.
 - `sender_exposure` is runtime-asserted and never sender-settable. **Its absence
   means NOT ASSESSED, never "no exposure",** and it MUST NOT drive routing.
 
@@ -318,9 +318,10 @@ the point of the gate.
 1. **A capability change starts HERE** — a PR against `schemas/` +
    `fixtures/` + the draft's prose, *before* either side builds it. **Neither a runtime
    nor a connector may invent a wire field locally.**
-2. **Additive ⇒ MINOR. Breaks an existing fixture ⇒ MAJOR**, taken deliberately
-   by both sides. A version mismatch **fails closed**; it never silently
-   mis-parses.
+2. **A change that a consumer of the current wire major would reject or misread
+   as a whole document needs a new major,** taken deliberately by both sides;
+   anything less leaves `contract_version` alone. A version mismatch **fails
+   closed**; it never silently mis-parses.
 3. Add the fixtures in the same change. The fixtures *are* the other side — a
    field with no fixture is a field no implementer can prove they handle.
 4. Add an entry to its draft's changes appendix ("Changes since
@@ -372,11 +373,19 @@ not defects:
   draft's section names for draft-rapp-ammp-00, then named AMAP.)
 - **CI changes are proposed, not applied.** `.github/workflows/` is read-only
   from agent sessions, so a workflow change is handed to the operator to apply.
-- **The `attestation` field name collides with IETF RATS usage** (RFC 9334):
-  IETF reviewers will read "attestation" as remote attestation of platform
-  state, not a sender-identity stamp. Clarifying it is an editor-first change
-  to the draft; the -00 lists it among the open questions in "Why This Work Is
-  Brought to the IETF".
+- **The core cites draft-chuang-agent-attribution-header-fields normatively**
+  (D13, step 18) for `Agent-of`: an individual, Independent-stream draft,
+  intended Experimental. That is a downward reference, so the core cannot be
+  published before it, and `Agent-of` has no IANA registration yet. Tracked,
+  not a defect.
+
+Cleared on `rev-01` (step 17): the Result's `attestation`, which IETF readers
+take for RATS remote attestation (RFC 9334), is renamed `stamp` (#28).
+
+Cleared on `rev-01` (step 20): the companion's header fields are
+`AMMP-Peer-Statement` and `AMMP-Peer-Control`, requested in the Permanent
+registry (#26, #29); each schema's `$id` begins `https://ammp-spec/schemas/`;
+and the example Runtime address is `runtime@<domain>`.
 
 Cleared 2026-09-24: the draft rendered six of the seven schemas; the
 peer-directory schema is now in its own appendix (Peer-Directory Schema). The spec was reconciled into the draft

@@ -1,5 +1,5 @@
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "req_id": "00000001",
   "outcome": "accepted",
   "detail": null,
@@ -8,13 +8,7 @@
   "recipients": ["owner@example.com"],
   "message_id": "<00000001@relay.example.com>",
   "job_id": "0bfdc9ba",
-  "attestation": {
-    "form": "notarized",
-    "token": "selfstamp.v1.stub",
-    "claims": {
-      "agent": "agent-research",
-      "acts_for": "owner@example.com",
-      "issued_at": "2026-07-20T04:06:00Z"
-    }
+  "stamp": {
+    "principal": "owner@example.com"
   }
 }

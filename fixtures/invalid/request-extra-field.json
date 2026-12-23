@@ -1,2 +1,2 @@
-{ "contract_version": "2", "req_id": "00000021", "x_injected": "surprise",
+{ "contract_version": "1", "req_id": "00000021", "x_injected": "surprise",
   "draft": { "to": ["a@b"], "subject": "s", "body_text": "b" } }

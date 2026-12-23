@@ -1,0 +1,26 @@
+{
+  "description": "A Control Notice whose header has alg \"EdDSA\": the Control Notice runs the same check 1, and is dropped.",
+  "receiver": "receiver-host-a.json",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <sHoiaN06GR3yBt47Gt-r9A@host-c.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Control",
+            " eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QzIn0.eyJ2IjoxLCJraW5kIjoiY29udHJvbCIsImlkIjoic0hvaWFOMDZHUjN5QnQ0N0d0LXI5QSIsImZyb20iOiJydW50aW1lQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjEwOjA1WiIsImFib3V0IjoiNGYwYzlhMmU3YjFkNGM4M2E2ZTVmMmI5ZDBjMTdlNDgiLCJvdXRjb21lIjoicmVmdXNlZCIsImNhdXNlIjoibm9fZWRnZSJ9.QByeuFhHRwUJUazOpUgsm4nLm2pHRJizNkEWxwJEUTZPfYASycRtz0631QanqUu0-WmFpF3SIRWhBFSlw9yTAw"
+          ]
+        ],
+        "body": null,
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "drop",
+        "cause": "header_encoding"
+      }
+    }
+  ]
+}

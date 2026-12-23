@@ -10,8 +10,8 @@
             " <22SYQzKvbACwAh1S62bjOw@host-c.fleet.example>"
           ],
           [
-            "AMAP-Peer-Control",
-            " k=test3; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MyIsImtpbmQiOiJjb250cm9sIiwiaWQiOiIyMlNZUXpLdmJBQ3dBaDFTNjJiak93IiwiZnJvbSI6ImFtYXAucm91dGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJhbWFwLnJvdXRlckBob3N0LWEuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNToxMDowNVoiLCJhYm91dCI6IjRmMGM5YTJlN2IxZDRjODNhNmU1ZjJiOWQwYzE3ZTQ4Iiwib3V0Y29tZSI6InJlZnVzZWQiLCJjYXVzZSI6Im5vX2VkZ2UifQ; b=nYFpEQ54D6yinc_1PfDGgCEIEvXlROrNcm04WH9FYkzdL7b6ah9Pk5-M2H_7VyS8mVoCppatQVlGS_kRDI2MDQ"
+            "AMMP-Peer-Control",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoiY29udHJvbCIsImlkIjoiMjJTWVF6S3ZiQUN3QWgxUzYyYmpPdyIsImZyb20iOiJydW50aW1lQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjEwOjA1WiIsImFib3V0IjoiNGYwYzlhMmU3YjFkNGM4M2E2ZTVmMmI5ZDBjMTdlNDgiLCJvdXRjb21lIjoicmVmdXNlZCIsImNhdXNlIjoibm9fZWRnZSJ9.cwLvR_JitHtALi0nGelw9DtHUu5nQeUp4vRFOu2wGPmWtmaYZHswbhZxxLqnzBOkiVoXcz8xpVsNHwwWW2qACg"
           ]
         ],
         "body": null,
@@ -35,8 +35,8 @@
             " <22SYQzKvbACwAh1S62bjOw@host-c.fleet.example>"
           ],
           [
-            "AMAP-Peer-Control",
-            " k=test3; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MyIsImtpbmQiOiJjb250cm9sIiwiaWQiOiIyMlNZUXpLdmJBQ3dBaDFTNjJiak93IiwiZnJvbSI6ImFtYXAucm91dGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJhbWFwLnJvdXRlckBob3N0LWEuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNToxMDowNVoiLCJhYm91dCI6IjRmMGM5YTJlN2IxZDRjODNhNmU1ZjJiOWQwYzE3ZTQ4Iiwib3V0Y29tZSI6InJlZnVzZWQiLCJjYXVzZSI6Im5vX2VkZ2UifQ; b=nYFpEQ54D6yinc_1PfDGgCEIEvXlROrNcm04WH9FYkzdL7b6ah9Pk5-M2H_7VyS8mVoCppatQVlGS_kRDI2MDQ"
+            "AMMP-Peer-Control",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoiY29udHJvbCIsImlkIjoiMjJTWVF6S3ZiQUN3QWgxUzYyYmpPdyIsImZyb20iOiJydW50aW1lQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjEwOjA1WiIsImFib3V0IjoiNGYwYzlhMmU3YjFkNGM4M2E2ZTVmMmI5ZDBjMTdlNDgiLCJvdXRjb21lIjoicmVmdXNlZCIsImNhdXNlIjoibm9fZWRnZSJ9.cwLvR_JitHtALi0nGelw9DtHUu5nQeUp4vRFOu2wGPmWtmaYZHswbhZxxLqnzBOkiVoXcz8xpVsNHwwWW2qACg"
           ]
         ],
         "body": null,

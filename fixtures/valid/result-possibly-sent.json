@@ -1,0 +1,14 @@
+{
+  "contract_version": "1",
+  "req_id": "00000020",
+  "outcome": "possibly_sent",
+  "detail": "provider connection lost during hand-off; acceptance not established",
+  "ts": "2026-07-20T04:09:00Z",
+  "recipients": ["owner@example.com"],
+  "message_id": "<00000020@relay.example.com>",
+  "stamp": {
+    "principal": "owner@example.com",
+    "runtime": "relay.example.com"
+  },
+  "job_id": null
+}

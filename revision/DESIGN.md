@@ -32,6 +32,10 @@ proposed by an agent and is not yet confirmed; no step starts while one remains.
 | D8 | All three loop roles run on opus. | CONFIRMED |
 | D9 | Merge policy: steps marked `auto` in the plan merge into `rev-01` on a PASS verdict and green CI; steps marked `operator` (the steps that change what the draft requires) stop with their pull request open for the editor. `main` is moved only by the operator. | CONFIRMED |
 | D10 | Counsel review of the companion draft is deferred. Nothing is submitted to the IETF by the loop. | CONFIRMED |
+| D11 | Stage 3 is one wire break, promoted after its last step. In it the wire version resets to `"1"` (#25), and the Result gains an outcome for a send that may have happened (#71). | CONFIRMED |
+| D12 | The companion's peer statement and Control Notice are carried as a compact JWS (RFC 7515) (#50). The protected header is exactly `alg` and `kid`, with no `typ`; `alg` is `Ed25519` (RFC 9864) and nothing else is accepted. `key_id` leaves the signed payload, because `kid` is signed; the payload's `v` stays 1. | CONFIRMED |
+| D13 | Agent origin on outgoing mail is in -01 (#41). The Runtime sets `Agent-of` (draft-chuang-agent-attribution-header-fields, cited normatively) and a mediation header field of the core's own on every message an Agent submitted, removes any copy the Agent supplied, and its DKIM signature covers both. Proof of the Agent and the principal is documented as the likely next step (a signed origin statement in the D12 profile, keys a recipient can discover), not specified. | CONFIRMED |
+| D14 | The header fields are named `AMMP-Peer-*` (#26) and requested in the Permanent registry (#29). | CONFIRMED |
 
 ## 3. The interop test, and the ledger
 

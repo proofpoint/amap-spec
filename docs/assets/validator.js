@@ -23,7 +23,7 @@
  *     numbers become Num {v, isFloat}.
  *   - Equality for const / enum / index uses Python's == semantics: True == 1,
  *     False == 0, 1 == 1.0, and deep comparison of lists and dicts.
- *   - minLength counts code points, as Python's len() does on str (JavaScript's
+ *   - minLength and maxLength count code points, as Python's len() does on str (JavaScript's
  *     .length counts UTF-16 units).
  *   - pattern: validate.py rewrites a trailing "$" to "\Z" because Python's
  *     "$" also matches before a final "\n". A JavaScript RegExp without the m
@@ -269,6 +269,8 @@
     if (typeof value === "string") {
       if (has(schema, "minLength") && Array.from(value).length < schema.minLength)
         errs.push(path + ": shorter than minLength " + schema.minLength);
+      if (has(schema, "maxLength") && Array.from(value).length > schema.maxLength)
+        errs.push(path + ": longer than maxLength " + schema.maxLength);
       if (has(schema, "pattern") && !pattern(schema.pattern).test(value))
         errs.push(path + ": " + pyRepr(value) + " fails pattern " + schema.pattern);
     }
@@ -357,7 +359,7 @@
   var api = { parseJSON: parseJSON, ParseError: ParseError, checkDocument: checkDocument,
               validate: validate, SCHEMA_FOR_PREFIX: SCHEMA_FOR_PREFIX };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  root.AMAPValidator = api;
+  root.AMMPValidator = api;
 
   // ---- page wiring (browser only) ------------------------------------------
   if (typeof document === "undefined") return;
@@ -379,7 +381,7 @@
       box.appendChild(el("p", "", e.message + (e.pos !== undefined ? " (character " + e.pos + ")" : "")));
       out.appendChild(box); return;
     }
-    var errs = checkDocument(prefix, doc, root.AMAP_SCHEMAS);
+    var errs = checkDocument(prefix, doc, root.AMMP_SCHEMAS);
     box = el("div", "result " + (errs.length ? "fail" : "ok"));
     var label = $("v-type").selectedOptions[0].textContent;
     box.appendChild(el("strong", "", errs.length
@@ -406,13 +408,13 @@
       r.readAsText(f);
     });
     var ex = $("v-example");
-    (root.AMAP_EXAMPLES || []).forEach(function (x, i) {
+    (root.AMMP_EXAMPLES || []).forEach(function (x, i) {
       var o = el("option", "", (x.valid ? "Valid: " : "Invalid: ") + x.name);
       o.value = String(i);
       ex.appendChild(o);
     });
     ex.addEventListener("change", function () {
-      var x = root.AMAP_EXAMPLES[Number(ex.value)];
+      var x = root.AMMP_EXAMPLES[Number(ex.value)];
       if (!x) return;
       $("v-input").value = x.text;
       var prefix = x.name.slice(0, x.name.indexOf("-") + 1);

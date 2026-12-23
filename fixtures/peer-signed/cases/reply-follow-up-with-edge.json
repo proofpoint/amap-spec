@@ -9,8 +9,8 @@
             " <q6WRbhvVDxwKOyJgFP4-NQ@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJxNldSYmh2VkR4d0tPeUpnRlA0LU5RIiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MDA6MDBaIiwic3ViamVjdCI6IkZvbGxvd2luZyB1cCIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXSwiaW5fcmVwbHlfdG8iOiJRMmhoYVc1VGRHVndUMjVsTURBd01EQXgifQ; b=dIi2et5p2KwcSTHWXgGZw53gAK7S4uVo4e70F8q7SujDDL4nNl6XOiZ8avgJ-QtCF2UrmBWfHy3Ru9SgfGsABw"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoicTZXUmJodlZEeHdLT3lKZ0ZQNC1OUSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJGb2xsb3dpbmcgdXAiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W10sImluX3JlcGx5X3RvIjoiUTJoaGFXNVRkR1Z3VDI1bE1EQXdNREF4In0.esanBs6Y0bdt5Ix7wXDC58uQ_EDfzK1GeeO9A9ZInueEONCijxVNHw7WeVmgxkPk66Ax4VJz3-aJU7fRG3DIDA"
           ]
         ],
         "body": {

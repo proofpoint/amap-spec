@@ -242,11 +242,11 @@ fixtures = ["peer-signed/cases/refuse-unresolved-reply.json", "peer-signed/cases
 text = "The receiver MUST NOT place it in peer/ with the key, MUST NOT place it as a new peer task, and MUST log the cause, and it SHOULD tell the sending Runtime with a signed Control Notice ()."
 
 [[sentence]]
-id = "198747554148"
+id = "89c511beddfc"
 section = "sec-peer-corr"
 class = "operational"
 note = "What a Runtime tells its own Agent is behaviour; the control cases expect the failure notice to be owed (peer-signed/cases/seq-control-crash-before-agent-notice.json)."
-text = "A Runtime that reports a terminal delivery failure to the sending Agent SHOULD do so as a deliver Notice in the sender's inbound/ tree, with message.from set to the Runtime's own address (amap.router@<domain> or equivalent), in_reply_to set to the peer message id, and a body authored by the Runtime alone."
+text = "A Runtime that reports a terminal delivery failure to the sending Agent SHOULD do so as a deliver Notice in the sender's inbound/ tree, with message.from set to the Runtime's own address (runtime@<domain> or equivalent), in_reply_to set to the peer message id, and a body authored by the Runtime alone."
 
 [[sentence]]
 id = "eea719e82c65"
@@ -291,11 +291,18 @@ fixtures = ["invalid/statement-id-dotted.json"]
 text = "An id used only on one host MAY also contain \".\", as the notice_id character set allows; an id sent between hosts MUST NOT."
 
 [[sentence]]
-id = "3ed8a813d2f2"
+id = "0569f23c9196"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-key-id-mismatch.json"]
-text = "The signed key_id MUST equal k."
+fixtures = ["peer-signed/cases/mail-jws-alg-none.json", "peer-signed/cases/mail-jws-alg-eddsa.json", "peer-signed/cases/mail-jws-typ.json", "peer-signed/cases/mail-jws-jwk.json", "peer-signed/cases/mail-jws-no-kid.json", "peer-signed/cases/mail-jws-kid-pattern.json", "peer-signed/cases/peer-jws-member-order.json"]
+text = "The protected header MUST contain exactly two members: alg, whose value is Ed25519 (), and kid, which names the signing key () and matches ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$."
+
+[[sentence]]
+id = "ee21d10bb4e4"
+section = "sec-peer-carriage"
+class = "fixture"
+fixtures = ["peer-signed/cases/mail-jws-header-oversize.json", "peer-signed/cases/peer-jws-header-at-limit.json"]
+text = "The protected header MUST NOT exceed 256 bytes."
 
 [[sentence]]
 id = "1e0ca6eeb9a1"
@@ -487,11 +494,11 @@ note = "Logging behaviour."
 text = "Every outcome other than peer and \"mail, no statement\" MUST be logged with its cause."
 
 [[sentence]]
-id = "354220739700"
+id = "32e3d6d5fc42"
 section = "sec-peer-outcomes"
 class = "fixture"
 fixtures = ["peer-signed/cases/mail-signature-invalid.json", "peer-signed/cases/mail-unknown-key.json", "peer-signed/cases/seq-duplicate-exact.json", "peer-signed/cases/control-replay.json"]
-text = "A Control Notice () MUST be sent only when every one of these holds; a configured k alone is never enough:"
+text = "A Control Notice () MUST be sent only when every one of these holds; a configured kid alone is never enough:"
 
 [[sentence]]
 id = "d5b84e1d993c"
@@ -924,7 +931,7 @@ text = "MUST tolerate unknown members on a Peer Notice, whose envelope is open (
 id = "09d306325d6d"
 section = "sec-peer-exposure"
 class = "operational"
-note = "Runtime behaviour when computing the stamp."
+note = "Runtime behaviour when computing the exposure record."
 text = "Notices the Runtime authors in the mail tree (the delivery failure notices of ) are not external mail, and MUST NOT make the boolean true."
 
 [[sentence]]
@@ -1100,7 +1107,7 @@ text = "Whatever points an Agent at the roster, whether a Connector that surface
 id = "c71c1487ada2"
 section = "sec-peer-conformance"
 class = "fixture"
-fixtures = ["valid/directory-minimal.json", "invalid/directory-missing-mail-to.json", "invalid/directory-version-1.json"]
+fixtures = ["valid/directory-minimal.json", "invalid/directory-missing-mail-to.json", "invalid/directory-version-2.json"]
 note = "Restored 2026-09-24: this row was in the frozen spec/contract.md section 8 table and was lost when the draft was reconciled, because the prose check saw only RFC 2119 sentences and a table row carries none."
 text = "(the artifact itself is OPTIONAL — ); if present: router, written_at, delegate_to, mail_to"
 
@@ -1115,7 +1122,7 @@ text = "(the artifact itself is OPTIONAL — ); if present: contract_version, ro
 id = "886a1cb31145"
 section = "sec-peer-conformance"
 class = "fixture"
-fixtures = ["invalid/roster-version-1.json"]
+fixtures = ["invalid/roster-version-2.json"]
 note = "Split in the -01 revision (step 03) from the core's 715f9f1eca20; the core keeps the Submit Request, Deliver Notice, Inbound Message and Result."
 text = "contract_version is REQUIRED on the Peer Notice and the Fleet Roster."
 

@@ -1,5 +1,5 @@
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "req_id": "00000001",
   "outcome": "accepted",
   "detail": null,
@@ -8,7 +8,7 @@
   "recipients": ["owner@example.com"],
   "message_id": "<00000001@relay.example.com>",
   "job_id": "0bfdc9ba",
-  "attestation": {
-    "token": "selfstamp.v1.stub"
+  "stamp": {
+    "runtime": "relay.example.com"
   }
 }

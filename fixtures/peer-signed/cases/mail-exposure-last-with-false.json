@@ -9,8 +9,8 @@
             " <cmykZrtuNbeCvMavTmSxbw@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJjbXlrWnJ0dU5iZUN2TWF2VG1TeGJ3IiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MDA6MDBaIiwic3ViamVjdCI6IlJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W10sInNlbmRlcl9leHBvc3VyZSI6eyJhc3NlcnRlZF9ieSI6ImFtYXAucm91dGVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwiZXh0ZXJuYWxfbWFpbF9kZWxpdmVyZWQiOmZhbHNlLCJ3aW5kb3dfc3RhcnQiOiIyMDI2LTEwLTA4VDE1OjAwOjAwWiIsIndpbmRvd19lbmQiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsImxhc3RfZXh0ZXJuYWxfZGVsaXZlcnlfdHMiOiIyMDI2LTEwLTA5VDA5OjAwOjAwWiJ9fQ; b=SRZVHbpwE0ojaYyUxD6KiDqictzX9iFaSwVmzHOcHKLeA8k2tRxP2Vq5eOePCUPCBOVWNdDN57u-0hzrOE5bCw"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiY215a1pydHVOYmVDdk1hdlRtU3hidyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdLCJzZW5kZXJfZXhwb3N1cmUiOnsiYXNzZXJ0ZWRfYnkiOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwiZXh0ZXJuYWxfbWFpbF9kZWxpdmVyZWQiOmZhbHNlLCJ3aW5kb3dfc3RhcnQiOiIyMDI2LTEwLTA4VDE1OjAwOjAwWiIsIndpbmRvd19lbmQiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsImxhc3RfZXh0ZXJuYWxfZGVsaXZlcnlfdHMiOiIyMDI2LTEwLTA5VDA5OjAwOjAwWiJ9fQ.GEiUXXKyfU8uXNP4yDChPvr2Y0w1NqF504FzNtlZC7TEeGEBFjm10eaHCaGaokcMbzsz_LQLYsVjxjCggZV4CQ"
           ]
         ],
         "body": {
@@ -25,7 +25,7 @@
         "control": {
           "outcome": "demoted",
           "cause": "statement_value",
-          "to": "amap.router@host-a.fleet.example",
+          "to": "runtime@host-a.fleet.example",
           "about": "cmykZrtuNbeCvMavTmSxbw"
         }
       }

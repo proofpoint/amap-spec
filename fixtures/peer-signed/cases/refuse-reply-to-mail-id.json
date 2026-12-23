@@ -9,8 +9,8 @@
             " <_LgX5A0qTqTBp547Wu9kFA@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " k=test1; s=eyJ2IjoxLCJrZXlfaWQiOiJ0ZXN0MSIsImtpbmQiOiJwZWVyIiwiaWQiOiJfTGdYNUEwcVRxVEJwNTQ3V3U5a0ZBIiwiZnJvbSI6InBsYW5uZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0byI6ImJ1aWxkZXJAaG9zdC1jLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MDA6MDBaIiwic3ViamVjdCI6IlJlOiB5b3VyIG1haWwiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W10sImluX3JlcGx5X3RvIjoibS0yMDI2LTEwLTA5LTAwMDEifQ; b=JVR2iiJ6TwbnH7v_nrd7Ri53OZ0lwwfnzoXcMESLlhmDRBYMsEQTaoizqi5vI1CLGsObd2j1tR0H3dKABfY2BA"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiX0xnWDVBMHFUcVRCcDU0N1d1OWtGQSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSZTogeW91ciBtYWlsIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdLCJpbl9yZXBseV90byI6Im0tMjAyNi0xMC0wOS0wMDAxIn0.jtpUmbxwldC2XjqZS5H7xYNb3neqImEOTg1dIXEJ0iC99UA2Hxnuj138tC1Q3kVvAN1bUh6zfoyn5atljdsEBw"
           ]
         ],
         "body": {
@@ -25,7 +25,7 @@
         "control": {
           "outcome": "refused",
           "cause": "unresolved_reply",
-          "to": "amap.router@host-a.fleet.example",
+          "to": "runtime@host-a.fleet.example",
           "about": "_LgX5A0qTqTBp547Wu9kFA"
         }
       }

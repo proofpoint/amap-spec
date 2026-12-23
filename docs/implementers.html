@@ -29,7 +29,7 @@
 <p class="lede">AMMP defines a wire contract between a trusted runtime, which holds the mail credentials and applies policy, and an agent-side connector, which holds nothing credentialed. The two sides share one thing: a per-agent filesystem namespace. This page summarises what each side must do. The authority is the specification itself.</p>
 
 <div class="callout">
-  <p><strong>Source of truth.</strong> The AMMP Internet-Draft, <a href="https://datatracker.ietf.org/doc/draft-rapp-ammp/"><code>draft-rapp-ammp-00</code></a> on the IETF Datatracker (its rendering is in <a href="https://github.com/proofpoint/amap-spec/tree/main/dist">dist/</a> and its source is <a href="https://github.com/proofpoint/amap-spec/blob/main/draft/draft-amap.xml"><code>draft/draft-amap.xml</code></a>), the <a href="https://github.com/proofpoint/amap-spec/tree/main/schemas">schemas</a> and the <a href="https://github.com/proofpoint/amap-spec/tree/main/fixtures">fixtures</a> are the normative specification. The peer-origin profile is a section of the Internet-Draft, § The Peer-Origin Profile (Optional). Where this page and the specification disagree, the specification wins. A reference such as "§ Inbound" names a section of the Internet-Draft. The older <code>spec/contract.md</code> and <code>spec/peer-origin.md</code> are frozen history, not the specification.</p>
+  <p><strong>Source of truth.</strong> The normative specification is the Internet-Draft with its <a href="https://github.com/proofpoint/amap-spec/tree/main/schemas">schemas</a> and <a href="https://github.com/proofpoint/amap-spec/tree/main/fixtures">fixtures</a>. The posted draft is <a href="https://datatracker.ietf.org/doc/draft-rapp-ammp/"><code>draft-rapp-ammp-00</code></a>, wire version <code>"2"</code>. This page follows the working source that will become its next revision, in preparation and not posted: the core, <code>draft-rapp-ammp-01</code> (<a href="https://github.com/proofpoint/amap-spec/blob/main/draft/draft-amap.xml"><code>draft/draft-amap.xml</code></a>), and a companion, <code>draft-rapp-ammp-peer-00</code> (<a href="https://github.com/proofpoint/amap-spec/blob/main/draft/peer/draft-ammp-peer.xml"><code>draft/peer/draft-ammp-peer.xml</code></a>), which carries the optional peer-origin profile, the Peer Directory and the Fleet Roster. Both are rendered in <a href="https://github.com/proofpoint/amap-spec/tree/main/dist">dist/</a>. Where this page and the specification disagree, the specification wins. "§ Inbound" names a section of the core, and "companion, § The Peer Tree" a section of the companion. <a href="https://github.com/proofpoint/amap-spec/blob/main/IMPLEMENTING.md">IMPLEMENTING.md</a> describes ways to meet the requirements and is not normative. The older <code>spec/contract.md</code> and <code>spec/peer-origin.md</code> are frozen history, not the specification.</p>
 </div>
 
 <h2>Three actors, one invariant</h2>
@@ -99,11 +99,11 @@
   <text x="30" y="414" class="d-muted" font-size="13" fill="#5b6573">Every write is atomic (.tmp then rename). One connector writes outbound/ and one runtime drains it.</text>
   <text x="30" y="436" class="d-muted" font-size="13" fill="#5b6573">Runtime-private staging lives outside the mounted volume, where the agent cannot reach it.</text>
 </svg>
-<figcaption>The per-agent tree from § Volume Layout, with the peer tree from § The Peer Tree. Colour shows who writes.</figcaption>
+<figcaption>The per-agent tree from § Volume Layout, with the peer tree from companion, § The Peer Tree. Colour shows who writes.</figcaption>
 </figure>
 
 <h3>Two lanes, two trees</h3>
-<p>Mail and same-principal peer traffic arrive in separate trees: <code>inbound/</code> for mail, and <code>peer/</code> under the peer-origin profile. <strong>The tree a document is read from is the runtime's sole assertion of its origin class.</strong> A connector derives the class from the tree and never from any member of the document, and <code>kind</code> must equal the tree name (§ Volume Layout, tree rules; peer-origin §2). The two schemas cross-lock:</p>
+<p>Mail and same-principal peer traffic arrive in separate trees: <code>inbound/</code> for mail, and <code>peer/</code> under the peer-origin profile (companion draft). <strong>The tree a document is read from is the runtime's sole assertion of its origin class.</strong> A connector derives the class from the tree and never from any member of the document, and <code>kind</code> must equal the tree name (§ Volume Layout, tree rules; companion, § Origin Class Follows the Tree). The two schemas cross-lock:</p>
 <ul>
   <li>a <code>kind: "peer"</code> document found under <code>inbound/</code> fails the deliver-notice schema;</li>
   <li>a <code>kind: "deliver"</code> document found under <code>peer/</code> fails the peer-notice schema.</li>
@@ -111,7 +111,7 @@
 <p>Either way it is dropped. Write authority for each tree must be structurally enforced, never configuration the writer reads.</p>
 
 <h2>The documents</h2>
-<p>10 document types cross the seam. The rule for which are open and which are closed is <strong>direction, not taste</strong> (§ Versioning and Conformance, since v3.0.0):</p>
+<p>10 document types cross the seam. The rule for which are open and which are closed is <strong>direction, not taste</strong> (§ Versioning and Conformance):</p>
 <ul>
   <li>Runtime-authored documents are <strong>open</strong>. A consumer must ignore members it does not recognise, although emitting an undefined member is still a producer non-conformance.</li>
   <li>The agent-authored submit-request is <strong>closed</strong>, so an unrecognised member is a legible, per-request <code>rejected</code>, never a silent drop.</li>
@@ -121,11 +121,11 @@
   <thead><tr><th>Document</th><th>Where</th><th>Written by</th><th>Schema</th><th>Envelope</th></tr></thead>
   <tbody>
     <tr><td>Deliver-notice</td><td><code>inbound/notices/</code></td><td>Runtime</td><td><code>deliver-notice.schema.json</code></td><td>Open</td></tr>
-    <tr><td>Peer-notice</td><td><code>peer/notices/</code></td><td>Runtime</td><td><code>peer-notice.schema.json</code></td><td>Open</td></tr>
+    <tr><td>Peer-notice (companion)</td><td><code>peer/notices/</code></td><td>Runtime</td><td><code>peer-notice.schema.json</code></td><td>Open</td></tr>
     <tr><td>Inbound message (spooled body)</td><td><code>inbound/messages/</code></td><td>Runtime</td><td><code>inbound-message.schema.json</code></td><td>Open</td></tr>
     <tr><td>Result</td><td><code>outbound/results/</code></td><td>Runtime</td><td><code>result.schema.json</code></td><td>Open</td></tr>
-    <tr><td>Peer directory</td><td><code>directory.json</code></td><td>Runtime</td><td><code>directory.schema.json</code></td><td>Open</td></tr>
-    <tr><td>Fleet roster</td><td><code>roster.json</code>, where the deployment designates</td><td>Runtime</td><td><code>roster.schema.json</code></td><td>Open</td></tr>
+    <tr><td>Peer directory (companion)</td><td><code>directory.json</code></td><td>Runtime</td><td><code>directory.schema.json</code></td><td>Open</td></tr>
+    <tr><td>Fleet roster (companion)</td><td><code>roster.json</code>, where the deployment designates</td><td>Runtime</td><td><code>roster.schema.json</code></td><td>Open</td></tr>
     <tr><td>Submit-request</td><td><code>outbound/req-&lt;id&gt;.json</code></td><td>Connector</td><td><code>submit-request.schema.json</code></td><td><strong>Closed</strong>, at every level</td></tr>
     <tr><td>Binding record</td><td><code>identity.json</code> (volume root)</td><td>Runtime or provisioner</td><td><code>binding-record.schema.json</code></td><td><strong>Closed</strong>, as an anti-secret-leak lint</td></tr>
   </tbody>
@@ -138,12 +138,16 @@
 <ul>
   <li><strong>The agent's only outbound act is an inert request file.</strong> It carries no send capability; the runtime enforces policy before anything leaves (§ Submit Request).</li>
   <li><strong><code>draft.to</code> is required.</strong> Each recipient is one bare addr-spec. The runtime must evaluate recipient policy over <em>exactly</em> the recipient set it will transmit to, and must not transmit to any address the request does not name (§ Submit Request). It never adds or substitutes a recipient.</li>
-  <li><strong>Identity is the runtime's.</strong> The runtime derives the message identity and From/Reply-To. The agent does not choose its sending identity (§ Submit Request).</li>
-  <li><strong>Header discipline.</strong> No agent-authored string may introduce a header boundary. CR, LF and NUL are rejected or stripped before composition (§ Submit Request).</li>
-  <li><strong>Exactly one result per consumed request</strong>, with <code>outcome</code> ∈ {<code>accepted</code>, <code>queued_for_human</code>, <code>rejected</code>} (§ Result).
+  <li><strong>Identity is the runtime's.</strong> The runtime owns the agent's sending identity. Nothing in a submit-request chooses it (§ Architecture).</li>
+  <li><strong>The stamp.</strong> Every message the runtime hands to the provider carries exactly one <code>Agent-of</code>, naming the principal from the runtime's own configuration, and exactly one <code>AMMP-Mediated-By</code>, naming the runtime's domain. The DKIM signature covers both, and no copy the agent supplied reaches a recipient (§ The Stamp).</li>
+  <li><strong>Header discipline.</strong> No agent-authored string may introduce a header boundary. CR, LF and NUL are rejected or stripped in every agent-authored string composed into a header field, and the body goes only after the header section the runtime has terminated (§ Submit Request).</li>
+  <li><strong>Identifiers.</strong> A <code>req_id</code> or <code>notice_id</code> is at most 64 characters. A <code>req_id</code> is never reused for the life of the namespace's <code>outbound/</code> tree, even after a restore from an older copy (§ Volume Layout; § Submit Request).</li>
+  <li><strong>Exactly one result per consumed request</strong>, with <code>outcome</code> ∈ {<code>accepted</code>, <code>possibly_sent</code>, <code>queued_for_human</code>, <code>rejected</code>} (§ Result).
     <ul>
       <li>Any policy miss (allowlist, rate, DLP hold, halt) is <code>queued_for_human</code>: never a silent send, never a silent drop.</li>
       <li><code>accepted</code> means the provider accepted the message for relay, not that it was delivered.</li>
+      <li><code>possibly_sent</code> means the runtime handed the message to the provider, or began to, and cannot establish whether the provider accepted it. The runtime must not hand it over again, and the result carries the recipients and message id so a person can find out what happened.</li>
+      <li>An <code>accepted</code> or <code>possibly_sent</code> result for a stamped message carries <code>stamp</code>, with the <code>principal</code> and <code>runtime</code> the stamp named.</li>
       <li>A malformed request fails with <code>rejected</code>.</li>
       <li><code>reason_code</code> explains which path fired. It is an extensible vocabulary, and a consumer must never infer the outcome from it.</li>
     </ul>
@@ -165,34 +169,35 @@
 <h2>Versioning</h2>
 <p>Two axes, not one:</p>
 <ul>
-  <li><strong>The specification's own version</strong> (3.1.0 at <code>draft-rapp-ammp-00</code>) is SemVer for the document. The Internet-Draft's own revisions (-00, -01, …) are a third sequence, and its body does not carry the SemVer. Additive changes are MINOR, and a change that breaks an existing fixture is MAJOR.</li>
-  <li><strong>The wire <code>contract_version</code></strong> (currently <code>"2"</code>) is what goes in every document and what a consumer checks.</li>
+  <li><strong>Draft revisions</strong> (-00, -01, …) number the document. Before the IETF the contract had its own version, 1.0.0 to 3.1.0; the -00 corresponds to 3.1.0, and the draft's body no longer carries it.</li>
+  <li><strong>The wire <code>contract_version</code></strong> is what goes in every document and what a consumer checks: <code>"1"</code> in the -01 working draft. The -00 used <code>"2"</code>, so the two refuse each other's documents by version.</li>
 </ul>
 <p>Read <code>contract_version</code> <strong>before</strong> any schema validation, comparing majors as non-negative integers (§ Versioning and Conformance). An absent, lower or higher major is a <strong>version refusal</strong> that fails closed. It is a distinct, logged outcome, never folded into the malformed-document path. The refusal is asymmetric:</p>
 <ul>
-  <li><strong>Inbound:</strong> it is logged only.</li>
-  <li><strong>Outbound:</strong> a runtime refusing a submit-request answers with a <code>rejected</code> result and <code>reason_code: "unsupported_contract_version"</code>.</li>
+  <li><strong>Inbound:</strong> it stays on the connector's side, since there is no document to report it in.</li>
+  <li><strong>Outbound:</strong> a runtime may answer a version-refused submit-request with a <code>rejected</code> result and <code>reason_code: "unsupported_contract_version"</code>, and must when the request carries no <code>contract_version</code>.</li>
 </ul>
-<p>Because runtime-authored documents are open, adding an optional member to them is genuinely additive (MINOR). Adding any member to the submit-request is MAJOR.</p>
+<p>Because runtime-authored documents are open, adding an optional member to one needs no new wire major. Adding any member to the submit-request requires one.</p>
 
 <h2>Filesystem obligations</h2>
-<p>Many obligations are about the filesystem rather than the documents (§ Volume Layout):</p>
+<p>Many obligations are about the filesystem rather than the documents (§ Volume Layout). The specification states what each must achieve, not how:</p>
 <ul>
-  <li>atomic writes;</li>
-  <li>a commit sentinel: sidecar bytes are written before <code>req-&lt;id&gt;.json</code>;</li>
-  <li>ingest-by-copy: the runtime validates and composes only from a private snapshot;</li>
-  <li>write-side path discipline, three conjunctive requirements: pinned parent chains, no-follow while building, and an <code>O_EXCL</code> final component;</li>
-  <li>read-side open discipline: no symlink following, non-blocking opens, regular-file checks on the open descriptor, and bounded reads;</li>
-  <li>single writer and single drainer per namespace;</li>
+  <li>atomic writes: a <code>.tmp</code> sibling renamed into place, and readers ignore <code>*.tmp</code>;</li>
+  <li>a commit sentinel: sidecar bytes are written before <code>req-&lt;id&gt;.json</code>, whose presence is the only publish signal;</li>
+  <li>ingest by copy: the runtime checks and composes only from its private copy in staging;</li>
+  <li>on the write side, every write reaches the object the runtime resolved from the namespace root, following no symbolic link, and every file it creates is new;</li>
+  <li>on the read side, no symbolic link is followed, no special file is blocked on, only a regular file is read, and sizes are capped;</li>
+  <li>a single writer and a single drainer per namespace;</li>
   <li>connector tolerance of a read-only <code>inbound/</code> tree.</li>
 </ul>
+<p>How an implementation might meet them, with system calls and all, is in <a href="https://github.com/proofpoint/amap-spec/blob/main/IMPLEMENTING.md">IMPLEMENTING.md</a>, sections 2 to 4. That guide is not normative.</p>
 
 <h2>Conformance, and what a green gate does not prove</h2>
-<p>The specification's Conformance section defines two conformance classes, <strong>runtime</strong> and <strong>connector</strong>. The peer-origin profile adds a sub-class for each. <strong>Claiming either without the fixture run <em>and</em> the prescribed operational check for that class is not conformance.</strong></p>
+<p>The specification's Conformance section defines two conformance classes, <strong>runtime</strong> and <strong>connector</strong>. The peer-origin profile adds a sub-class for each, in the companion draft. <strong>Claiming either without the fixture run <em>and</em> the prescribed operational check for that class is not conformance.</strong></p>
 <p>Run the gate with the Python standard library only. It needs no network access and no counterpart:</p>
 <pre><code>python3 fixtures/validate.py
-# 121 fixtures checked, 0 unexpected.</code></pre>
-<p>Every <code>valid/</code> fixture must pass and every <code>invalid/</code> fixture must fail: 42 and 79 respectively. The schema is chosen by filename prefix, so a document you validate yourself needs its type chosen explicitly. The <a href="validator.html">in-browser validator</a> does that for you.</p>
+# 133 fixtures checked, 0 unexpected.</code></pre>
+<p>Every <code>valid/</code> fixture must pass and every <code>invalid/</code> fixture must fail: 47 and 86 respectively. The schema is chosen by filename prefix, so a document you validate yourself needs its type chosen explicitly. The <a href="validator.html">in-browser validator</a> does that for you.</p>
 <div class="callout caution">
   <p><strong>A green run does not prove the obligations a document validator cannot see.</strong> The NOT-CHECKED list in <code>fixtures/validate.py</code> is the authoritative inventory. It includes:</p>
   <ul>
@@ -225,13 +230,14 @@
     <p>The Codex connector. A supervisor wakes one dedicated Codex app-server thread for each validated mail or peer notice; the agent reads through local MCP servers and writes inert requests into the runtime's drop box, and the runtime still decides and sends. Codex app-server is experimental, and the repository lists the builds it was reviewed against. Its CI runs the specification's fixtures.</p>
   </div>
 </div>
+<p>These implement the posted -00, wire version <code>"2"</code>.</p>
 
 <h2>How changes are made today</h2>
 <p>These rules apply while the work lives in this repository. If the IETF takes it up, a working group will hold change control.</p>
 <ol class="steps">
   <li><strong>A capability change starts in the specification.</strong> It lands as the Internet-Draft's prose, <code>schemas/</code> and <code>fixtures/</code> in one change, before either side builds it. Neither a runtime nor a connector may invent a wire field locally.</li>
   <li><strong>The fixtures go in the same change.</strong> A field with no fixture is a field no implementer can prove they handle.</li>
-  <li><strong>Additive means MINOR; breaking an existing fixture means MAJOR,</strong> and a MAJOR is taken deliberately by both sides. A version mismatch fails closed.</li>
+  <li><strong>A break is taken deliberately by both sides.</strong> A change that breaks an existing fixture needs a new wire major only if a consumer of the current major would reject or misread whole documents. A version mismatch fails closed.</li>
   <li><strong>Some edits travel the other way.</strong> The standards editor edits the Internet-Draft directly, and those edits are canonical. A change in meaning then moves into the schemas and fixtures.</li>
 </ol>
 <p>Read <a href="https://github.com/proofpoint/amap-spec/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> and <a href="https://github.com/proofpoint/amap-spec/blob/main/WORKFLOWS.md">WORKFLOWS.md</a> before opening a pull request. Report security problems in the specification privately, as described in <a href="https://github.com/proofpoint/amap-spec/blob/main/SECURITY.md">SECURITY.md</a>.</p>

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/deliver-notice.schema.json",
+  "$id": "https://ammp-spec/schemas/deliver-notice.schema.json",
   "title": "deliver-notice",
   "description": "runtime -> connector: one notice per delivered message. AMMP, section \"Inbound: Deliver Notice and Inbound Message\". Runtime-authored: this document's envelope is OPEN (no additionalProperties:false) at every level per the tolerance rule of section \"Versioning\" — a consumer MUST ignore members it does not recognize; emitting an unrecognized member remains producer non-conformance.",
   "type": "object",
   "required": ["contract_version", "notice_id", "ts", "kind", "message"],
   "properties": {
-    "contract_version": { "const": "2" },
-    "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+    "contract_version": { "const": "1" },
+    "notice_id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "ts": { "type": "string", "minLength": 1 },
     "kind": { "const": "deliver" },
     "message": {

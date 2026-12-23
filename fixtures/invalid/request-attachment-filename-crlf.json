@@ -1,4 +1,4 @@
-{ "contract_version": "2", "req_id": "00000024",
+{ "contract_version": "1", "req_id": "00000024",
   "draft": { "to": ["a@b"], "subject": "s", "body_text": "b",
     "attachments": [
       { "filename": "report.pdf\r\nContent-Type: text/html", "media_type": "application/pdf",

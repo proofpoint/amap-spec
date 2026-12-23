@@ -1,0 +1,28 @@
+{
+  "description": "A correctly signed statement carried in AMAP-Peer-Statement, the field's name before this document: no AMMP-Peer-Statement field, so ordinary mail. The old name is not accepted.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <r_19gvw_qSlh8qcRam9wJQ@host-a.fleet.example>"
+          ],
+          [
+            "AMAP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoicl8xOWd2d19xU2xoOHFjUmFtOXdKUSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.bpyEXu6x2JoVmuuED04_SRqt5bJ7yZ95sIAMD6w8Al6HMgKbpmro6dADFzUNHHNf8KNxcXSvEcb2qDG_OtbRAQ"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "mail",
+        "cause": "no_statement"
+      }
+    }
+  ]
+}
