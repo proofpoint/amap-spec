@@ -129,8 +129,8 @@ text = "Matching a task_id, by itself, MUST NOT grant a message entry into that 
 id = "6f905975cfe8"
 section = "sec-10-1"
 class = "fixture"
-fixtures = ["invalid/notice-version-1.json"]
-note = "A notice of another major is refused; the fixture carries major 1."
+fixtures = ["invalid/notice-version-2.json"]
+note = "A notice of a higher major is refused; the fixture carries major 2, and this document defines 1."
 text = "A consumer that reads a higher major than it speaks MUST fail closed — refuse to process the artifact — and MUST NOT silently mis-parse it."
 
 [[sentence]]
@@ -261,7 +261,7 @@ text = "A consumer MUST tolerate a value it does not recognize, treating it as o
 id = "ef6332307067"
 section = "sec-10-2"
 class = "fixture"
-fixtures = ["invalid/request-version-absent.json", "invalid/notice-version-1.json"]
+fixtures = ["invalid/request-version-absent.json", "invalid/notice-version-2.json"]
 note = "Split in the -01 revision (step 03) from 715f9f1eca20, which also named the Peer Notice and the Fleet Roster; that half is in draft/peer/coverage.toml."
 text = "contract_version is REQUIRED on the Submit Request, the Deliver Notice, the Inbound Message and the Result."
 
@@ -654,7 +654,7 @@ text = "The file is OPTIONAL: nothing in this protocol requires a Runtime to wri
 id = "981d3850511d"
 section = "sec-10-1"
 class = "fixture"
-fixtures = ["invalid/notice-version-1.json", "invalid/request-version-absent.json"]
+fixtures = ["invalid/notice-version-2.json", "invalid/request-version-absent.json"]
 note = "Reworded for draft-rapp-ammp-01 (step 09) from \"MUST implement the version check by reading\"; the requirement is unchanged."
 text = "A consumer MUST check it before any schema validation, comparing majors as non-negative decimal integers."
 
@@ -674,12 +674,12 @@ note = "Reworded for draft-rapp-ammp-01 (step 09): \"MUST NOT emit an outbound c
 text = "MUST produce Submit Request documents valid against the submit-request schema ()."
 
 [[sentence]]
-id = "0c898320edc6"
+id = "0915eb2d7e40"
 section = "sec-10-3"
 class = "fixture"
-fixtures = ["valid/notice-unknown-member.json", "valid/notice-provenance-unrecognized-value.json", "valid/message-unknown-member.json", "valid/result-unknown-member.json", "invalid/notice-attachment-ref-index-mismatch.json", "invalid/notice-version-1.json"]
-note = "Reworded for draft-rapp-ammp-01 (step 09): the explanation of the two drop checks is in the drop rule and the Conformance Suite appendix."
-text = "MUST accept every valid notice-*, message-*, and result-* fixture, including those carrying unrecognized members or unrecognized advisory values, and MUST drop every invalid notice-* fixture under the rule of , except invalid/notice-version-1.json, which it MUST refuse by version instead ()."
+fixtures = ["valid/notice-unknown-member.json", "valid/notice-provenance-unrecognized-value.json", "valid/message-unknown-member.json", "valid/result-unknown-member.json", "invalid/notice-attachment-ref-index-mismatch.json", "invalid/notice-version-2.json"]
+note = "Reworded for draft-rapp-ammp-01 (step 09): the explanation of the two drop checks is in the drop rule and the Conformance Suite appendix. Re-keyed in step 21: the version fixture is now invalid/notice-version-2.json, which carries major 2, higher than this document's 1."
+text = "MUST accept every valid notice-*, message-*, and result-* fixture, including those carrying unrecognized members or unrecognized advisory values, and MUST drop every invalid notice-* fixture under the rule of , except invalid/notice-version-2.json, which it MUST refuse by version instead ()."
 
 [[sentence]]
 id = "f31f9fcdce6a"

@@ -33,7 +33,7 @@ the same way, as of the text the draft took in.
 
 The draft no longer carries the contract's own version number in its body:
 its revisions are draft revisions, and `-00` corresponds to contract 3.1.0.
-The wire `contract_version` is still `"2"`. The core's last appendix, "Changes since draft-rapp-ammp-00", and the
+The -01 resets the wire `contract_version` to `"1"`; the -00 used `"2"`. The core's last appendix, "Changes since draft-rapp-ammp-00", and the
 companion's, "Changes", list what changed since the last posted revision;
 both are removed before RFC publication. The history before the -00 is in the
 posted -00's "Historical Background" appendix, in the frozen

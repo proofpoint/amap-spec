@@ -59,7 +59,7 @@ language** — README's "What AMMP is not" says this normatively; keep it true.
 |---|---|
 | Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml` and the `amap-*` names are not renamed yet |
 | Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion, `draft/peer/draft-ammp-peer.xml`, now carrying the peer-origin profile, the Peer Directory and the Fleet Roster); neither is posted |
-| Wire `contract_version` | **`"2"`** — the draft's Versioning section says why it is not reset to `"1"` |
+| Wire `contract_version` | **`"1"`** in the working source, reset for the -01 (#25); the posted -00 and the implementations built on it use `"2"`, so each side refuses the other's documents by version |
 | `README.md` claims | **133 fixtures** — matches the gate |
 | Actual gate result | **133 fixtures (47 valid, 86 invalid), 0 unexpected**, then **137 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
 | Canonical prose | `draft/draft-amap.xml` (core) and `draft/peer/draft-ammp-peer.xml` (companion), hand-edited; `make -C draft` renders and gates both |
@@ -70,8 +70,8 @@ wire major. That history is in the frozen `spec/contract.md` §7, in the
 posted -00's "Historical Background" appendix, and in git; the working draft's
 last appendix, "Changes since draft-rapp-ammp-00", lists only what the -01
 changes. Revisions are draft revisions (-00, -01, ...). Do not collapse the
-two axes: a draft revision is not a wire version, and `"2"` is what goes on
-the wire and what a consumer version-checks.
+two axes: a draft revision is not a wire version, and `"1"` is what goes on
+the wire and what a consumer version-checks (the -00 used `"2"`).
 
 **The Internet-Draft XML is the canonical source (since 2026-09-24).**
 `draft/draft-amap.xml` is xml2rfc v3, hand-edited by the standards editor, and

@@ -122,7 +122,7 @@ Agent may address.</t>
         <name>draft/peer/examples/directory.json (illustrative — not a fixture)</name>
         <sourcecode type="json" name="directory.json"><![CDATA[
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "router": "runtime@fleet.example",
   "written_at": "2026-09-18T12:00:00Z",
   "delegate_to": [
@@ -1433,7 +1433,7 @@ sender's Namespace, but cannot know what the sender did with it.</t>
           <name>fixtures/valid/peer-exposure-true.json</name>
           <sourcecode type="json" name="peer-exposure-true.json"><![CDATA[
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "notice_id": "7b2a1c0d9e8f47a6b5c4d3e2f1a0b9c8",
   "ts": "2026-09-03T12:05:00Z",
   "kind": "peer",
@@ -1584,7 +1584,7 @@ Notice carry their own version member, <tt>v</tt>, instead.</t>
             <td align="left">
               <em>(the artifact itself is OPTIONAL — <xref target="sec-directory"/>)</em>; if present: <tt>router, written_at, delegate_to, mail_to</tt></td>
             <td align="left">
-              <tt>contract_version</tt> (if present, pinned to <tt>"2"</tt>)</td>
+              <tt>contract_version</tt> (if present, pinned to <tt>"1"</tt>)</td>
           </tr>
           <tr>
             <td align="left">
@@ -2013,7 +2013,7 @@ NOTE: '\' line wrapping per RFC 8792
   "required": ["contract_version", "notice_id", "ts", "kind", "messa\
     ge"],
   "properties": {
-    "contract_version": { "const": "2" },
+    "contract_version": { "const": "1" },
     "notice_id": { "type": "string", "minLength": 1, "maxLength": 64\
     , "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "ts": { "type": "string", "minLength": 1 },
@@ -2641,7 +2641,7 @@ NOTE: '\' line wrapping per RFC 8792
   ],
   "properties": {
     "contract_version": {
-      "const": "2"
+      "const": "1"
     },
     "router": {
       "type": "string",
@@ -2727,7 +2727,7 @@ NOTE: '\' line wrapping per RFC 8792
   ],
   "properties": {
     "contract_version": {
-      "const": "2"
+      "const": "1"
     },
     "router": {
       "type": "string",
@@ -2804,7 +2804,7 @@ $.kind: 'deliver' != const 'peer'
           <sourcecode type="json" name="peer-kind-deliver.json"><![CDATA[
 NOTE: '\' line wrapping per RFC 8792
 
-{ "contract_version": "2", "notice_id": "9f1c2b7e4d3a4f60b8e2c1d5a7f\
+{ "contract_version": "1", "notice_id": "9f1c2b7e4d3a4f60b8e2c1d5a7f\
     39e04", "ts": "2026-07-20T04:00:00Z", "kind": "deliver",
   "message": { "id": "9f1c2b7e4d3a4f60b8e2c1d5a7f39e04", "from": "pl\
     anner@fleet.example", "subject": "s", "preview": "p", "mailbox"\
@@ -2973,7 +2973,7 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
-              <tt>invalid/directory-version-1.json</tt></td>
+              <tt>invalid/directory-version-2.json</tt></td>
             <td align="left">
               <tt>directory.schema.json</tt></td>
           </tr>
@@ -3063,7 +3063,7 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
-              <tt>invalid/roster-version-1.json</tt></td>
+              <tt>invalid/roster-version-2.json</tt></td>
             <td align="left">
               <tt>roster.schema.json</tt></td>
           </tr>
@@ -3338,6 +3338,12 @@ and <tt>AMAP-Peer-Control</tt>. A field under an old name is not one of this
 profile's fields, so a message carrying only that is ordinary mail. IANA is
 asked to register both in the Permanent registry, where draft-rapp-ammp-00
 asked for the Provisional one (<xref target="sec-iana-headers"/>).</t>
+        </li>
+        <li>
+          <t><strong>Wire version.</strong> The Peer Notice, the Peer Directory
+and the Fleet Roster carry <tt>contract_version</tt> <tt>"1"</tt>, the wire
+version <xref target="AMMP"/> now defines; draft-rapp-ammp-00 used
+<tt>"2"</tt>.</t>
         </li>
         <li>
           <t><strong>Schema descriptions.</strong> The schemas

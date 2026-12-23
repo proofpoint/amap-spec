@@ -6,7 +6,7 @@
   "type": "object",
   "required": ["contract_version", "notice_id", "body_text"],
   "properties": {
-    "contract_version": { "const": "2" },
+    "contract_version": { "const": "1" },
     "notice_id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "body_text": { "type": "string" },
     "id": { "type": "string" },

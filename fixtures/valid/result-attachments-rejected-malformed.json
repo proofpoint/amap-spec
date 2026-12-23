@@ -1,5 +1,5 @@
 {
-  "contract_version": "2",
+  "contract_version": "1",
   "req_id": "00000010",
   "outcome": "rejected",
   "detail": "attachment index 1: sidecar sha256 mismatch (runtime-verified against the on-disk bytes; not schema-checked)",

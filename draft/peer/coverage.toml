@@ -1107,7 +1107,7 @@ text = "Whatever points an Agent at the roster, whether a Connector that surface
 id = "c71c1487ada2"
 section = "sec-peer-conformance"
 class = "fixture"
-fixtures = ["valid/directory-minimal.json", "invalid/directory-missing-mail-to.json", "invalid/directory-version-1.json"]
+fixtures = ["valid/directory-minimal.json", "invalid/directory-missing-mail-to.json", "invalid/directory-version-2.json"]
 note = "Restored 2026-09-24: this row was in the frozen spec/contract.md section 8 table and was lost when the draft was reconciled, because the prose check saw only RFC 2119 sentences and a table row carries none."
 text = "(the artifact itself is OPTIONAL — ); if present: router, written_at, delegate_to, mail_to"
 
@@ -1122,7 +1122,7 @@ text = "(the artifact itself is OPTIONAL — ); if present: contract_version, ro
 id = "886a1cb31145"
 section = "sec-peer-conformance"
 class = "fixture"
-fixtures = ["invalid/roster-version-1.json"]
+fixtures = ["invalid/roster-version-2.json"]
 note = "Split in the -01 revision (step 03) from the core's 715f9f1eca20; the core keeps the Submit Request, Deliver Notice, Inbound Message and Result."
 text = "contract_version is REQUIRED on the Peer Notice and the Fleet Roster."
 
