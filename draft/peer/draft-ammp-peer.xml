@@ -1883,7 +1883,7 @@ whether IANA should govern them.</t>
         </reference>
         <reference anchor="RFC9864" target="https://www.rfc-editor.org/info/rfc9864">
           <front>
-            <title>Fully-Specified Algorithms for JOSE and COSE</title>
+            <title>Fully-Specified Algorithms for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)</title>
             <author fullname="M. Jones" initials="M." surname="Jones"/>
             <author fullname="O. Steele" initials="O." surname="Steele"/>
             <date month="October" year="2025"/>
