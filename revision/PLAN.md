@@ -34,6 +34,7 @@ operator's decisions for it are D11 to D14 in `revision/DESIGN.md`.
 | 19 | The peer statement and Control Notice as compact JWS (#50) | 15 | operator | done |
 | 20 | Rename the `AMAP-Peer-*` header fields; Permanent registration (#26, #29) | 19 | auto | done |
 | 21 | Reset the wire version to `"1"` (#25) | 16, 17, 18, 19, 20 | auto | done |
+| 22 | The explainer site follows the -01 working draft | 21 | auto | todo |
 
 Status is `todo` or `done`. A step inserted later takes a letter suffix (`07a`) so
 existing numbers never move. Only the operator adds a row or changes a Merge value.
@@ -565,6 +566,39 @@ this one replaces. README, CLAUDE.md's version table, `draft/README.md` and
 files. The fixture counts in README and CLAUDE.md match the gate. The gate
 passes.
 
+## Step 22: The explainer site follows the -01 working draft
+
+**Goal.** The hand-written pages in `site/src/` no longer contradict the working
+draft, and say plainly what is in the -01 working source and not yet posted. No
+draft, schema or fixture changes, and no normative sentence changes, so the step
+has no ledger rows. `docs/` is regenerated, never hand-edited.
+
+- `attestation` becomes `stamp` (step 17): the glossary entry, `identity.html`,
+  and `ietf.html`, whose RATS row and open question say the name was settled.
+- `identity.html` no longer says the stamp "doesn't mark a message as
+  AI-authored". It describes `Agent-of` and `AMMP-Mediated-By` (D13, step 18),
+  signed by DKIM, and says per-agent proof is the documented next step.
+- The current wire version is `"1"` (D11) on `changelog.html`, `glossary.html`
+  and `implementers.html`, with a note that the posted -00 used `"2"`. The
+  history of earlier contract versions stays as written. `ietf.html`'s open
+  question about resetting it says it was decided.
+- `status.html`, `changelog.html` and `ietf.html` name the -01 work in progress:
+  the companion `draft-rapp-ammp-peer-00` (peer-origin profile, Peer Directory,
+  Fleet Roster), compact JWS for peer statements (step 19), the `AMMP-Peer-*`
+  header fields and Permanent registration (step 20), the 64-character
+  identifier limit (step 16) and the `possibly_sent` outcome (step 17).
+- `validator.html`'s prose agrees with the schemas it now runs.
+
+The site names only what is public (CLAUDE.md, "Posture"): no reviewer names, no
+other products, no host paths. Nothing about the -01 or the companion is
+described as posted, submitted or adopted. The deliberate "formerly AMAP" notes
+stay.
+
+**Acceptance.** No page in `site/src/` gives `"2"` as the current wire version or
+calls the Result's member `attestation`. `python3 site/build_site.py --check`
+reports that `docs/` matches `site/`, `node site/tools/test_validator.mjs`
+agrees, and the gate passes.
+
 ## At promotion to `main`
 
 Not a step. When the operator promotes `rev-01` to `main`, one PR, merged by the
@@ -578,4 +612,4 @@ operator, also:
 Sandboxes pick up a new mount at their next launch.
 
 Done for Stage 1 in #66. A later promotion needs only the merge. Stage 3 is
-promoted only once step 21 is done.
+promoted only once step 22 is done.
