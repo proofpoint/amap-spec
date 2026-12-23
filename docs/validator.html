@@ -29,8 +29,9 @@
 <p class="lede">Paste or load a JSON document and check it against the published AMMP schemas. Nothing you paste leaves your browser: the schemas are built into this page, and the check runs locally.</p>
 
 <div class="callout">
-  <p><strong>This validator gives the same verdict as the specification's own conformance gate,</strong> <code>fixtures/validate.py</code>. It checks the same schema rules and the same two extra checks that JSON Schema can't express: attachment indexes must match their position in the array, and every <code>content_ref</code> must point to its own notice. It reaches the same verdict, with the same error messages, on all 133 conformance fixtures.</p>
+  <p><strong>This validator gives the same verdict as the specification's own conformance gate,</strong> <code>fixtures/validate.py</code>. It checks the same schema rules and the same two extra checks that JSON Schema can't express: attachment indexes must match their position in the array, and every <code>content_ref</code> must point to its own notice. It reaches the same verdict as the gate on all 133 conformance fixtures.</p>
 </div>
+<p>The schemas are those of the -01 working draft, in preparation, which defines wire version <code>"1"</code>. A document written for the posted -00, which used <code>"2"</code>, fails here, as the version rule requires.</p>
 
 <h2>1. Choose the document type</h2>
 <p>The conformance gate picks a schema from the fixture's filename prefix. You can't do that with real files: on disk, a runtime names both a delivery notice and the spooled message behind it <code>notice-&lt;id&gt;.json</code>, from the same notice id. So choose the type explicitly.</p>
@@ -45,10 +46,11 @@
     <option value="identity-">Binding record (binding-record), identity.json</option>
     <option value="directory-">Peer directory (directory), directory.json</option>
     <option value="roster-">Fleet roster (roster), roster.json</option>
-    <option value="statement-">Signed peer statement (peer-statement), the AMMP-Peer-Statement header</option>
-    <option value="control-">Peer control notice (peer-control), runtime to runtime</option>
+    <option value="statement-">Peer statement (peer-statement), the payload of the JWS in an AMMP-Peer-Statement header field</option>
+    <option value="control-">Peer control notice (peer-control), the payload of the JWS in an AMMP-Peer-Control header field</option>
   </select>
 </p>
+<p>The peer documents are defined in the companion draft. For the two signed ones, paste the JSON payload of the compact JWS, not the header field. This page checks its shape. It does not verify a signature.</p>
 
 <h2>2. Paste or load the document</h2>
 <p>
@@ -72,7 +74,7 @@
     <li>Sidecar attachment files existing as declared, with <code>size_bytes</code> and <code>sha256</code> matching the real bytes.</li>
     <li>A <code>filename</code> is never treated as a path. <code>filename</code> and <code>media_type</code> are untrusted display strings, deliberately left unchecked beyond being non-empty.</li>
     <li>Write ordering and atomicity (sidecars before the request, write-then-rename), and runtime-private staging outside the shared volume.</li>
-    <li>Path discipline on write and read: no following symlinks, pinned parent directories, create-exclusive writes, bounded reads.</li>
+    <li>Path discipline on write and read: no symbolic link followed, no special file blocked on, a created file always new, bounded reads.</li>
     <li>Caps and allowlists: attachment types, sizes, quotas and recipients.</li>
     <li>Enforcement by absence: a quarantined message produces no notice at all.</li>
     <li>Connector tolerance of a read-only inbound tree, ingest-by-copy, and a single writer and a single drainer per namespace.</li>

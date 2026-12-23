@@ -56,13 +56,13 @@
 </figure>
 
 <div class="grid three">
-  <div class="card"><h3>Outside</h3><p>Email, over standard protocols. It sits outside the trust boundary. A production runtime would typically use IMAP and SMTP; the reference runtime is transport-free, the specification requires neither, and AMMP adds nothing to the wire between organisations.</p></div>
+  <div class="card"><h3>Outside</h3><p>Email, over standard protocols. It sits outside the trust boundary. A production runtime would typically use IMAP and SMTP; the reference runtime is transport-free, the specification requires neither. Apart from the runtime's stamp, two header fields saying an agent wrote the message, the core protocol defines nothing that leaves the runtime's host. Counterparties need no change.</p></div>
   <div class="card trust"><h3>Trusted runtime</h3><p>It holds the mail credentials and the sending identity, screens what reaches the agent, evaluates recipient policy, writes a result for every request, and keeps an audit log the agent cannot write.</p></div>
   <div class="card agent"><h3>Agent side</h3><p>The agent and its connector run in a sandbox, and the runtime mounts only that agent's namespace into it. The connector offers ordinary MCP tools, and the agent's only outbound act is to drop an inert request. A file drop carries no capability. The specification presumes the sandbox and does not define it: every property it states holds only as well as the sandbox holds.</p></div>
 </div>
 
 <div class="callout">
-  <p><span class="tag spec">Specified · § Architecture</span> "No security property may depend on the agent or connector behaving… A compromised agent or connector can at most write a well-formed request the runtime then refuses."</p>
+  <p><span class="tag spec">Specified · § Architecture</span> "No security property depends on the Agent — or on the Connector speaking for it — behaving correctly. … A compromised Agent or Connector can at most write a well-formed request that the Runtime then refuses."</p>
 </div>
 
 <h2>The seam: a per-agent filesystem tree</h2>
@@ -90,7 +90,7 @@
 <h2>Also specified</h2>
 <ul>
   <li><strong>Attachment dispositions.</strong> Each attachment is labelled <code>clean</code>, <code>stripped</code>, <code>quarantined</code> or <code>unscanned</code>. This is the runtime's assertion, not a scanner verdict, and bytes are published only for <code>clean</code>.</li>
-  <li><strong>Exactly one result</strong> for every request the runtime consumes: <code>accepted</code>, <code>queued_for_human</code> or <code>rejected</code>.</li>
+  <li><strong>Exactly one result</strong> for every request the runtime consumes: <code>accepted</code>, <code>possibly_sent</code>, <code>queued_for_human</code> or <code>rejected</code>.</li>
   <li><strong>Filesystem discipline:</strong> atomic writes, refusing to follow symlinks, rejecting path traversal, stripping header injection, and a single writer and single drainer.</li>
   <li><strong>Version refusal.</strong> A document with an unrecognised major version is refused, never guessed at. It fails closed.</li>
   <li><strong>Direction decides openness.</strong> Documents written by the runtime are open to extension. Documents written by the agent are closed, so an unrecognised field is rejected visibly.</li>
