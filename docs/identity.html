@@ -72,7 +72,7 @@
   <thead><tr><th>Signal</th><th>Proves</th><th>Does not prove</th></tr></thead>
   <tbody>
     <tr><td>SPF, DKIM, DMARC</td><td>The sending <em>domain</em></td><td>Which agent sent it, or that it may commit anyone</td></tr>
-    <tr><td>The stamp, DKIM-signed <span class="tag open">-01</span></td><td>That the message was released, by the signing domain, as one an agent wrote, and the principal's address it names</td><td>Which agent wrote it, or that the principal approved it</td></tr>
+    <tr><td>The stamp, DKIM-signed <span class="tag open">-01</span></td><td>That the signing domain released the message and applied the stamp's fields: that an agent wrote it, and the principal address they name</td><td>Which agent wrote it, or that the principal approved it</td></tr>
     <tr><td>AMMP signed peer statements (companion)</td><td>Which runtime vouched for which of its agents</td><td>That the agent is authorised to commit its organisation</td></tr>
     <tr><td>An agent identity layer <span class="tag open">open</span></td><td>Who the agent is, and on whose behalf it acts</td><td>Left to the ecosystem to define</td></tr>
   </tbody>

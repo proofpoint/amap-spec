@@ -117,11 +117,11 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
      9.1.  Normative References  . . . . . . . . . . . . . . . . . .  39
      9.2.  Informative References  . . . . . . . . . . . . . . . . .  41
    Appendix A.  Peer-Origin Profile Schemas  . . . . . . . . . . . .  41
-   Appendix B.  Peer-Directory Schema  . . . . . . . . . . . . . . .  54
+   Appendix B.  Peer-Directory Schema  . . . . . . . . . . . . . . .  55
    Appendix C.  Fleet-Roster Schema  . . . . . . . . . . . . . . . .  56
    Appendix D.  Golden Examples  . . . . . . . . . . . . . . . . . .  58
      D.1.  Invalid Peer Notice — a deliver-kind document under the
-           peer tree . . . . . . . . . . . . . . . . . . . . . . . .  58
+           peer tree . . . . . . . . . . . . . . . . . . . . . . . .  59
    Appendix E.  Conformance Suite  . . . . . . . . . . . . . . . . .  59
    Appendix F.  Changes  . . . . . . . . . . . . . . . . . . . . . .  63
    Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  65
@@ -2265,8 +2265,10 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
               <https://www.rfc-editor.org/info/rfc8259>.
 
    [RFC9864]  Jones, M. and O. Steele, "Fully-Specified Algorithms for
-              JOSE and COSE", RFC 9864, DOI 10.17487/RFC9864, October
-              2025, <https://www.rfc-editor.org/info/rfc9864>.
+              JSON Object Signing and Encryption (JOSE) and CBOR Object
+              Signing and Encryption (COSE)", RFC 9864,
+              DOI 10.17487/RFC9864, October 2025,
+              <https://www.rfc-editor.org/info/rfc9864>.
 
 9.2.  Informative References
 
@@ -2288,8 +2290,6 @@ Appendix A.  Peer-Origin Profile Schemas
    envelope is Runtime-authored and therefore open (Section 10.1 of
    [AMMP]).  A document with kind: "peer" found under inbound/notices/
    fails the deliver-notice schema (Appendix C of [AMMP]), and a
-   document with kind: "deliver" found under peer/notices/ fails this
-   one; both are dropped under the rule of Section 7.1 of [AMMP].
 
 
 
@@ -2297,6 +2297,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 41]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   document with kind: "deliver" found under peer/notices/ fails this
+   one; both are dropped under the rule of Section 7.1 of [AMMP].
 
    NOTE: '\' line wrapping per RFC 8792
 
@@ -2343,9 +2346,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        ed in a mail header it is encoded as <id@domain> and decoded aga\
        in before it enters any AMMP document.",
              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
-           },
-           "from": {
-             "type": "string", "minLength": 1,
 
 
 
@@ -2354,6 +2354,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 42]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+           },
+           "from": {
+             "type": "string", "minLength": 1,
              "description": "bare addr-spec, runtime-asserted from the \
        restricted write path or the verified cross-host statement, neve\
        r copied from sender text. The one `from` in the protocol a cons\
@@ -2399,9 +2402,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
              }
            },
            "sender_exposure": {
-             "type": "object",
-             "description": "runtime-asserted, never sender-settable (\
-       a submit-request carrying it is `rejected` by the closed envelop\
 
 
 
@@ -2410,6 +2410,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 43]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+             "type": "object",
+             "description": "runtime-asserted, never sender-settable (\
+       a submit-request carrying it is `rejected` by the closed envelop\
        e; cross-host it is taken only from the verified statement). Abs\
        ence means NOT ASSESSED, never `no exposure`. MUST NOT drive rou\
        ting or treatment.",
@@ -2455,9 +2458,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
                },
                "allOf": [
                  { "if": { "required": ["content_ref"] },
-                   "then": { "properties": { "disposition": { "const": \
-       "clean" } } } },
-                 { "if": { "required": ["sha256"] },
 
 
 
@@ -2466,6 +2466,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 44]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+                   "then": { "properties": { "disposition": { "const": \
+       "clean" } } } },
+                 { "if": { "required": ["sha256"] },
                    "then": { "properties": { "disposition": { "const": \
        "clean" } } } }
                ]
@@ -2511,9 +2514,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        gers (no fraction or exponent) and strings contain no unpaired s\
        urrogate (section \"The Statement\", checked at check 5(b) of se\
        ction \"Verification\"); the schema cannot express either, nor c\
-       alendar validity, interval order, the entropy of `id`, or any bi\
-       nding to the message: those are the verification steps of sectio\
-       n \"Verification\".",
 
 
 
@@ -2522,6 +2522,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 45]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+       alendar validity, interval order, the entropy of `id`, or any bi\
+       nding to the message: those are the verification steps of sectio\
+       n \"Verification\".",
      "type": "object",
      "additionalProperties": false,
      "required": [
@@ -2567,9 +2570,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        "from": {
          "type": "string",
          "minLength": 1,
-         "description": "bare addr-spec of the sending agent; its domai\
-       n MUST be one of the signing peer's configured domains.",
-         "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?\
 
 
 
@@ -2578,6 +2578,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 46]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+         "description": "bare addr-spec of the sending agent; its domai\
+       n MUST be one of the signing peer's configured domains.",
+         "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?\
        !\\n)$"
        },
        "to": {
@@ -2623,9 +2626,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
            ],
            "properties": {
              "sha256": {
-               "type": "string",
-               "pattern": "^[a-f0-9]{64}(?!\\n)$"
-             },
 
 
 
@@ -2634,6 +2634,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 47]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+               "type": "string",
+               "pattern": "^[a-f0-9]{64}(?!\\n)$"
+             },
              "size_bytes": {
                "type": "integer",
                "minimum": 0
@@ -2679,9 +2682,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
              "type": "string",
              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:\
        [0-9]{2}Z(?!\\n)$"
-           },
-           "window_end": {
-             "type": "string",
 
 
 
@@ -2690,6 +2690,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 48]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+           },
+           "window_end": {
+             "type": "string",
              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:\
        [0-9]{2}Z(?!\\n)$"
            },
@@ -2735,9 +2738,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        ceiver enforcing a sender age keeps the last value per (runtime\
        , from) and refuses an earlier one as inconsistent. Absence mean\
        s NOT ASSERTED, never 'new'.",
-         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9\
-       ]{2}Z(?!\\n)$"
-       }
 
 
 
@@ -2746,6 +2746,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 49]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9\
+       ]{2}Z(?!\\n)$"
+       }
      }
    }
 
@@ -2791,9 +2794,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        "outcome",
        "cause"
      ],
-     "properties": {
-       "v": {
-         "type": "integer",
 
 
 
@@ -2802,6 +2802,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 50]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+     "properties": {
+       "v": {
+         "type": "integer",
          "const": 1
        },
        "kind": {
@@ -2847,9 +2850,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
          ]
        },
        "cause": {
-         "description": "why, from the outcome table of section \"Outco\
-       mes\". `policy` is a deployment refusal (for example a first-sig\
-       ht quarantine), named further by policy_code.",
 
 
 
@@ -2858,6 +2858,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 51]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+         "description": "why, from the outcome table of section \"Outco\
+       mes\". `policy` is a deployment refusal (for example a first-sig\
+       ht quarantine), named further by policy_code.",
          "enum": [
            "statement_value",
            "key_domain",
@@ -2903,9 +2906,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
              "cause": {
                "const": "policy"
              }
-           },
-           "required": [
-             "cause"
 
 
 
@@ -2914,6 +2914,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 52]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+           },
+           "required": [
+             "cause"
            ]
          },
          "then": {
@@ -2959,9 +2962,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
          "then": {
            "properties": {
              "cause": {
-               "enum": [
-                 "duplicate",
-                 "misrouted"
 
 
 
@@ -2970,6 +2970,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 53]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+               "enum": [
+                 "duplicate",
+                 "misrouted"
                ]
              }
            }
@@ -3009,13 +3012,10 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
                  Figure 6: schemas/peer-control.schema.json
 
-Appendix B.  Peer-Directory Schema
 
-   _(Normative.)_ JSON Schema 2020-12 [JSON-SCHEMA-2020-12]; governs the
-   optional peer directory defined in Section 3, which a Runtime MAY
-   publish at <agent-id>/directory.json.  The document is Runtime-
-   authored and therefore open (Section 10.1 of [AMMP]), and it is
-   advisory: the schema pins its shape, never what it predicts.
+
+
+
 
 
 
@@ -3025,6 +3025,14 @@ Rapp & Adams              Expires 24 April 2027                [Page 54]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+Appendix B.  Peer-Directory Schema
+
+   _(Normative.)_ JSON Schema 2020-12 [JSON-SCHEMA-2020-12]; governs the
+   optional peer directory defined in Section 3, which a Runtime MAY
+   publish at <agent-id>/directory.json.  The document is Runtime-
+   authored and therefore open (Section 10.1 of [AMMP]), and it is
+   advisory: the schema pins its shape, never what it predicts.
 
    NOTE: '\' line wrapping per RFC 8792
 
@@ -3066,14 +3074,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        },
        "written_at": {
          "type": "string",
-         "minLength": 1,
-         "description": "RFC 3339, the publishing runtime's clock. The \
-       only staleness signal a consumer gets; an honest marker, not a f\
-       reshness guarantee.",
-         "pattern": "^[^\\u0000-\\u001f\\u007f]*(?!\\n)$"
-       },
-       "delegate_to": {
-         "type": "array",
 
 
 
@@ -3082,6 +3082,14 @@ Rapp & Adams              Expires 24 April 2027                [Page 55]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
+         "minLength": 1,
+         "description": "RFC 3339, the publishing runtime's clock. The \
+       only staleness signal a consumer gets; an honest marker, not a f\
+       reshness guarantee.",
+         "pattern": "^[^\\u0000-\\u001f\\u007f]*(?!\\n)$"
+       },
+       "delegate_to": {
+         "type": "array",
          "description": "sorted addresses this agent may task — the aut\
        horisation graph transposed for this instance. Always present; e\
        mpty when the lane is closed. Never this agent's own address, an\
@@ -3117,6 +3125,19 @@ Appendix C.  Fleet-Roster Schema
    whether a member exists says nothing about whether it may be
    addressed.
 
+
+
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 56]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    NOTE: '\' line wrapping per RFC 8792
 
    {
@@ -3130,14 +3151,6 @@ Appendix C.  Fleet-Roster Schema
        er. AMMP-PEER, section \"The Fleet Roster\". EXISTENCE IS NOT AU\
        THORISATION: a member's presence says the instance exists, neve\
        r that this agent may address it or that a submission to it wil\
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 56]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
-
        l be accepted; authorisation is evaluated by the runtime at subm\
        it time and only the result reports what happened. NOT A SOURCE \
        OF THE READER'S IDENTITY: the reader's own address may appear, a\
@@ -3173,6 +3186,14 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        reshness guarantee.",
          "pattern": "^[^\\u0000-\\u001f\\u007f]*(?!\\n)$"
        },
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 57]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
        "interval_s": {
          "type": "number",
          "minimum": 0,
@@ -3186,14 +3207,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        d by address. Always present; never written as empty when member\
        ship is unknown (the previous file is left to age instead). The \
        router is never a member.",
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 57]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
-
          "items": {
            "type": "object",
            "required": [
@@ -3229,6 +3242,14 @@ Appendix D.  Golden Examples
    _(Normative.)_ The document below is reproduced byte-verbatim from
    the conformance suite (Appendix E).
 
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 58]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
 D.1.  Invalid Peer Notice — a deliver-kind document under the peer tree
 
    Origin class comes from the tree a notice arrived in, never from a
@@ -3242,13 +3263,6 @@ D.1.  Invalid Peer Notice — a deliver-kind document under the peer tree
    The validator's own errors for this document:
 
    $.kind: 'deliver' != const 'peer'
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 58]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
 
    NOTE: '\' line wrapping per RFC 8792
 
@@ -3284,6 +3298,14 @@ Appendix E.  Conformance Suite
    |valid/peer-exposure-false.json          |peer-notice.schema.json   |
    +----------------------------------------+--------------------------+
    |valid/peer-exposure-true.json           |peer-notice.schema.json   |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 59]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    +----------------------------------------+--------------------------+
    |valid/peer-minimal.json                 |peer-notice.schema.json   |
    +----------------------------------------+--------------------------+
@@ -3298,14 +3320,6 @@ Appendix E.  Conformance Suite
    |valid/roster-empty.json                 |roster.schema.json        |
    +----------------------------------------+--------------------------+
    |valid/roster-unknown-member.json        |roster.schema.json        |
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 59]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
-
    +----------------------------------------+--------------------------+
    |valid/control-demoted-body-digest.json  |peer-control.schema.json  |
    +----------------------------------------+--------------------------+
@@ -3340,6 +3354,14 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    |ts.json                                 |                          |
    +----------------------------------------+--------------------------+
    |invalid/peer-from-crlf.json             |peer-notice.schema.json   |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 60]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    +----------------------------------------+--------------------------+
    |invalid/peer-from-display-name.json     |peer-notice.schema.json   |
    +----------------------------------------+--------------------------+
@@ -3354,14 +3376,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    |invalid/peer-notice-id-too-long.json    |peer-notice.schema.json   |
    +----------------------------------------+--------------------------+
    |invalid/peer-notice-id-trailing-        |peer-notice.schema.json   |
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 60]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
-
    |newline.json                            |                          |
    +----------------------------------------+--------------------------+
    |invalid/roster-display-name-address.json|roster.schema.json        |
@@ -3396,6 +3410,14 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    +----------------------------------------+--------------------------+
    |invalid/statement-exposure-unknown-     |peer-statement.schema.json|
    |member.json                             |                          |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 61]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    +----------------------------------------+--------------------------+
    |invalid/statement-from-display-name.json|peer-statement.schema.json|
    +----------------------------------------+--------------------------+
@@ -3410,14 +3432,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    +----------------------------------------+--------------------------+
    |invalid/statement-key-id.json           |peer-statement.schema.json|
    +----------------------------------------+--------------------------+
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 61]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
-
    |invalid/statement-missing-              |peer-statement.schema.json|
    |attachments.json                        |                          |
    +----------------------------------------+--------------------------+
@@ -3451,20 +3465,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       Section 5.6.7, each marked for rejection either at verification or
       at configuration, which are two separate gates;
 
-   *  mime/: 10 raw messages, and the candidate the selection rule of
-      Section 5.6.2 makes of each, reduced by a byte-exact splitter;
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -3473,6 +3473,9 @@ Rapp & Adams              Expires 24 April 2027                [Page 62]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   *  mime/: 10 raw messages, and the candidate the selection rule of
+      Section 5.6.2 makes of each, reduced by a byte-exact splitter;
 
    *  cases/: 137 sequences of candidates and events (a crash at each
       point of Section 5.6.5, recovery, loss of the store with and
@@ -3519,9 +3522,6 @@ Appendix F.  Changes
 
    This section is to be removed before publishing as an RFC.
 
-   _(Informative.)_
-
-
 
 
 
@@ -3529,6 +3529,8 @@ Rapp & Adams              Expires 24 April 2027                [Page 63]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   _(Informative.)_
 
    This is the first revision of this document, but not of its content.
    The peer-origin profile, the Peer Directory and the Fleet Roster,
@@ -3572,12 +3574,10 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       question on a standard signed envelope is answered; SPIFFE remains
       open.
 
-
-
-
-
-
-
+   *  *Header field names.* The two header fields are AMMP-Peer-
+      Statement and AMMP-Peer-Control, after the protocol's name; draft-
+      rapp-ammp-00 named them AMAP-Peer-Statement and AMAP-Peer-Control.
+      A field under an old name is not one of this profile's fields, so
 
 
 
@@ -3586,10 +3586,6 @@ Rapp & Adams              Expires 24 April 2027                [Page 64]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
-   *  *Header field names.* The two header fields are AMMP-Peer-
-      Statement and AMMP-Peer-Control, after the protocol's name; draft-
-      rapp-ammp-00 named them AMAP-Peer-Statement and AMAP-Peer-Control.
-      A field under an old name is not one of this profile's fields, so
       a message carrying only that is ordinary mail.  IANA is asked to
       register both in the Permanent registry, where draft-rapp-ammp-00
       asked for the Provisional one (Section 8.1).
@@ -3619,6 +3615,10 @@ Authors' Addresses
    J. Trent Adams
    Proofpoint, Inc.
    Email: tadams@proofpoint.com
+
+
+
+
 
 
 
