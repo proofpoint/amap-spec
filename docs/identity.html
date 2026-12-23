@@ -46,7 +46,7 @@
     <ul>
       <li>Sender verification any recipient can check without prior setup: "DKIM for agents".</li>
       <li>Proof of which agent sent a message, and for whom. The stamp's DKIM signature proves only the signing domain. The -01 working draft names the likely next step: a signed origin statement, in the form the companion uses for peer statements, with keys a recipient can discover in the DNS or at a well-known location. It is not specified.</li>
-      <li>Whether identity between runtimes should come from a workload-identity system such as SPIFFE, replacing the configured Ed25519 keys (<a href="https://github.com/proofpoint/amap-spec/issues/27">issue #27</a>). The companion draft already uses JWS for the statement itself.</li>
+      <li>Whether identity between runtimes should come from a workload-identity system such as SPIFFE, or from a defined-trust transport such as <a href="https://datatracker.ietf.org/doc/draft-nichols-iotops-defined-trust-transport/">DeftT</a>, replacing the configured Ed25519 keys (<a href="https://github.com/proofpoint/amap-spec/issues/27">issue #27</a>). The companion draft already uses JWS for the statement itself.</li>
       <li>Reputation models for agent senders, akin to those built on authentication signals such as DKIM.</li>
     </ul>
   </div>

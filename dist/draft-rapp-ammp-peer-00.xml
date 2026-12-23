@@ -65,9 +65,14 @@ not support the profile is unaffected by this document.</t>
         <name>Open Questions</name>
         <t><strong>Identity between Runtimes.</strong> This document signs
 traffic between hosts with Ed25519 keys configured per Runtime
-(<xref target="sec-peer-keys"/>). Whether a workload-identity system such as
-SPIFFE should replace the configured keys, and with them how keys are
-distributed and attested, is open. DKIM and
+(<xref target="sec-peer-keys"/>). Whether something should replace the
+configured keys, and with them how keys are distributed and attested, is
+open. One candidate is a workload-identity system such as SPIFFE. Another is a
+defined-trust transport such as DeftT <xref target="DEFTT"/>, in which every
+member holds a certificate chain to one trust anchor and a signed trust schema
+states which roles may publish what. A fleet of Runtimes under one operator is
+the kind of closed domain DeftT is built for, and its schema could express the
+graph of which peers may task an Agent. DKIM and
 ARC sign on behalf of a mail domain rather than a Runtime, so they neither
 bind a message to the issuing Runtime nor carry the statement's members.</t>
       </section>
@@ -1949,6 +1954,16 @@ whether IANA should govern them.</t>
       </references>
       <references anchor="sec-informative-references">
         <name>Informative References</name>
+        <reference anchor="DEFTT" target="https://datatracker.ietf.org/doc/draft-nichols-iotops-defined-trust-transport/">
+          <front>
+            <title>Defined-Trust Transport (DeftT) Protocol for Limited Domains</title>
+            <author initials="K." surname="Nichols"/>
+            <author initials="V." surname="Jacobson"/>
+            <author initials="R." surname="King"/>
+            <date year="2024" month="August" day="15"/>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-nichols-iotops-defined-trust-transport-07"/>
+        </reference>
         <reference anchor="RFC8037" target="https://www.rfc-editor.org/info/rfc8037">
           <front>
             <title>CFRG Elliptic Curve Diffie-Hellman (ECDH) and Signatures in JSON Object Signing and Encryption (JOSE)</title>
