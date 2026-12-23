@@ -186,7 +186,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       (Section 5.2).
 
    *  *Peer Statement* — the signed JSON object a sending Runtime
-      attaches, in an AMAP-Peer-Statement header field, to peer traffic
+      attaches, in an AMMP-Peer-Statement header field, to peer traffic
       it sends to another host (Section 5.6.1).
 
 3.  The Peer Directory
@@ -198,7 +198,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    {
      "contract_version": "2",
-     "router": "amap.router@fleet.example",
+     "router": "runtime@fleet.example",
      "written_at": "2026-09-18T12:00:00Z",
      "delegate_to": [
        "bravo@fleet.example",
@@ -829,11 +829,11 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *Delivery failure notices.* A Runtime that reports a terminal
    delivery failure to the sending Agent SHOULD do so as a deliver
    Notice in the sender's inbound/ tree, with message.from set to the
-   Runtime's own address (amap.router@<domain> or equivalent),
-   in_reply_to set to the peer message id, and a body authored by the
-   Runtime alone.  Such a notice MUST NOT be placed in peer/, and MUST
-   NOT quote or forward any text from the receiving Connector's outcome
-   file.
+   Runtime's own address (runtime@<domain> or equivalent), in_reply_to
+   set to the peer message id, and a body authored by the Runtime alone.
+   Such a notice MUST NOT be placed in peer/, and MUST NOT quote or
+   forward any text from the receiving Connector's outcome file.
+
 
 
 
@@ -931,7 +931,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    *The header field.*
 
-   AMAP-Peer-Statement: <header>.<payload>.<signature>
+   AMMP-Peer-Statement: <header>.<payload>.<signature>
 
    *  The field body is a JWS in the JWS Compact Serialization
       (Section 7.1 of [RFC7515]): three segments separated by ".", each
@@ -1018,7 +1018,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *The candidate.* The intake location (Section 5.6.10) MUST hold the
    following, in a layout this document does not prescribe:
 
-   *  *Field bodies.* The body of each AMAP-Peer-Statement, AMAP-Peer-
+   *  *Field bodies.* The body of each AMMP-Peer-Statement, AMMP-Peer-
       Control and Message-ID field, in message order.  The admitting
       component MAY unfold a field body or trim its surrounding
       whitespace, and MUST NOT otherwise alter it.  A field body over
@@ -1080,9 +1080,9 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    fails decides the outcome (Section 5.6.4).  Only a candidate that
    passes every check is eligible for peer/.
 
-   1.   *The field.* There is exactly one AMAP-Peer-Statement field;
+   1.   *The field.* There is exactly one AMMP-Peer-Statement field;
         with none, the message is not a peer candidate, and is ordinary
-        mail.  A message that also carries an AMAP-Peer-Control field is
+        mail.  A message that also carries an AMMP-Peer-Control field is
         dropped (Section 5.6.8).  The field body is ASCII and is not
         oversize.  With every SP, HTAB, CR and LF removed, it is three
         non-empty segments separated by ".", each unpadded base64url.
@@ -1191,15 +1191,15 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    |            | closed (Section 5.6.5); not yet        |             |
    |            | disposed of.                           |             |
    +------------+----------------------------------------+-------------+
-   | mail, no   | No AMAP-Peer-Statement field.          | none        |
+   | mail, no   | No AMMP-Peer-Statement field.          | none        |
    | statement  |                                        |             |
    +------------+----------------------------------------+-------------+
    | mail,      | A failure of check 1 (other than       | SHOULD, for |
    | demoted    | the both-fields drop below), 3,        | 5(b) and 6  |
    |            | 4, 5, 6, 7, 8, 9, 10 or 11.            | to 11       |
    +------------+----------------------------------------+-------------+
-   | drop: both | An AMAP-Peer-Statement and an          | none        |
-   | fields     | AMAP-Peer-Control field in one         |             |
+   | drop: both | An AMMP-Peer-Statement and an          | none        |
+   | fields     | AMMP-Peer-Control field in one         |             |
    |            | message (Section 5.6.8).               |             |
    +------------+----------------------------------------+-------------+
    | drop:      | Check 2 (a known statement) or         | SHOULD, for |
@@ -1488,8 +1488,8 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 5.6.7.  Keys
 
    *Configuration.* The operator configures, at every receiver, each
-   peer Runtime's domain set, its Runtime address (amap.router@<domain>
-   or equivalent), and its key set.  Trust anchors are configured, not
+   peer Runtime's domain set, its Runtime address (runtime@<domain> or
+   equivalent), and its key set.  Trust anchors are configured, not
    discovered: there is no DNS publication, directory or certificate
    chain.  A receiver MUST refuse to load a configuration in which:
 
@@ -1586,7 +1586,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    with the members v, kind ("control"), id, from, to, ts, about,
    outcome, cause, and policy_code (with cause policy).
 
-   *Form.* A Control Notice is carried in an AMAP-Peer-Control header
+   *Form.* A Control Notice is carried in an AMMP-Peer-Control header
    field, as a JWS in the form of Section 5.6.2, signed with the same
    per-Runtime key.  Its kind makes it impossible to read as a peer
    statement, and the reverse.  It carries no free text: the cause
@@ -1627,7 +1627,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
    *Receiving one.* A Runtime applies checks 1 to 5 of Section 5.6.3,
-   with AMAP-Peer-Control and the control schema in place of the
+   with AMMP-Peer-Control and the control schema in place of the
    statement's.  It then requires all of these: from is the Runtime
    address of the peer that owns the key; to is its own Runtime address;
    ts is fresh (Section 5.6.5); the notice's pair (Runtime, id) is new;
@@ -1768,7 +1768,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        "preview": "A customer mail this morning asks whether",
        "mailbox": "peer",
        "sender_exposure": {
-         "asserted_by": "amap.router@fleet.example",
+         "asserted_by": "runtime@fleet.example",
          "external_mail_delivered": true,
          "window_start": "2026-09-02T12:05:00Z",
          "window_end": "2026-09-03T12:05:00Z",
@@ -1964,7 +1964,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    |                  | attachments; the    |                          |
    |                  | payload of a JWS in |                          |
-   |                  | exactly one AMAP-   |                          |
+   |                  | exactly one AMMP-   |                          |
    |                  | Peer-Statement      |                          |
    |                  | field               |                          |
    |                  | (Section 5.6.2)     |                          |
@@ -1975,7 +1975,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    |                  | ts, about, outcome, |                          |
    |                  | cause; the payload  |                          |
    |                  | of a JWS in exactly |                          |
-   |                  | one AMAP-Peer-      |                          |
+   |                  | one AMMP-Peer-      |                          |
    |                  | Control field       |                          |
    |                  | (Section 5.6.2)     |                          |
    +------------------+---------------------+--------------------------+
@@ -2143,20 +2143,20 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    The peer-origin profile (Section 5) defines two header fields carried
    in mail between Runtimes.  IANA is requested to register them in the
-   "Provisional Message Header Field Names" registry, following the
+   "Permanent Message Header Field Names" registry, following the
    procedure of [RFC3864]:
 
-    +=====================+==========+=============+==================+
-    | Header Field Name   | Protocol | Status      | Reference        |
-    +=====================+==========+=============+==================+
-    | AMAP-Peer-Statement | mail     | provisional | Section 5.6.2 of |
-    |                     |          |             | this document    |
-    +---------------------+----------+-------------+------------------+
-    | AMAP-Peer-Control   | mail     | provisional | Section 5.6.8 of |
-    |                     |          |             | this document    |
-    +---------------------+----------+-------------+------------------+
+     +=====================+==========+==========+==================+
+     | Header Field Name   | Protocol | Status   | Reference        |
+     +=====================+==========+==========+==================+
+     | AMMP-Peer-Statement | mail     | standard | Section 5.6.2 of |
+     |                     |          |          | this document    |
+     +---------------------+----------+----------+------------------+
+     | AMMP-Peer-Control   | mail     | standard | Section 5.6.8 of |
+     |                     |          |          | this document    |
+     +---------------------+----------+----------+------------------+
 
-                    Table 4: Header field registrations
+                   Table 4: Header field registrations
 
    Change controller: IETF.
 
@@ -2302,7 +2302,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/peer-notice.schema.json",
+     "$id": "https://ammp-spec/schemas/peer-notice.schema.json",
      "title": "peer-notice",
      "description": "runtime -> connector: one notice per peer message \
        placed in <agent-id>/peer/notices/. AMMP-PEER, section \"The Pee\
@@ -2479,7 +2479,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
                  Figure 4: schemas/peer-notice.schema.json
 
    Between hosts, a peer message travels as mail carrying a signed Peer
-   Statement in one AMAP-Peer-Statement header field (Section 5.6).  The
+   Statement in one AMMP-Peer-Statement header field (Section 5.6).  The
    receiving Runtime verifies the statement's bytes before parsing them,
    then validates them against the schema below, which is closed at
    every level: these are signed bytes another Runtime acts on, not a
@@ -2491,13 +2491,13 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/peer-statement.schema.json",
+     "$id": "https://ammp-spec/schemas/peer-statement.schema.json",
      "title": "peer-statement",
      "description": "runtime -> runtime: the signed statement that carr\
        ies a peer message between hosts. AMMP-PEER, section \"Peer Traf\
        fic Between Hosts\". The sending runtime signs the statement's e\
        xact UTF-8 bytes as the payload of a compact JWS with alg Ed2551\
-       9, carried in one AMAP-Peer-Statement header field (section \"Ca\
+       9, carried in one AMMP-Peer-Statement header field (section \"Ca\
        rriage, and the Candidate the Verifier Sees\"); the receiving ru\
        ntime verifies the signature before parsing the payload, then va\
        lidates it against this schema. The signing key is named by the \
@@ -2753,7 +2753,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    A receiving Runtime reports what it did with a statement it did not
    place (refused, dropped or demoted) to the configured sending Runtime
-   in a signed Control Notice, carried in one AMAP-Peer-Control header
+   in a signed Control Notice, carried in one AMMP-Peer-Control header
    field with the same grammar and key (Section 5.6.8).  Its kind is
    "control", so neither document validates as the other; it is closed
    and carries no free text.
@@ -2762,14 +2762,14 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/peer-control.schema.json",
+     "$id": "https://ammp-spec/schemas/peer-control.schema.json",
      "title": "peer-control",
      "description": "runtime -> runtime: the signed control notice a re\
        ceiving runtime sends to a configured sending runtime about wha\
        t it did with an authenticated peer statement that it did not pl\
        ace (refused, dropped, or demoted). AMMP-PEER, section \"Contro\
-       l Notices\". Carried as the payload of a compact JWS in an AMAP-\
-       Peer-Control header field, in the same form as AMAP-Peer-Stateme\
+       l Notices\". Carried as the payload of a compact JWS in an AMMP-\
+       Peer-Control header field, in the same form as AMMP-Peer-Stateme\
        nt, signed with the same per-runtime key; `kind` is \"control\"\
        , so a control notice never validates as a peer statement and i\
        s never placed for an agent. CLOSED at every level, and it carri\
@@ -3030,7 +3030,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/directory.schema.json",
+     "$id": "https://ammp-spec/schemas/directory.schema.json",
      "title": "directory",
      "description": "runtime -> connector: the router's most recent wor\
        d about which peers this agent may address, published per instan\
@@ -3121,7 +3121,7 @@ Appendix C.  Fleet-Roster Schema
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/roster.schema.json",
+     "$id": "https://ammp-spec/schemas/roster.schema.json",
      "title": "roster",
      "description": "runtime -> every agent: the fleet roster, the runt\
        ime's most recent word about which instances it has admitted, wr\
@@ -3474,7 +3474,7 @@ Rapp & Adams              Expires 24 April 2027                [Page 62]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
-   *  cases/: 135 sequences of candidates and events (a crash at each
+   *  cases/: 137 sequences of candidates and events (a crash at each
       point of Section 5.6.5, recovery, loss of the store with and
       without H, an operator bound, clock and window changes, and edge
       and key changes), each step with the outcome, cause, published
@@ -3572,9 +3572,9 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       question on a standard signed envelope is answered; SPIFFE remains
       open.
 
-   *  *Schema descriptions.* The schemas (Appendix A, Appendix B,
-      Appendix C) cite this document's sections as this document's,
-      where they had cited [AMMP] for sections that moved here.
+
+
+
 
 
 
@@ -3585,6 +3585,18 @@ Rapp & Adams              Expires 24 April 2027                [Page 64]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   *  *Header field names.* The two header fields are AMMP-Peer-
+      Statement and AMMP-Peer-Control, after the protocol's name; draft-
+      rapp-ammp-00 named them AMAP-Peer-Statement and AMAP-Peer-Control.
+      A field under an old name is not one of this profile's fields, so
+      a message carrying only that is ordinary mail.  IANA is asked to
+      register both in the Permanent registry, where draft-rapp-ammp-00
+      asked for the Provisional one (Section 8.1).
+
+   *  *Schema descriptions.* The schemas (Appendix A, Appendix B,
+      Appendix C) cite this document's sections as this document's,
+      where they had cited [AMMP] for sections that moved here.
 
    *  *References.* RFC 3864 is normative, since IANA Considerations
       follows its procedure; JSON Schema 2020-12 is cited as in [AMMP];
@@ -3603,18 +3615,6 @@ Authors' Addresses
    J. Trent Adams
    Proofpoint, Inc.
    Email: tadams@proofpoint.com
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

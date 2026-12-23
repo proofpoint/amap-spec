@@ -13,7 +13,7 @@
             " <Cc7ZeJ_FepgI9NShTaYpAg@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiQ2M3WmVKX0ZlcGdJOU5TaFRhWXBBZyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.x-BElph61qOy7NPAPXTVl8z_bdIlVr7UztCfnRKjGkFjyIUsYQ8r0i8dHh2U1QNzlwJr3wgZXd5H32uBbj3dAA"
           ]
         ],
@@ -50,7 +50,7 @@
             " <Cc7ZeJ_FepgI9NShTaYpAg@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiQ2M3WmVKX0ZlcGdJOU5TaFRhWXBBZyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.x-BElph61qOy7NPAPXTVl8z_bdIlVr7UztCfnRKjGkFjyIUsYQ8r0i8dHh2U1QNzlwJr3wgZXd5H32uBbj3dAA"
           ]
         ],
@@ -76,7 +76,7 @@
             "control": {
               "outcome": "demoted",
               "cause": "ts_window",
-              "to": "amap.router@host-a.fleet.example",
+              "to": "runtime@host-a.fleet.example",
               "about": "Cc7ZeJ_FepgI9NShTaYpAg"
             }
           }
@@ -92,7 +92,7 @@
             " <7OgYHGVoCjpA5N_dwkt8rA@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiN09nWUhHVm9DanBBNU5fZHdrdDhyQSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjE1OjAxWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.MXqlnFjDpcT9bg-IHXjB5c9V-dQ_HcJCK6Gf8J119ujMbsDaHJcHG6VWEoGCN62T89LQAl26LC2dV5lrcp7JDQ"
           ]
         ],
@@ -108,7 +108,7 @@
         "control": {
           "outcome": "demoted",
           "cause": "ts_window",
-          "to": "amap.router@host-a.fleet.example",
+          "to": "runtime@host-a.fleet.example",
           "about": "7OgYHGVoCjpA5N_dwkt8rA"
         }
       }
@@ -122,7 +122,7 @@
             " <mSAV9eAT_j6z3-xQ4BGSMw@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoibVNBVjllQVRfajZ6My14UTRCR1NNdyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjI1OjAxWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.zQcAqQaPIYuzJGMQrjNhJazBpr1GMoxGW7nzwjATjUc4k8BXjE1ScsvGapn5_UcGgFjY-zUP4jetjXdMKrXLDw"
           ]
         ],

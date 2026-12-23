@@ -10,11 +10,11 @@
             " <9EBcK9bCsVCr2aE-pbqbTQ@host-c.fleet.example>"
           ],
           [
-            "AMAP-Peer-Control",
-            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoiY29udHJvbCIsImlkIjoiOUVCY0s5YkNzVkNyMmFFLXBicWJUUSIsImZyb20iOiJhbWFwLnJvdXRlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRvIjoiYW1hcC5yb3V0ZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MTA6MDVaIiwiYWJvdXQiOiI0ZjBjOWEyZTdiMWQ0YzgzYTZlNWYyYjlkMGMxN2U0OCIsIm91dGNvbWUiOiJyZWZ1c2VkIiwiY2F1c2UiOiJub19lZGdlIn0.HQEOOEd3rPQZVuveuHtw77r1VEbzWecrKztwV7_l8vvbVrABtLe747aQ45nojLby7zbvKZndt_K8msErqvhcDQ"
+            "AMMP-Peer-Control",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoiY29udHJvbCIsImlkIjoiOUVCY0s5YkNzVkNyMmFFLXBicWJUUSIsImZyb20iOiJydW50aW1lQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjEwOjA1WiIsImFib3V0IjoiNGYwYzlhMmU3YjFkNGM4M2E2ZTVmMmI5ZDBjMTdlNDgiLCJvdXRjb21lIjoicmVmdXNlZCIsImNhdXNlIjoibm9fZWRnZSJ9.Rh5_XB-LKnCxS_o-obacUwgCotr5EXCQ77agb-oAKRjKGLUeu2je5FVCqkoVkajMfECktcnGVAvDv8Hwe7PJCA"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiUXRwRG1aTDZFT25zZEtXdkFsRF9DdyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.6PdZSpv00EpM4oRxjmFbrMHq0Nf7DuRcx13zOwM1tiylN8Myxcle0Ps3TlknnTro3C-ODsgco6Nlc_XoC3X6BA"
           ]
         ],

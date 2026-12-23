@@ -9,7 +9,7 @@
             " <tvvRUKMtCFLDYJmQyIFmKA@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoidHZ2UlVLTXRDRkxEWUptUXlJRm1LQSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJlOGVjMjgxMzlhZTUwM2M3ZGY3NmY0Y2JlYWQ1OTI4YzY5NDg3MjNkNjkxODZhZDU0ZjQ0ZTRjYjIzMjEwYTAwIiwiYXR0YWNobWVudHMiOltdfQ.4dX4cZ2527Im1IJmoo_ka2G0fWThKAszp6K3Mr87GMLqckMHbim9T-LFhFsrktHEsMVmEOk1SZ_zILlwkG8hAQ"
           ]
         ],
@@ -25,7 +25,7 @@
         "control": {
           "outcome": "demoted",
           "cause": "body_charset",
-          "to": "amap.router@host-a.fleet.example",
+          "to": "runtime@host-a.fleet.example",
           "about": "tvvRUKMtCFLDYJmQyIFmKA"
         }
       }

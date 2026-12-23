@@ -2620,7 +2620,7 @@ Appendix A.  Submit-Request Schema
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/submit-request.schema.json",
+     "$id": "https://ammp-spec/schemas/submit-request.schema.json",
      "title": "submit-request",
      "description": "agent -> runtime: an inert outbound request. AMMP\
        , section \"Outbound: Submit Request\". Agent-authored: this doc\
@@ -2735,7 +2735,7 @@ Appendix B.  Result Schema
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/result.schema.json",
+     "$id": "https://ammp-spec/schemas/result.schema.json",
      "title": "result",
      "description": "runtime -> agent: verdict for a submit-request. AM\
 
@@ -2824,7 +2824,7 @@ Appendix C.  Deliver-Notice Schema
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/deliver-notice.schema.json",
+     "$id": "https://ammp-spec/schemas/deliver-notice.schema.json",
      "title": "deliver-notice",
      "description": "runtime -> connector: one notice per delivered mes\
        sage. AMMP, section \"Inbound: Deliver Notice and Inbound Messag\
@@ -2943,7 +2943,7 @@ Appendix D.  Inbound-Message Schema
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/inbound-message.schema.json",
+     "$id": "https://ammp-spec/schemas/inbound-message.schema.json",
      "title": "inbound-message",
      "description": "runtime -> connector: the full delivered message (\
        incl. body_text), spooled at inbound/messages/notice-<id>.json, \
@@ -3030,7 +3030,7 @@ Internet-Draft                    AMMP                      October 2026
 
    {
      "$schema": "https://json-schema.org/draft/2020-12/schema",
-     "$id": "https://amap-spec/schemas/binding-record.schema.json",
+     "$id": "https://ammp-spec/schemas/binding-record.schema.json",
      "title": "binding-record",
      "description": "runtime/provisioner -> volume root: identity.json\
        , the mailbox<->volume binding record. AMMP, section \"Binding R\
@@ -3443,7 +3443,8 @@ Internet-Draft                    AMMP                      October 2026
    *  *Definitions and examples.* Section 2 defines every timestamp as
       an [RFC3339] date-time, and the fixtures follow it.  Sections 5 to
       7 show conformance fixtures instead of hand-written examples, so
-      the suite checks every example.
+      the suite checks every example.  Each schema's $id begins
+      https://ammp-spec/schemas/, after the protocol's name.
 
    *  *Three gaps closed.* The -00 did not say how an attached message
       with its own attachments is published (Section 7.2), that Agent-
@@ -3464,7 +3465,6 @@ Internet-Draft                    AMMP                      October 2026
       -  In the Result, stamp replaces attestation, which IETF readers
          take to mean remote attestation, and possibly_sent reports a
          send the Runtime cannot confirm (Section 6.1).
-
 
 
 

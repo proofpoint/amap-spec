@@ -13,7 +13,7 @@
             " <bwPJy_mXy_qhj8SGMkGKyQ@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiYndQSnlfbVh5X3FoajhTR01rR0t5USIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.yLgrYNzi-w8Jj_-hWT9FM8MIZ2SUAD2P13_9mOo80gybZQZ2FGLG1UxapxOYjR6bK1YNDC35wBGdfruDM4V5Cg"
           ]
         ],
@@ -49,7 +49,7 @@
             " <bwPJy_mXy_qhj8SGMkGKyQ@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiYndQSnlfbVh5X3FoajhTR01rR0t5USIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.yLgrYNzi-w8Jj_-hWT9FM8MIZ2SUAD2P13_9mOo80gybZQZ2FGLG1UxapxOYjR6bK1YNDC35wBGdfruDM4V5Cg"
           ]
         ],
@@ -75,7 +75,7 @@
             "control": {
               "outcome": "demoted",
               "cause": "ts_window",
-              "to": "amap.router@host-a.fleet.example",
+              "to": "runtime@host-a.fleet.example",
               "about": "bwPJy_mXy_qhj8SGMkGKyQ"
             }
           }
@@ -91,7 +91,7 @@
             " <dhso-Eigjs1twvI6ROfEgw@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiZGhzby1FaWdqczF0d3ZJNlJPZkVndyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjE1OjAxWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.eI4FaPrZditZoJRwB0zY_Ry_qNBaCRw8JHiJPgeSd_qiSK5poJ87lh1JgLp5yIiH6DSlRVl5psyDRWVLgwdWCg"
           ]
         ],

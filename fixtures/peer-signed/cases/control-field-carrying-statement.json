@@ -1,5 +1,5 @@
 {
-  "description": "A peer statement carried in AMAP-Peer-Control: it fails the control schema and is dropped.",
+  "description": "A peer statement carried in AMMP-Peer-Control: it fails the control schema and is dropped.",
   "receiver": "receiver-host-a.json",
   "steps": [
     {
@@ -10,7 +10,7 @@
             " <34kKZOuxYlzH_lqITpq-bA@host-c.fleet.example>"
           ],
           [
-            "AMAP-Peer-Control",
+            "AMMP-Peer-Control",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiMzRrS1pPdXhZbHpIX2xxSVRwcS1iQSIsImZyb20iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ._9WEVe7UIZvXWhuKdBZw6D7IxYLRUboTWehuppWaqMoeVG25RNZkVL-7HSl-_wD_NSDjcPUJ6o5LMpdJ3n-qAQ"
           ]
         ],

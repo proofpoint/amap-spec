@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/directory.schema.json",
+  "$id": "https://ammp-spec/schemas/directory.schema.json",
   "title": "directory",
   "description": "runtime -> connector: the router's most recent word about which peers this agent may address, published per instance at <agent-id>/directory.json. AMMP-PEER, section \"The Peer Directory\". ADVISORY, NEVER AUTHORITATIVE: an address's presence is not a prediction that a submit to it will be accepted, nor its absence a prediction of refusal — authorisation is evaluated by the runtime at submit time and only the result (AMMP, section \"Outbound: Result\") reports what happened. A runtime MUST NOT read this file back as authorisation; enforcement stays the runtime's own graph check on every message. The file MAY be absent. Runtime-authored: envelope is OPEN at every level per the tolerance rule of AMMP, section \"Versioning\" — a consumer MUST ignore members it does not recognize; emitting an unrecognized member remains producer non-conformance.",
   "type": "object",

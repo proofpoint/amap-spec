@@ -9,7 +9,7 @@
             " <AAAAAAAAAAAAAAAAAAAAAA@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiYUxVZ2JDeXc1VW9RSWJxaFBKNFIwdyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.pcGxM4EUUHgh8MfA2BVcsbK1da0hC8DRhQfK6jVAHhIyTNcujf7d7Z7qmOPfDhG8khDjgQa__ZrxiBbScNMfDQ"
           ]
         ],
@@ -25,7 +25,7 @@
         "control": {
           "outcome": "demoted",
           "cause": "message_id",
-          "to": "amap.router@host-a.fleet.example",
+          "to": "runtime@host-a.fleet.example",
           "about": "aLUgbCyw5UoQIbqhPJ4R0w"
         }
       }

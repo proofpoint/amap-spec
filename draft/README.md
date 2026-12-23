@@ -1,4 +1,4 @@
-# draft/ — the Internet-Drafts, the canonical source of AMAP's prose
+# draft/ — the Internet-Drafts, the canonical source of AMMP's prose
 
 ## 0. Layout
 
@@ -16,7 +16,7 @@ tools/                  the build and gate machinery; nothing here is content
 
 ## 1. What this is
 
-`draft-amap.xml` is the canonical normative prose of AMAP (since 2026-09-24),
+`draft-amap.xml` is the canonical normative prose of AMMP (since 2026-09-24),
 and `peer/draft-ammp-peer.xml`, the companion, is the canonical prose of the
 peer-origin profile, the Peer Directory and the Fleet Roster. Together with `schemas/` and `fixtures/`, they *are* the
 contract. They are not
@@ -199,9 +199,9 @@ Settled:
   Protocol (renamed from AMAP, the Agent Mailbox Access Protocol, on
   2026-10-18, before first submission; the `draft-<author>-<topic>` form is the
   editor's, 2026-09-27). Confirm it against datatracker before submission —
-  both earlier names collided with existing work. The repository, the source
-  file `draft-amap.xml`, and the `AMAP-Peer-*` header fields keep their names
-  for now.
+  both earlier names collided with existing work. The repository and the
+  source file `draft-amap.xml` keep their names for now; the header fields of
+  the peer-origin profile are `AMMP-Peer-*` from draft-rapp-ammp-peer-00.
 - **The date is pinned literally** (not derived from git) and must be bumped
   by hand when the content changes meaningfully — an Internet-Draft's date is
   a meaningful, deliberate signal, not a build artifact.

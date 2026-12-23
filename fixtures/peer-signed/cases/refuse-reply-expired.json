@@ -9,7 +9,7 @@
             " <nFxIzAcnJSw2MWZN3LnHJw@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoibkZ4SXpBY25KU3cyTVdaTjNMbkhKdyIsImZyb20iOiJyZXZpZXdlckBob3N0LWEuZmxlZXQuZXhhbXBsZSIsInRvIjoiYnVpbGRlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNTowMDowMFoiLCJzdWJqZWN0IjoiUmU6IHgiLCJib2R5X3NoYTI1NiI6ImJhOTYyMGFmOTJjZDczM2RmY2YxNjY3YmUxZTMxNGNiMzc2MjhmZjViZDhmZWNiMjE4MDM3OGYxMmU4ZDY3MDUiLCJhdHRhY2htZW50cyI6W10sImluX3JlcGx5X3RvIjoiUlhod2FYSmxaRkpsWTI5eVpEQXdNREF6In0.5raVxPD5FFq6eJ6qyyu5ZeqztharNJoqA2fjxDoVxdmCDoP_Ux0VELSBZ_RJ4LtIw2OVgrQoBVeCuAsSbf7xAw"
           ]
         ],
@@ -25,7 +25,7 @@
         "control": {
           "outcome": "refused",
           "cause": "unresolved_reply",
-          "to": "amap.router@host-a.fleet.example",
+          "to": "runtime@host-a.fleet.example",
           "about": "nFxIzAcnJSw2MWZN3LnHJw"
         }
       }

@@ -55,7 +55,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ed25519_ref  # noqa: E402
 
-STATEMENT, CONTROL, MSGID = "amap-peer-statement", "amap-peer-control", "message-id"
+STATEMENT, CONTROL, MSGID = "ammp-peer-statement", "ammp-peer-control", "message-id"
 MAX_FIELD_OCTETS = 12288
 MAX_STATEMENT_BYTES = 8192
 MAX_HEADER_BYTES = 256
@@ -590,8 +590,8 @@ def mime_candidate(raw: bytes) -> dict:
         else:
             atts.append(decoded)
     fields = []
-    wanted = {"message-id": "Message-ID", "amap-peer-statement": "AMAP-Peer-Statement",
-              "amap-peer-control": "AMAP-Peer-Control"}
+    wanted = {"message-id": "Message-ID", "ammp-peer-statement": "AMMP-Peer-Statement",
+              "ammp-peer-control": "AMMP-Peer-Control"}
     for raw_name, v in top.items():                  # one pass, in MESSAGE order (§5.2)
         name = wanted.get(raw_name.lower())
         if name is None:

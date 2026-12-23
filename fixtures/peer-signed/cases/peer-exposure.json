@@ -9,8 +9,8 @@
             " <O5bblz86DDrlXNiQM7YuYA@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiTzViYmx6ODZERHJsWE5pUU03WXVZQSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdLCJzZW5kZXJfZXhwb3N1cmUiOnsiYXNzZXJ0ZWRfYnkiOiJhbWFwLnJvdXRlckBob3N0LWEuZmxlZXQuZXhhbXBsZSIsImV4dGVybmFsX21haWxfZGVsaXZlcmVkIjp0cnVlLCJ3aW5kb3dfc3RhcnQiOiIyMDI2LTEwLTA4VDE1OjAwOjAwWiIsIndpbmRvd19lbmQiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsImxhc3RfZXh0ZXJuYWxfZGVsaXZlcnlfdHMiOiIyMDI2LTEwLTA5VDA5OjEyOjAwWiJ9fQ.4jV1YIWoGwfnt0DkBJR3Y_igzz8x46AWUqVe09mAuERuW6pfmQQnHdKoshth_hTo7zw5HWF_34LYE6du6yoWBQ"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiTzViYmx6ODZERHJsWE5pUU03WXVZQSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdLCJzZW5kZXJfZXhwb3N1cmUiOnsiYXNzZXJ0ZWRfYnkiOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwiZXh0ZXJuYWxfbWFpbF9kZWxpdmVyZWQiOnRydWUsIndpbmRvd19zdGFydCI6IjIwMjYtMTAtMDhUMTU6MDA6MDBaIiwid2luZG93X2VuZCI6IjIwMjYtMTAtMDlUMTU6MDA6MDBaIiwibGFzdF9leHRlcm5hbF9kZWxpdmVyeV90cyI6IjIwMjYtMTAtMDlUMDk6MTI6MDBaIn19.uvfPiAVPnZiT4aT3F1bjSgL9phoJL9Y6fPnEU3MM9rW704UD0Z1CMT19OvI-lfXaMU9uU8Pjg7ZFB4833nb1CA"
           ]
         ],
         "body": {
@@ -28,7 +28,7 @@
           "body_text": "Please run the conformance suite on main and report the result.\n",
           "attachments": [],
           "sender_exposure": {
-            "asserted_by": "amap.router@host-a.fleet.example",
+            "asserted_by": "runtime@host-a.fleet.example",
             "external_mail_delivered": true,
             "window_start": "2026-10-08T15:00:00Z",
             "window_end": "2026-10-09T15:00:00Z",

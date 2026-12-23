@@ -5,7 +5,7 @@
 
 A case is a sequence of steps run against a fresh receiver (receiver.json
 unless the case names receiver-host-a.json). A step is either a candidate (as
-§5.2 pins it: the field bodies of the AMAP-Peer-Statement, AMAP-Peer-Control
+§5.2 pins it: the field bodies of the AMMP-Peer-Statement, AMMP-Peer-Control
 and Message-ID fields, the selected body leaf's transfer-decoded octets and
 charset label, and every other leaf's transfer-decoded octets, in order) or
 an event (recover, lose_store, set_bound, set_windows, set_edges, set_key,
@@ -104,7 +104,7 @@ def field(kid, payload, header=None, sign_key=None) -> str:
 
 
 def cand(st, *, raw=None, sign_key=None, header=None, body=None, charset="utf-8",
-         atts=(), mid=None, extra=(), name="AMAP-Peer-Statement"):
+         atts=(), mid=None, extra=(), name="AMMP-Peer-Statement"):
     """A candidate for statement `st`. `raw` replaces the signed bytes;
     `header` the field body (False: no field); `body` the body octets
     (None: BODY; False: no body leaf)."""
@@ -137,7 +137,7 @@ def peer(st, text=BODY):
     return {"outcome": "peer", "publish": pub(st, text)}
 
 
-def ctl(outcome, cause, st, runtime="amap.router@host-a.fleet.example", code=None):
+def ctl(outcome, cause, st, runtime="runtime@host-a.fleet.example", code=None):
     c = {"outcome": {"mail": "demoted", "drop": "dropped", "refuse": "refused"}[outcome],
          "cause": cause, "to": runtime, "about": st["id"]}
     if code:
@@ -168,7 +168,7 @@ def case(name, description, steps, receiver=None, patch=None, config_error=None)
     CASES.append((name, doc))
 
 
-def rec(st, outcome, cause, runtime="amap.router@host-a.fleet.example", code=None):
+def rec(st, outcome, cause, runtime="runtime@host-a.fleet.example", code=None):
     """What recovery reports for a record it finishes as a refusal or drop."""
     return {"id": st["id"], **ctl(outcome, cause, st, runtime=runtime, code=code)}
 
@@ -191,11 +191,11 @@ def build():
     st = stmt(from_=f"planner@{A2}", key_id="test3")
     c = cand(st)
     hv = c["fields"][1][1]
-    c["fields"][1] = ["amap-peer-statement", hv[:40] + "\r\n " + hv[40:90] + "\r\n\t" + hv[90:]]
+    c["fields"][1] = ["ammp-peer-statement", hv[:40] + "\r\n " + hv[40:90] + "\r\n\t" + hv[90:]]
     one("peer-folded-header",
         "A second peer (host-b, test3). Lower-case field name; the field body folded with CRLF+SP and "
         "CRLF+HTAB inside a base64url run. All whitespace is removed before decoding.", c, peer(st))
-    st = stmt(sender_exposure={"asserted_by": "amap.router@host-a.fleet.example",
+    st = stmt(sender_exposure={"asserted_by": "runtime@host-a.fleet.example",
                                "external_mail_delivered": True, "window_start": "2026-10-08T15:00:00Z",
                                "window_end": "2026-10-09T15:00:00Z",
                                "last_external_delivery_ts": "2026-10-09T09:12:00Z"})
@@ -231,7 +231,7 @@ def build():
         cand(st), ctl("refuse", "unresolved_reply", st))
     st = stmt(from_=f"reviewer@{A2}", key_id="test3", in_reply_to=ISSUED, subject="Re: x")
     one("refuse-reply-wrong-remote-host", "An agent on host-b, signed by host-b, presents host-a's id.",
-        cand(st), ctl("refuse", "unresolved_reply", st, runtime="amap.router@host-b.fleet.example"))
+        cand(st), ctl("refuse", "unresolved_reply", st, runtime="runtime@host-b.fleet.example"))
     st = stmt(from_=REVIEWER_A, in_reply_to="RXhwaXJlZFJlY29yZDAwMDAz", subject="Re: x")
     one("refuse-reply-expired", "The right participants, but the record's reply window ended at 15:00.",
         cand(st), ctl("refuse", "unresolved_reply", st))
@@ -243,7 +243,7 @@ def build():
         cand(st), ctl("refuse", "unresolved_reply", st))
     st = stmt(from_=f"planner@{A2}", key_id="test3", to=REVIEWER_C)
     one("refuse-no-edge", "A verified fresh task with no edge planner@host-b -> reviewer@host-c.",
-        cand(st), ctl("refuse", "no_edge", st, runtime="amap.router@host-b.fleet.example"))
+        cand(st), ctl("refuse", "no_edge", st, runtime="runtime@host-b.fleet.example"))
 
     # ----------------------------------------- optional deployment policy (§5.9)
     pol = {"min_sender_age_s": 86400}
@@ -265,7 +265,7 @@ def build():
     c["fields"].append(c["fields"][1])
     one("mail-two-headers", "Two identical statement fields: a failure.", c, pre("mail", "header_count"))
     c = cand(st)
-    c["fields"].append(["AMAP-Peer-Statement", {"invalid": "non_ascii"}])
+    c["fields"].append(["AMMP-Peer-Statement", {"invalid": "non_ascii"}])
     one("mail-two-headers-one-invalid", "A valid statement field plus a second one the admitting "
         "component could not carry as ASCII text, so it carried an explicit invalid marker. The marker "
         "keeps the field's multiplicity: two fields is a failure, and the valid one is never selected.",
@@ -334,7 +334,7 @@ def build():
     st = stmt(sender_since="2026-10-09T15:00:01Z")
     one("mail-statement-sender-since-after-ts", "sender_since is later than ts.", cand(st),
         ctl("mail", "statement_value", st))
-    ex = {"asserted_by": "amap.router@host-a.fleet.example", "external_mail_delivered": False,
+    ex = {"asserted_by": "runtime@host-a.fleet.example", "external_mail_delivered": False,
           "window_start": "2026-10-08T15:00:00Z", "window_end": "2026-10-09T15:00:00Z"}
     st = stmt(sender_exposure=dict(ex, last_external_delivery_ts="2026-10-09T09:00:00Z"))
     one("mail-exposure-last-with-false", "last_external_delivery_ts with external_mail_delivered false.",
@@ -348,8 +348,8 @@ def build():
         cand(st), ctl("mail", "statement_value", st))
     st = stmt(key_id="test3")
     one("mail-key-domain", "test3 is host-b's key; `from` is in host-a's domain.", cand(st),
-        ctl("mail", "key_domain", st, runtime="amap.router@host-b.fleet.example"))
-    st = stmt(sender_exposure=dict(ex, asserted_by="amap.router@host-b.fleet.example"))
+        ctl("mail", "key_domain", st, runtime="runtime@host-b.fleet.example"))
+    st = stmt(sender_exposure=dict(ex, asserted_by="runtime@host-b.fleet.example"))
     one("mail-exposure-signer", "asserted_by names host-b's runtime; host-a signed.", cand(st),
         ctl("mail", "exposure_signer", st))
     st = stmt(sender_exposure=dict(ex, asserted_by="someone@host-a.fleet.example"))
@@ -605,7 +605,7 @@ def build():
           {"now": "2026-10-09T16:06:00Z", "candidate": c, "expect": ctl("mail", "ts_window", st)}])
 
     # ------------------------------------------ sequences: dispositions
-    RB = "amap.router@host-b.fleet.example"
+    RB = "runtime@host-b.fleet.example"
     st = stmt(from_=f"planner@{A2}", key_id="test3", to=REVIEWER_C)
     c = cand(st)
     case("seq-crash-after-reserve-no-edge", "A verified task with NO edge crashes after "
@@ -688,9 +688,9 @@ def build():
          patch=pol)
 
     # ------------------------------------------ configuration refusals (§5.7)
-    HA = {"name": "host-a", "runtime": "amap.router@host-a.fleet.example", "domains": [A],
+    HA = {"name": "host-a", "runtime": "runtime@host-a.fleet.example", "domains": [A],
           "keys": [{"key_id": "test1", "public_key": PUB["test1"]}, {"key_id": "test2", "public_key": PUB["test2"]}]}
-    HB = {"name": "host-b", "runtime": "amap.router@host-b.fleet.example", "domains": [A2],
+    HB = {"name": "host-b", "runtime": "runtime@host-b.fleet.example", "domains": [A2],
           "keys": [{"key_id": "test3", "public_key": PUB["test3"]}]}
     case("config-duplicate-key-id-across-peers", "key_id test1 configured for two different peers: "
          "the receiver selects by kid alone, so uniqueness is across ALL peers, and the configuration is "
@@ -720,7 +720,7 @@ def build():
 
     def cstmt(**kw):
         c = {"_kid": "test3", "v": 1, "kind": "control", "id": nid(),
-             "from": "amap.router@host-c.fleet.example", "to": "amap.router@host-a.fleet.example",
+             "from": "runtime@host-c.fleet.example", "to": "runtime@host-a.fleet.example",
              "ts": "2026-10-09T15:10:05Z", "about": about, "outcome": "refused", "cause": "no_edge"}
         c.update(kw)
         return c
@@ -728,7 +728,7 @@ def build():
     def ccand(c, **kw):
         hv = kw.get("header") or field(c["_kid"], sbytes(c), kw.get("jws_header"), kw.get("sign_key"))
         return {"fields": [["Message-ID", f" <{c['id']}@host-c.fleet.example>"],
-                           [kw.get("name", "AMAP-Peer-Control"), hv]],
+                           [kw.get("name", "AMMP-Peer-Control"), hv]],
                 "body": None, "attachments": []}
 
     c = cstmt()
@@ -778,22 +778,22 @@ def build():
     one("control-about-other-host", "`about` names a message this runtime issued to host-b; host-c "
         "may not report on it.", ccand(c), pre("drop", "unknown_about"), receiver=RA)
     c = cstmt()
-    one("control-in-statement-field", "A control notice carried in AMAP-Peer-Statement: it fails the "
+    one("control-in-statement-field", "A control notice carried in AMMP-Peer-Statement: it fails the "
         "peer-statement schema (kind) and is treated as a failed statement, without a control notice "
-        "in return, so control traffic cannot loop.", ccand(c, name="AMAP-Peer-Statement"),
+        "in return, so control traffic cannot loop.", ccand(c, name="AMMP-Peer-Statement"),
         pre("mail", "statement_schema"), receiver=RA)
     st = stmt(from_="builder@host-c.fleet.example", to=PLANNER, key_id="test3")
     sb = sbytes(st)
-    one("control-field-carrying-statement", "A peer statement carried in AMAP-Peer-Control: it fails "
+    one("control-field-carrying-statement", "A peer statement carried in AMMP-Peer-Control: it fails "
         "the control schema and is dropped.",
         {"fields": [["Message-ID", f" <{st['id']}@host-c.fleet.example>"],
-                    ["AMAP-Peer-Control", field("test3", sb)]],
+                    ["AMMP-Peer-Control", field("test3", sb)]],
          "body": None, "attachments": []},
         pre("drop", "statement_schema"), receiver=RA)
     c = cstmt()
     cc = ccand(c)
     st = stmt()
-    cc["fields"].append(["AMAP-Peer-Statement", cand(st)["fields"][1][1]])
+    cc["fields"].append(["AMMP-Peer-Statement", cand(st)["fields"][1][1]])
     one("control-and-statement-together", "A message carrying both fields is neither: dropped.",
         cc, pre("drop", "header_count"), receiver=RA)
     # Added after every other case, so that no earlier case's minted id moves.
@@ -897,6 +897,19 @@ def build():
         "the same check 1, and is dropped.",
         ccand(c, jws_header=b'{"alg":"EdDSA","kid":"test3"}'), pre("drop", "header_encoding"), receiver=RA)
 
+    # The field names before draft-rapp-ammp-peer-00. Built from parts, so that
+    # the old names occur only in these two cases.
+    old = "AMAP" + "-Peer-"
+    st = stmt()
+    one("mail-old-statement-field", "A correctly signed statement carried in " + old + "Statement, the "
+        "field's name before this document: no AMMP-Peer-Statement field, so ordinary mail. The old "
+        "name is not accepted.", cand(st, name=old + "Statement"), pre("mail", "no_statement"))
+    c = cstmt()
+    one("mail-old-control-field", "A correctly signed Control Notice carried in " + old + "Control, the "
+        "field's name before this document: neither field of this profile is present, so ordinary "
+        "mail. The old name is not accepted.", ccand(c, name=old + "Control"),
+        pre("mail", "no_statement"), receiver=RA)
+
 
 MIME = []
 
@@ -911,8 +924,8 @@ def build_mime():
     hv = field("test1", sb).strip()
     folded = hv[:60] + "\r\n " + hv[60:]
     head = (f"From: {PLANNER}\r\nTo: {BUILDER}\r\nSubject: Run the conformance suite\r\n"
-            f"Message-ID: <{st['id']}@{A}>\r\nAMAP-Peer-Statement: {folded}\r\nMIME-Version: 1.0\r\n")
-    fields = [["Message-ID", f"<{st['id']}@{A}>"], ["AMAP-Peer-Statement", folded]]
+            f"Message-ID: <{st['id']}@{A}>\r\nAMMP-Peer-Statement: {folded}\r\nMIME-Version: 1.0\r\n")
+    fields = [["Message-ID", f"<{st['id']}@{A}>"], ["AMMP-Peer-Statement", folded]]
     log64 = b64(LOG)
 
     mime("single-text-plain-qp", "A single text/plain part, quoted-printable, CRLF line breaks. The "
@@ -988,26 +1001,26 @@ def build_mime():
          qp, {"fields": fields, "body": {"charset": "utf-8", "octets_b64": b64(BODY.encode())},
               "attachments": [{"octets_b64": b64(csv)}]})
     two = (f"From: {PLANNER}\r\nTo: {BUILDER}\r\nSubject: Run the conformance suite\r\n"
-           f"Message-ID: <{st['id']}@{A}>\r\nAMAP-Peer-Statement: {folded}\r\n").encode() \
-        + b"AMAP-Peer-Statement: eyJhbGciOiJFZDI1NTE5In0.\xc3\xa9.AAAA\r\n" \
+           f"Message-ID: <{st['id']}@{A}>\r\nAMMP-Peer-Statement: {folded}\r\n").encode() \
+        + b"AMMP-Peer-Statement: eyJhbGciOiJFZDI1NTE5In0.\xc3\xa9.AAAA\r\n" \
         + ("MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
            + b64(BODY.encode()) + "\r\n").encode()
     inter = (f"From: {PLANNER}\r\nTo: {BUILDER}\r\nSubject: Run the conformance suite\r\n"
-             f"AMAP-Peer-Statement: {folded}\r\nMessage-ID: <{st['id']}@{A}>\r\n").encode() \
-        + b"AMAP-Peer-Statement: eyJhbGciOiJFZDI1NTE5In0.\xc3\xa9.AAAA\r\n" \
+             f"AMMP-Peer-Statement: {folded}\r\nMessage-ID: <{st['id']}@{A}>\r\n").encode() \
+        + b"AMMP-Peer-Statement: eyJhbGciOiJFZDI1NTE5In0.\xc3\xa9.AAAA\r\n" \
         + ("MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
            + b64(BODY.encode()) + "\r\n").encode()
     mime("interleaved-fields-message-order", "The fields arrive as Statement, "
          "Message-ID, invalid Statement. The candidate keeps MESSAGE order, one traversal of the "
          "header, never grouped by name, with the invalid marker in its own position.",
-         inter, {"fields": [["AMAP-Peer-Statement", folded], ["Message-ID", f"<{st['id']}@{A}>"],
-                            ["AMAP-Peer-Statement", {"invalid": "non_ascii"}]],
+         inter, {"fields": [["AMMP-Peer-Statement", folded], ["Message-ID", f"<{st['id']}@{A}>"],
+                            ["AMMP-Peer-Statement", {"invalid": "non_ascii"}]],
                  "body": {"charset": "utf-8", "octets_b64": b64(BODY.encode())}, "attachments": []})
-    mime("second-statement-field-non-ascii", "A second AMAP-Peer-Statement field whose body is "
+    mime("second-statement-field-non-ascii", "A second AMMP-Peer-Statement field whose body is "
          "not ASCII. The admitting component MUST NOT drop it (that would leave one valid field): it "
          "carries an explicit invalid marker in the field's position, so the verifier still counts two "
          "fields and fails the candidate.",
-         two, {"fields": fields + [["AMAP-Peer-Statement", {"invalid": "non_ascii"}]],
+         two, {"fields": fields + [["AMMP-Peer-Statement", {"invalid": "non_ascii"}]],
                "body": {"charset": "utf-8", "octets_b64": b64(BODY.encode())}, "attachments": []})
 
 
@@ -1022,16 +1035,16 @@ def build_mime_late():
     sp = [pad // folds + (1 if i < pad % folds else 0) for i in range(folds)]
     folded = chunks[0] + "".join("\r\n" + " " * sp[i] + chunks[i + 1] for i in range(folds))
     assert len(folded) == raw_len and len(folded) - 2 * folds <= 12288 < len(folded)
-    assert max(len(line) for line in folded.split("\r\n")) + len("AMAP-Peer-Statement: ") <= 998
+    assert max(len(line) for line in folded.split("\r\n")) + len("AMMP-Peer-Statement: ") <= 998
     raw = (f"From: {PLANNER}\r\nTo: {BUILDER}\r\nSubject: Run the conformance suite\r\n"
-           f"Message-ID: <{st['id']}@{A}>\r\nAMAP-Peer-Statement: {folded}\r\nMIME-Version: 1.0\r\n"
+           f"Message-ID: <{st['id']}@{A}>\r\nAMMP-Peer-Statement: {folded}\r\nMIME-Version: 1.0\r\n"
            "Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
            + b64(BODY.encode()) + "\r\n").encode()
     mime("oversize-counted-raw", f"A statement field body of {raw_len} octets as transmitted, folded "
          f"{folds} times, so {raw_len - 2 * folds} octets once unfolded. §5.2's 12288-octet limit "
          "applies to the field body as transmitted, before unfolding or trimming: it is carried as an "
          "oversize marker (and fails check 1, mail, header_size), never unfolded and carried as text.",
-         raw, {"fields": [["Message-ID", f"<{st['id']}@{A}>"], ["AMAP-Peer-Statement", {"oversize": True}]],
+         raw, {"fields": [["Message-ID", f"<{st['id']}@{A}>"], ["AMMP-Peer-Statement", {"oversize": True}]],
                "body": {"charset": "utf-8", "octets_b64": b64(BODY.encode())}, "attachments": []})
 
 

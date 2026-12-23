@@ -57,11 +57,11 @@ language** — README's "What AMMP is not" says this normatively; keep it true.
 
 | | |
 |---|---|
-| Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml`, the `amap-*` names and the `AMAP-Peer-*` header fields are not renamed yet |
+| Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml` and the `amap-*` names are not renamed yet |
 | Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion, `draft/peer/draft-ammp-peer.xml`, now carrying the peer-origin profile, the Peer Directory and the Fleet Roster); neither is posted |
 | Wire `contract_version` | **`"2"`** — the draft's Versioning section says why it is not reset to `"1"` |
 | `README.md` claims | **133 fixtures** — matches the gate |
-| Actual gate result | **133 fixtures (47 valid, 86 invalid), 0 unexpected**, then **135 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
+| Actual gate result | **133 fixtures (47 valid, 86 invalid), 0 unexpected**, then **137 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
 | Canonical prose | `draft/draft-amap.xml` (core) and `draft/peer/draft-ammp-peer.xml` (companion), hand-edited; `make -C draft` renders and gates both |
 
 The draft's body no longer carries the contract's own version number: before
@@ -154,7 +154,7 @@ Stdlib only — no `jsonschema` dependency, no network, **no counterpart
 present**. Exit 0 iff every `valid/` fixture passes and every `invalid/` one
 fails. Verified: `133 fixtures checked, 0 unexpected.` It then runs
 `fixtures/peer-signed/check_cases.py` (the signed peer cases, MIME cases and
-RFC 8032 vectors), which must also report 0 unexpected: `135 signed peer
+RFC 8032 vectors), which must also report 0 unexpected: `137 signed peer
 cases and 10 MIME cases checked, RFC 8032 vectors ok, 0 unexpected.`
 
 There is no pytest suite in this repo. (A `.pytest_cache/` directory exists; it
@@ -266,7 +266,7 @@ What the peer profile pins that mail does not:
   from the restricted write path, never copied from sender text.
 - `message.id` / `in_reply_to` / `references` are pinned to the `notice_id`
   charset — **bare on the wire**. The `<id@domain>` Message-ID encoding exists
-  only inside a mail header and is decoded before it enters any AMAP document.
+  only inside a mail header and is decoded before it enters any AMMP document.
 - `sender_exposure` is runtime-asserted and never sender-settable. **Its absence
   means NOT ASSESSED, never "no exposure",** and it MUST NOT drive routing.
 
@@ -380,6 +380,11 @@ not defects:
 
 Cleared on `rev-01` (step 17): the Result's `attestation`, which IETF readers
 take for RATS remote attestation (RFC 9334), is renamed `stamp` (#28).
+
+Cleared on `rev-01` (step 20): the companion's header fields are
+`AMMP-Peer-Statement` and `AMMP-Peer-Control`, requested in the Permanent
+registry (#26, #29); each schema's `$id` begins `https://ammp-spec/schemas/`;
+and the example Runtime address is `runtime@<domain>`.
 
 Cleared 2026-09-24: the draft rendered six of the seven schemas; the
 peer-directory schema is now in its own appendix (Peer-Directory Schema). The spec was reconciled into the draft

@@ -10,7 +10,7 @@
     "preview": "A customer mail this morning asks whether",
     "mailbox": "peer",
     "sender_exposure": {
-      "asserted_by": "amap.router@fleet.example",
+      "asserted_by": "runtime@fleet.example",
       "external_mail_delivered": true,
       "window_start": "2026-09-02T12:05:00Z",
       "window_end": "2026-09-03T12:05:00Z",

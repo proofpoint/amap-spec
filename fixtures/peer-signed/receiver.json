@@ -7,7 +7,7 @@
     "retain_s": 3600
   },
   "self": {
-    "runtime": "amap.router@host-c.fleet.example",
+    "runtime": "runtime@host-c.fleet.example",
     "domains": [
       "host-c.fleet.example"
     ]
@@ -19,7 +19,7 @@
   "peers": [
     {
       "name": "host-a",
-      "runtime": "amap.router@host-a.fleet.example",
+      "runtime": "runtime@host-a.fleet.example",
       "domains": [
         "host-a.fleet.example"
       ],
@@ -36,7 +36,7 @@
     },
     {
       "name": "host-b",
-      "runtime": "amap.router@host-b.fleet.example",
+      "runtime": "runtime@host-b.fleet.example",
       "domains": [
         "host-b.fleet.example"
       ],

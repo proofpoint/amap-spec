@@ -32,7 +32,7 @@ operator's decisions for it are D11 to D14 in `revision/DESIGN.md`.
 | 17 | The Result: rename `attestation`, add an outcome for a send that may have happened (#28, #71) | 15 | operator | done |
 | 18 | Agent origin on outgoing mail (#41) | 17 | operator | done |
 | 19 | The peer statement and Control Notice as compact JWS (#50) | 15 | operator | done |
-| 20 | Rename the `AMAP-Peer-*` header fields; Permanent registration (#26, #29) | 19 | auto | todo |
+| 20 | Rename the `AMAP-Peer-*` header fields; Permanent registration (#26, #29) | 19 | auto | done |
 | 21 | Reset the wire version to `"1"` (#25) | 16, 17, 18, 19, 20 | auto | todo |
 
 Status is `todo` or `done`. A step inserted later takes a letter suffix (`07a`) so

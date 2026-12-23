@@ -1,11 +1,11 @@
 # amap-spec conformance
 
-This workspace implements a component of the **amap** fleet. The authoritative
+This workspace implements a component of the **AMMP** fleet. The authoritative
 specification is mounted read-only in this container at:
 
 ```
 ~/.amap-spec/
-  dist/draft-rapp-ammp-01.txt  THE NORMATIVE PROSE: the AMAP Internet-Draft, rendered.
+  dist/draft-rapp-ammp-01.txt  THE NORMATIVE PROSE: the AMMP Internet-Draft, rendered.
                           Cite it by section number.
   dist/draft-rapp-ammp-peer-00.txt  the companion draft: the peer-origin profile,
                           the Peer Directory and the Fleet Roster. Normative too.
@@ -48,7 +48,7 @@ rather than inventing one.
 ## What is expected of you
 
 **Read the spec before changing behaviour that the spec governs.** Do not work
-from memory of what amap "usually" does, and do not infer a rule from other
+from memory of what AMMP "usually" does, and do not infer a rule from other
 code in this workspace — other code may itself be non-conformant. The drafts (the
 core, `~/.amap-spec/dist/draft-rapp-ammp-01.txt`, and, for the peer lane, the
 companion, `~/.amap-spec/dist/draft-rapp-ammp-peer-00.txt`), with `schemas/` and

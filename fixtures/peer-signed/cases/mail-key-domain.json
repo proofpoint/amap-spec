@@ -9,7 +9,7 @@
             " <Diuv0Tv_32zpzo9LpOEZ-A@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiRGl1djBUdl8zMnpwem85THBPRVotQSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.jafYf_RUrPc2GWutlx5LvfKoj6nD2723_43lqWKBnqieL83Cg5-8fNR_laFanbdQAlebmKX_Cgt9dvCvVnsEDQ"
           ]
         ],
@@ -25,7 +25,7 @@
         "control": {
           "outcome": "demoted",
           "cause": "key_domain",
-          "to": "amap.router@host-b.fleet.example",
+          "to": "runtime@host-b.fleet.example",
           "about": "Diuv0Tv_32zpzo9LpOEZ-A"
         }
       }
