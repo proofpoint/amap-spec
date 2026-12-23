@@ -1,0 +1,26 @@
+{
+  "description": "A correctly signed Control Notice carried in AMAP-Peer-Control, the field's name before this document: neither field of this profile is present, so ordinary mail. The old name is not accepted.",
+  "receiver": "receiver-host-a.json",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <dcmvylsuuWnBe5Pf3sNWVw@host-c.fleet.example>"
+          ],
+          [
+            "AMAP-Peer-Control",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoiY29udHJvbCIsImlkIjoiZGNtdnlsc3V1V25CZTVQZjNzTldWdyIsImZyb20iOiJydW50aW1lQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjEwOjA1WiIsImFib3V0IjoiNGYwYzlhMmU3YjFkNGM4M2E2ZTVmMmI5ZDBjMTdlNDgiLCJvdXRjb21lIjoicmVmdXNlZCIsImNhdXNlIjoibm9fZWRnZSJ9.YPDG5E4bNd1t0t7zXjCBwj4MGgPhTz7H1_z1L7RBgU6oz3pznjr20L8B3x_3twjHc98cNHvOcvqJAc4iUAI_Aw"
+          ]
+        ],
+        "body": null,
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "mail",
+        "cause": "no_statement"
+      }
+    }
+  ]
+}

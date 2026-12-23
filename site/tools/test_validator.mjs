@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const V = require(join(site, "assets", "validator.js"));
 const ctx = {};
 vm.runInNewContext(readFileSync(join(site, "assets", "validator-schemas.js"), "utf8"), { globalThis: ctx, window: ctx });
-const schemas = ctx.AMAP_SCHEMAS;
+const schemas = ctx.AMMP_SCHEMAS;
 
 let checked = 0;
 const bad = [];

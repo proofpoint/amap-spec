@@ -1,5 +1,5 @@
 {
-  "description": "A control notice carried in AMAP-Peer-Statement: it fails the peer-statement schema (kind) and is treated as a failed statement, without a control notice in return, so control traffic cannot loop.",
+  "description": "A control notice carried in AMMP-Peer-Statement: it fails the peer-statement schema (kind) and is treated as a failed statement, without a control notice in return, so control traffic cannot loop.",
   "receiver": "receiver-host-a.json",
   "steps": [
     {
@@ -10,8 +10,8 @@
             " <NiwLm5WcEqlL9fcH5fKRcQ@host-c.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
-            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoiY29udHJvbCIsImlkIjoiTml3TG01V2NFcWxMOWZjSDVmS1JjUSIsImZyb20iOiJhbWFwLnJvdXRlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRvIjoiYW1hcC5yb3V0ZXJAaG9zdC1hLmZsZWV0LmV4YW1wbGUiLCJ0cyI6IjIwMjYtMTAtMDlUMTU6MTA6MDVaIiwiYWJvdXQiOiI0ZjBjOWEyZTdiMWQ0YzgzYTZlNWYyYjlkMGMxN2U0OCIsIm91dGNvbWUiOiJyZWZ1c2VkIiwiY2F1c2UiOiJub19lZGdlIn0.0QcfOAWLqHCkgOf95zKH4wMMVbZC8_NQJJVW5VZg7PdM8Dv6hOwwiRZ_P1wCWiv9Ty1NPnCtDpRI_jEi6Pk_Dw"
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoiY29udHJvbCIsImlkIjoiTml3TG01V2NFcWxMOWZjSDVmS1JjUSIsImZyb20iOiJydW50aW1lQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidG8iOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjEwOjA1WiIsImFib3V0IjoiNGYwYzlhMmU3YjFkNGM4M2E2ZTVmMmI5ZDBjMTdlNDgiLCJvdXRjb21lIjoicmVmdXNlZCIsImNhdXNlIjoibm9fZWRnZSJ9.u6E3bSfVDJvVMRgfG1TwM6uB_6t2e20XX7JT4k0j5d5YXjwV1k-jTP1YN7ZpujWF9gQ1Kshqa1bZGc-I077gBA"
           ]
         ],
         "body": null,

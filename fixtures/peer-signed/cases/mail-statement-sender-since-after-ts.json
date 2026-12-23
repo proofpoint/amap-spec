@@ -9,7 +9,7 @@
             " <dQ04HKSH762E-RV8qKaAoQ@host-a.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiZFEwNEhLU0g3NjJFLVJWOHFLYUFvUSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdLCJzZW5kZXJfc2luY2UiOiIyMDI2LTEwLTA5VDE1OjAwOjAxWiJ9.y7x4B6nPIsaNz6VEW1nLdmU3klxjFiKnj7AmRCOQaEhA1jQr4RFiSzSPyI6RxomtDukxZ3FKpV5U-jUGocaZAw"
           ]
         ],
@@ -25,7 +25,7 @@
         "control": {
           "outcome": "demoted",
           "cause": "statement_value",
-          "to": "amap.router@host-a.fleet.example",
+          "to": "runtime@host-a.fleet.example",
           "about": "dQ04HKSH762E-RV8qKaAoQ"
         }
       }

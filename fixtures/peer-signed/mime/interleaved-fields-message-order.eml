@@ -1,10 +1,10 @@
 From: planner@host-a.fleet.example
 To: builder@host-c.fleet.example
 Subject: Run the conformance suite
-AMAP-Peer-Statement: eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kI
+AMMP-Peer-Statement: eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kI
  joicGVlciIsImlkIjoiY2JidUNPQ1ZJb1liWUFBZ0xSX2hHQSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.i9lKYGib3JMVRB6RoFijAXVwhEIH8tmPqMkhoAuaODazBB4BQDWgVjZdqTyZKdZp_nmysBKVuYp_eg_LM4K0Cg
 Message-ID: <cbbuCOCVIoYbYAAgLR_hGA@host-a.fleet.example>
-AMAP-Peer-Statement: eyJhbGciOiJFZDI1NTE5In0.é.AAAA
+AMMP-Peer-Statement: eyJhbGciOiJFZDI1NTE5In0.é.AAAA
 MIME-Version: 1.0
 Content-Type: text/plain; charset=utf-8
 Content-Transfer-Encoding: base64

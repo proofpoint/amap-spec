@@ -9,7 +9,7 @@
             " <Wz3TCTAz-2Ab8nmQ31Pvkg@host-b.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiV3ozVENUQXotMkFiOG5tUTMxUHZrZyIsImZyb20iOiJwbGFubmVyQGhvc3QtYi5mbGVldC5leGFtcGxlIiwidG8iOiJyZXZpZXdlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNTowMDowMFoiLCJzdWJqZWN0IjoiUnVuIHRoZSBjb25mb3JtYW5jZSBzdWl0ZSIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXX0.xBE7wZ5gUOgVcdb4sMcC3513KHN_Yt88_JF283K4wfaj993s0RL2C8x-uyZyyyrPdfG_w0UqPv_0dPyuEmbdDA"
           ]
         ],
@@ -35,7 +35,7 @@
             "control": {
               "outcome": "refused",
               "cause": "no_edge",
-              "to": "amap.router@host-b.fleet.example",
+              "to": "runtime@host-b.fleet.example",
               "about": "Wz3TCTAz-2Ab8nmQ31Pvkg"
             }
           }
@@ -50,7 +50,7 @@
             " <Wz3TCTAz-2Ab8nmQ31Pvkg@host-b.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiV3ozVENUQXotMkFiOG5tUTMxUHZrZyIsImZyb20iOiJwbGFubmVyQGhvc3QtYi5mbGVldC5leGFtcGxlIiwidG8iOiJyZXZpZXdlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNTowNTowMFoiLCJzdWJqZWN0IjoiUnVuIHRoZSBjb25mb3JtYW5jZSBzdWl0ZSIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXX0.xepECym6NokUD6JInB2XJb14npXXSDARkZvamokF3yCtc-_neshudoF17UNLKvW_60riZPcmIrmqJyHNGE-lBA"
           ]
         ],
@@ -66,7 +66,7 @@
         "control": {
           "outcome": "dropped",
           "cause": "duplicate",
-          "to": "amap.router@host-b.fleet.example",
+          "to": "runtime@host-b.fleet.example",
           "about": "Wz3TCTAz-2Ab8nmQ31Pvkg"
         }
       }

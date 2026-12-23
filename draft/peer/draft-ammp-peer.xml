@@ -107,7 +107,7 @@ shape with <tt>kind</tt> <tt>"peer"</tt>, placed under <tt>peer/notices/</tt>
 
         <li>
           <t><strong>Peer Statement</strong> — the signed JSON object a sending Runtime attaches, in an
-<tt>AMAP-Peer-Statement</tt> header field, to peer traffic it sends to another
+<tt>AMMP-Peer-Statement</tt> header field, to peer traffic it sends to another
 host (<xref target="sec-peer-stmt"/>).</t>
         </li>
       </ul>
@@ -123,7 +123,7 @@ Agent may address.</t>
         <sourcecode type="json" name="directory.json"><![CDATA[
 {
   "contract_version": "2",
-  "router": "amap.router@fleet.example",
+  "router": "runtime@fleet.example",
   "written_at": "2026-09-18T12:00:00Z",
   "delegate_to": [
     "bravo@fleet.example",
@@ -604,7 +604,7 @@ message; it is kept in <tt>outbound/ext/&lt;name&gt;/</tt>
         <t><strong>Delivery failure notices.</strong> A Runtime that reports a terminal
 delivery failure to the sending Agent SHOULD do so as a <tt>deliver</tt> Notice
 in the sender's <tt>inbound/</tt> tree, with <tt>message.from</tt> set to the
-Runtime's own address (<tt>amap.router@&lt;domain&gt;</tt> or equivalent),
+Runtime's own address (<tt>runtime@&lt;domain&gt;</tt> or equivalent),
 <tt>in_reply_to</tt> set to the peer message id, and a body authored by the
 Runtime alone. Such a notice MUST NOT be placed in <tt>peer/</tt>, and MUST
 NOT quote or forward any text from the receiving Connector's outcome file.</t>
@@ -697,7 +697,7 @@ address (<xref target="sec-peer-keys"/>).</t>
           <name>Carriage, and the Candidate the Verifier Sees</name>
           <t><strong>The header field.</strong></t>
           <sourcecode type="text"><![CDATA[
-AMAP-Peer-Statement: <header>.<payload>.<signature>
+AMMP-Peer-Statement: <header>.<payload>.<signature>
 ]]></sourcecode>
           <ul spacing="normal">
             <li>
@@ -789,7 +789,7 @@ document does not prescribe:</t>
           <ul spacing="normal">
             <li>
               <t><strong>Field bodies.</strong> The body of each
-<tt>AMAP-Peer-Statement</tt>, <tt>AMAP-Peer-Control</tt> and
+<tt>AMMP-Peer-Statement</tt>, <tt>AMMP-Peer-Control</tt> and
 <tt>Message-ID</tt> field, in message order. The admitting component MAY
 unfold a field body or trim its surrounding whitespace, and MUST NOT otherwise
 alter it. A field body over 12288 octets MUST be carried as an
@@ -846,9 +846,9 @@ passes every check is eligible for <tt>peer/</tt>.</t>
           <ol spacing="normal" type="1">
             <li>
               <t><strong>The field.</strong> There is exactly one
-<tt>AMAP-Peer-Statement</tt> field; with none, the message is not a peer
+<tt>AMMP-Peer-Statement</tt> field; with none, the message is not a peer
 candidate, and is ordinary mail. A message that also carries an
-<tt>AMAP-Peer-Control</tt> field is dropped
+<tt>AMMP-Peer-Control</tt> field is dropped
 (<xref target="sec-peer-control"/>). The field body is ASCII and is not
 oversize. With every SP, HTAB, CR and LF removed, it is three non-empty
 segments separated by "<tt>.</tt>", each unpadded base64url. The protected
@@ -968,7 +968,7 @@ afterwards.</t>
               </tr>
               <tr>
                 <td align="left">mail, no statement</td>
-                <td align="left">No <tt>AMAP-Peer-Statement</tt> field.</td>
+                <td align="left">No <tt>AMMP-Peer-Statement</tt> field.</td>
                 <td align="left">none</td>
               </tr>
               <tr>
@@ -978,7 +978,7 @@ afterwards.</t>
               </tr>
               <tr>
                 <td align="left">drop: both fields</td>
-                <td align="left">An <tt>AMAP-Peer-Statement</tt> and an <tt>AMAP-Peer-Control</tt> field in one message (<xref target="sec-peer-control"/>).</td>
+                <td align="left">An <tt>AMMP-Peer-Statement</tt> and an <tt>AMMP-Peer-Control</tt> field in one message (<xref target="sec-peer-control"/>).</td>
                 <td align="left">none</td>
               </tr>
               <tr>
@@ -1228,7 +1228,7 @@ so that the Agent learns of it at once. The receiver remains the authority.</t>
           <name>Keys</name>
           <t><strong>Configuration.</strong> The operator configures, at every receiver, each
 peer Runtime's domain set, its Runtime address
-(<tt>amap.router@&lt;domain&gt;</tt> or equivalent), and its key set. Trust
+(<tt>runtime@&lt;domain&gt;</tt> or equivalent), and its key set. Trust
 anchors are configured, not discovered: there is no DNS publication, directory
 or certificate chain. A receiver MUST refuse to load a configuration in
 which:</t>
@@ -1306,7 +1306,7 @@ closed, with the members <tt>v</tt>, <tt>kind</tt>
 <tt>about</tt>, <tt>outcome</tt>, <tt>cause</tt>, and <tt>policy_code</tt>
 (with cause <tt>policy</tt>).</t>
           <t><strong>Form.</strong> A Control Notice is carried in an
-<tt>AMAP-Peer-Control</tt> header field, as a JWS in the form of
+<tt>AMMP-Peer-Control</tt> header field, as a JWS in the form of
 <xref target="sec-peer-carriage"/>, signed with the same per-Runtime key. Its <tt>kind</tt> makes it impossible to read as a peer
 statement, and the reverse. It carries no free text: the cause vocabulary is
 closed, and the receiving Runtime composes any words itself. It travels as mail
@@ -1328,7 +1328,7 @@ generic description, and MUST NOT be interpreted.</t>
 verifying key, and MUST NOT be an address taken from the message. A control
 notice MUST NOT be sent to a Runtime that is not a configured peer.</t>
           <t><strong>Receiving one.</strong> A Runtime applies checks 1 to 5 of
-<xref target="sec-peer-verify"/>, with <tt>AMAP-Peer-Control</tt> and the
+<xref target="sec-peer-verify"/>, with <tt>AMMP-Peer-Control</tt> and the
 control schema in place of the statement's. It then requires all of these:
 <tt>from</tt> is the Runtime address of the peer that owns the key; <tt>to</tt>
 is its own Runtime address; <tt>ts</tt> is fresh
@@ -1444,7 +1444,7 @@ sender's Namespace, but cannot know what the sender did with it.</t>
     "preview": "A customer mail this morning asks whether",
     "mailbox": "peer",
     "sender_exposure": {
-      "asserted_by": "amap.router@fleet.example",
+      "asserted_by": "runtime@fleet.example",
       "external_mail_delivered": true,
       "window_start": "2026-09-02T12:05:00Z",
       "window_end": "2026-09-03T12:05:00Z",
@@ -1598,7 +1598,7 @@ Notice carry their own version member, <tt>v</tt>, instead.</t>
             <td align="left">
               <strong>peer-statement</strong></td>
             <td align="left">
-              <em>(between hosts — <xref target="sec-peer-stmt"/>)</em> <tt>v, kind, id, from, to, ts, subject, body_sha256, attachments</tt>; the payload of a JWS in exactly one <tt>AMAP-Peer-Statement</tt> field (<xref target="sec-peer-carriage"/>)</td>
+              <em>(between hosts — <xref target="sec-peer-stmt"/>)</em> <tt>v, kind, id, from, to, ts, subject, body_sha256, attachments</tt>; the payload of a JWS in exactly one <tt>AMMP-Peer-Statement</tt> field (<xref target="sec-peer-carriage"/>)</td>
             <td align="left">
               <tt>in_reply_to, sender_exposure, sender_since</tt></td>
           </tr>
@@ -1606,7 +1606,7 @@ Notice carry their own version member, <tt>v</tt>, instead.</t>
             <td align="left">
               <strong>peer-control</strong></td>
             <td align="left">
-              <em>(between hosts — <xref target="sec-peer-control"/>)</em> <tt>v, kind, id, from, to, ts, about, outcome, cause</tt>; the payload of a JWS in exactly one <tt>AMAP-Peer-Control</tt> field (<xref target="sec-peer-carriage"/>)</td>
+              <em>(between hosts — <xref target="sec-peer-control"/>)</em> <tt>v, kind, id, from, to, ts, about, outcome, cause</tt>; the payload of a JWS in exactly one <tt>AMMP-Peer-Control</tt> field (<xref target="sec-peer-carriage"/>)</td>
             <td align="left">
               <tt>policy_code</tt> (REQUIRED with cause <tt>policy</tt>)</td>
           </tr>
@@ -1734,8 +1734,8 @@ obtain it from the transport.</t>
         <name>Message Header Fields</name>
         <t>The peer-origin profile (<xref target="sec-peer"/>) defines two header
 fields carried in mail between Runtimes. IANA is requested to register them in
-the "Provisional Message Header Field Names" registry, following the procedure
-of <xref target="RFC3864"/>:</t>
+the "Permanent Message Header Field Names" registry, following the procedure of
+<xref target="RFC3864"/>:</t>
         <table anchor="tab-iana-headers">
           <name>Header field registrations</name>
           <thead>
@@ -1748,15 +1748,15 @@ of <xref target="RFC3864"/>:</t>
           </thead>
           <tbody>
             <tr>
-              <td align="left">AMAP-Peer-Statement</td>
+              <td align="left">AMMP-Peer-Statement</td>
               <td align="left">mail</td>
-              <td align="left">provisional</td>
+              <td align="left">standard</td>
               <td align="left"><xref target="sec-peer-carriage"/> of this document</td>
             </tr>
             <tr>
-              <td align="left">AMAP-Peer-Control</td>
+              <td align="left">AMMP-Peer-Control</td>
               <td align="left">mail</td>
-              <td align="left">provisional</td>
+              <td align="left">standard</td>
               <td align="left"><xref target="sec-peer-control"/> of this document</td>
             </tr>
           </tbody>
@@ -1990,7 +1990,7 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/peer-notice.schema.json",
+  "$id": "https://ammp-spec/schemas/peer-notice.schema.json",
   "title": "peer-notice",
   "description": "runtime -> connector: one notice per peer message \
     placed in <agent-id>/peer/notices/. AMMP-PEER, section \"The Pee\
@@ -2142,7 +2142,7 @@ NOTE: '\' line wrapping per RFC 8792
 ]]></sourcecode>
       </figure>
       <t>Between hosts, a peer message travels as mail carrying a signed Peer
-Statement in one <tt>AMAP-Peer-Statement</tt> header field
+Statement in one <tt>AMMP-Peer-Statement</tt> header field
 (<xref target="sec-peer-xhost"/>). The receiving Runtime verifies the statement's
 bytes before parsing them, then validates them against the schema below, which is
 closed at every level: these are signed bytes another Runtime acts on, not a
@@ -2156,13 +2156,13 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/peer-statement.schema.json",
+  "$id": "https://ammp-spec/schemas/peer-statement.schema.json",
   "title": "peer-statement",
   "description": "runtime -> runtime: the signed statement that carr\
     ies a peer message between hosts. AMMP-PEER, section \"Peer Traf\
     fic Between Hosts\". The sending runtime signs the statement's e\
     xact UTF-8 bytes as the payload of a compact JWS with alg Ed2551\
-    9, carried in one AMAP-Peer-Statement header field (section \"Ca\
+    9, carried in one AMMP-Peer-Statement header field (section \"Ca\
     rriage, and the Candidate the Verifier Sees\"); the receiving ru\
     ntime verifies the signature before parsing the payload, then va\
     lidates it against this schema. The signing key is named by the \
@@ -2377,7 +2377,7 @@ NOTE: '\' line wrapping per RFC 8792
       </figure>
       <t>A receiving Runtime reports what it did with a statement it did not place
 (refused, dropped or demoted) to the configured sending Runtime in a signed Control
-Notice, carried in one <tt>AMAP-Peer-Control</tt> header field with the same grammar and
+Notice, carried in one <tt>AMMP-Peer-Control</tt> header field with the same grammar and
 key (<xref target="sec-peer-control"/>). Its <tt>kind</tt> is <tt>"control"</tt>, so
 neither document validates as the other; it is closed and carries no free text.</t>
       <figure anchor="schema-peer-control">
@@ -2387,14 +2387,14 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/peer-control.schema.json",
+  "$id": "https://ammp-spec/schemas/peer-control.schema.json",
   "title": "peer-control",
   "description": "runtime -> runtime: the signed control notice a re\
     ceiving runtime sends to a configured sending runtime about wha\
     t it did with an authenticated peer statement that it did not pl\
     ace (refused, dropped, or demoted). AMMP-PEER, section \"Contro\
-    l Notices\". Carried as the payload of a compact JWS in an AMAP-\
-    Peer-Control header field, in the same form as AMAP-Peer-Stateme\
+    l Notices\". Carried as the payload of a compact JWS in an AMMP-\
+    Peer-Control header field, in the same form as AMMP-Peer-Stateme\
     nt, signed with the same per-runtime key; `kind` is \"control\"\
     , so a control notice never validates as a peer statement and i\
     s never placed for an agent. CLOSED at every level, and it carri\
@@ -2616,7 +2616,7 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/directory.schema.json",
+  "$id": "https://ammp-spec/schemas/directory.schema.json",
   "title": "directory",
   "description": "runtime -> connector: the router's most recent wor\
     d about which peers this agent may address, published per instan\
@@ -2700,7 +2700,7 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/roster.schema.json",
+  "$id": "https://ammp-spec/schemas/roster.schema.json",
   "title": "roster",
   "description": "runtime -> every agent: the fleet roster, the runt\
     ime's most recent word about which instances it has admitted, wr\
@@ -3236,7 +3236,7 @@ either at verification or at configuration, which are two separate gates;</t>
 splitter;</t>
         </li>
         <li>
-          <t><tt>cases/</tt>: 135 sequences of candidates and events (a crash at each
+          <t><tt>cases/</tt>: 137 sequences of candidates and events (a crash at each
 point of <xref target="sec-peer-replay"/>, recovery, loss of the store with and
 without H, an operator bound, clock and window changes, and edge and key
 changes), each step with the outcome, cause, published members and Control
@@ -3329,6 +3329,15 @@ form fails the other form's check 1, so no receiver reads it under the wrong
 rules. The 12288-octet field limit still holds an 8192-byte statement with its
 header, folded at 78 columns. The open question on a standard signed envelope
 is answered; SPIFFE remains open.</t>
+        </li>
+        <li>
+          <t><strong>Header field names.</strong> The two header fields are
+<tt>AMMP-Peer-Statement</tt> and <tt>AMMP-Peer-Control</tt>, after the
+protocol's name; draft-rapp-ammp-00 named them <tt>AMAP-Peer-Statement</tt>
+and <tt>AMAP-Peer-Control</tt>. A field under an old name is not one of this
+profile's fields, so a message carrying only that is ordinary mail. IANA is
+asked to register both in the Permanent registry, where draft-rapp-ammp-00
+asked for the Provisional one (<xref target="sec-iana-headers"/>).</t>
         </li>
         <li>
           <t><strong>Schema descriptions.</strong> The schemas

@@ -2321,7 +2321,7 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/submit-request.schema.json",
+  "$id": "https://ammp-spec/schemas/submit-request.schema.json",
   "title": "submit-request",
   "description": "agent -> runtime: an inert outbound request. AMMP\
     , section \"Outbound: Submit Request\". Agent-authored: this doc\
@@ -2422,7 +2422,7 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/result.schema.json",
+  "$id": "https://ammp-spec/schemas/result.schema.json",
   "title": "result",
   "description": "runtime -> agent: verdict for a submit-request. AM\
     MP, section \"Outbound: Result\". Runtime-authored: this documen\
@@ -2497,7 +2497,7 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/deliver-notice.schema.json",
+  "$id": "https://ammp-spec/schemas/deliver-notice.schema.json",
   "title": "deliver-notice",
   "description": "runtime -> connector: one notice per delivered mes\
     sage. AMMP, section \"Inbound: Deliver Notice and Inbound Messag\
@@ -2602,7 +2602,7 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/inbound-message.schema.json",
+  "$id": "https://ammp-spec/schemas/inbound-message.schema.json",
   "title": "inbound-message",
   "description": "runtime -> connector: the full delivered message (\
     incl. body_text), spooled at inbound/messages/notice-<id>.json, \
@@ -2673,7 +2673,7 @@ NOTE: '\' line wrapping per RFC 8792
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://amap-spec/schemas/binding-record.schema.json",
+  "$id": "https://ammp-spec/schemas/binding-record.schema.json",
   "title": "binding-record",
   "description": "runtime/provisioner -> volume root: identity.json\
     , the mailbox<->volume binding record. AMMP, section \"Binding R\
@@ -3027,7 +3027,9 @@ defines every timestamp as an <xref target="RFC3339"/> date-time, and the
 fixtures follow it. Sections
 <xref format="counter" target="sec-5"/> to
 <xref format="counter" target="sec-7"/> show conformance fixtures instead of
-hand-written examples, so the suite checks every example.</t>
+hand-written examples, so the suite checks every example. Each schema's
+<tt>$id</tt> begins <tt>https://ammp-spec/schemas/</tt>, after the protocol's
+name.</t>
         </li>
         <li>
           <t><strong>Three gaps closed.</strong> The -00 did not say how an

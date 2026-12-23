@@ -9,7 +9,7 @@
             " <nOfGryxpda6CIVHak6kmtA@host-b.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoibk9mR3J5eHBkYTZDSVZIYWs2a210QSIsImZyb20iOiJwbGFubmVyQGhvc3QtYi5mbGVldC5leGFtcGxlIiwidG8iOiJyZXZpZXdlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNTowMDowMFoiLCJzdWJqZWN0IjoiUnVuIHRoZSBjb25mb3JtYW5jZSBzdWl0ZSIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXX0.5dWqUmu69R5Hgei38AuMzv0y2Jl-cEZppLLY9Z-_-GNJwDnjAlgliTTyUtwCSTVK377bWYADjwrqGPE90hFmDw"
           ]
         ],
@@ -25,7 +25,7 @@
         "control": {
           "outcome": "refused",
           "cause": "no_edge",
-          "to": "amap.router@host-b.fleet.example",
+          "to": "runtime@host-b.fleet.example",
           "about": "nOfGryxpda6CIVHak6kmtA"
         }
       }

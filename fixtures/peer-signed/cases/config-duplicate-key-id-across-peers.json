@@ -4,7 +4,7 @@
     "peers": [
       {
         "name": "host-a",
-        "runtime": "amap.router@host-a.fleet.example",
+        "runtime": "runtime@host-a.fleet.example",
         "domains": [
           "host-a.fleet.example"
         ],
@@ -21,7 +21,7 @@
       },
       {
         "name": "host-b",
-        "runtime": "amap.router@host-b.fleet.example",
+        "runtime": "runtime@host-b.fleet.example",
         "domains": [
           "host-b.fleet.example"
         ],

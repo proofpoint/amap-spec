@@ -9,7 +9,7 @@
             " <CJxWyQtSlpuo6_Vdg_4J2g@host-b.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiQ0p4V3lRdFNscHVvNl9WZGdfNEoyZyIsImZyb20iOiJwbGFubmVyQGhvc3QtYi5mbGVldC5leGFtcGxlIiwidG8iOiJyZXZpZXdlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNTowMDowMFoiLCJzdWJqZWN0IjoiUnVuIHRoZSBjb25mb3JtYW5jZSBzdWl0ZSIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXX0.jswzo64EGWF1rVlrjiz-llT8bNb0EgHgP4xsx-UmcCFPgTfcfv2SWvT_wBSglONgCD22Log7WuvhIXjktCKBAA"
           ]
         ],
@@ -35,7 +35,7 @@
             "control": {
               "outcome": "refused",
               "cause": "no_edge",
-              "to": "amap.router@host-b.fleet.example",
+              "to": "runtime@host-b.fleet.example",
               "about": "CJxWyQtSlpuo6_Vdg_4J2g"
             }
           }
@@ -50,7 +50,7 @@
             " <CJxWyQtSlpuo6_Vdg_4J2g@host-b.fleet.example>"
           ],
           [
-            "AMAP-Peer-Statement",
+            "AMMP-Peer-Statement",
             " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDMifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiQ0p4V3lRdFNscHVvNl9WZGdfNEoyZyIsImZyb20iOiJwbGFubmVyQGhvc3QtYi5mbGVldC5leGFtcGxlIiwidG8iOiJyZXZpZXdlckBob3N0LWMuZmxlZXQuZXhhbXBsZSIsInRzIjoiMjAyNi0xMC0wOVQxNTowMDowMFoiLCJzdWJqZWN0IjoiUnVuIHRoZSBjb25mb3JtYW5jZSBzdWl0ZSIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXX0.jswzo64EGWF1rVlrjiz-llT8bNb0EgHgP4xsx-UmcCFPgTfcfv2SWvT_wBSglONgCD22Log7WuvhIXjktCKBAA"
           ]
         ],
