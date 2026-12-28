@@ -18,6 +18,8 @@ in force unless a row below changes one.
 | 04 | Remove demotion: a failed peer candidate is dropped | 03 | | todo |
 | 05 | Recovery keeps what was verified; withholding reaches every file | 04 | | todo |
 | 06 | The companion is Experimental | 05 | | parked |
+| 07 | Review corrections in the core: one sentence each | 05 | | todo |
+| 08 | Review corrections in the companion: one sentence each | 04 | | todo |
 
 Tier is `full` (the default, if empty), `lite` (the implementer plans; a reduced
 verifier checks) or `trivial` (documentation only; no verifier). A lighter step
@@ -52,6 +54,9 @@ outside dark mode until the operator reviews it (`/step-loop:dark off`).
 | D11 | Recovery in the companion (review findings B02, B03 and M48): three properties, no recovery mechanism. (1) A placement publishes only content that verified against the statement; on recovery the verifier checks the body and attachments against the statement again, or places from a copy it kept itself. (2) A decided placement goes to the Namespace that was decided, or is not placed. (3) The core's write-side path rule also covers deletion. | DECIDED 2026-12-28 |
 | D12 | How far withholding reaches (review finding B15): (1) `preview` is an excerpt of the body the Runtime publishes, and is empty when the body is withheld; (2) `audit/` is the Runtime's record and is not readable from where the Agent or its Connector runs. Removing the audit log from the protocol is proposed for the -02 in an issue, not done in the -01. | DECIDED 2026-12-28 |
 | D13 | The companion's intended status is Experimental; the core stays Standards Track. `category` is a rights value (CLAUDE.md, "Posture"), so the change is made only after the operator records the owner's agreement in step 06's brief. | DECIDED 2026-12-28 |
+| D14 | What follows a hold (review finding M06): `queued_for_human` is not final. A Runtime that later sends or refuses the held request replaces the Result with that outcome, once, and writes no other Result for the request; a Connector does not submit a held request again. | DECIDED 2026-12-28 |
+| D15 | When the wire major changes (review finding M02): the specific rules win. A new Submit Request member and a new value in a closed vocabulary need a new wire major; the exception for a change that travels a per-artifact refusal path does not cover them. | DECIDED 2026-12-28 |
+| D16 | The review findings not taken into a step are tracked as issues in the `draft-rapp-ammp-02` milestone, or closed with a reason; threading a mail reply (M05) is among the issues, and the -01 does not change it. | DECIDED 2026-12-28 |
 
 ## The count
 
@@ -140,6 +145,10 @@ points below, and the errors listed are corrected, with no new mechanism.
   companion's fixtures "make up the rest of the 132"; the total is 133.
   `draft/tools/check_render.py` checks the stated total against the suite, so
   the number cannot drift again.
+- **What the validator runs (M41).** The same appendix says
+  `fixtures/validate.py` "exits 0 if and only if" every fixture passes or
+  fails as expected; it also runs the companion's signed cases, and the
+  sentence says so.
 - **The Result after a restart or a partial acceptance (B04, B06; D10).** The
   core's Result rules gain the three rules of D10: the choice a Runtime has
   after a restart in the middle of a hand-off, `recipients` defined by
@@ -328,6 +337,17 @@ never handed to mail admission (D9).
   which is visible to the sender"; the clauses that say a refusal or an
   unresolved reply is "not demoted"; and the Intake Location's disposal "it
   hands it to mail admission". Each is removed or restated for a drop.
+- **A message that carries only a Control Notice (M23).** Check 1 of
+  "Verification" says that with no statement field a message "is not a peer
+  candidate, and is ordinary mail", while "Control Notices" says a Control
+  Notice is never handed to mail admission. The rewritten rule dispatches on
+  which field is present, and the Control Notice case is stated first.
+- **The domain in an encoded id (M33).** "Correlation and Replies" encodes an
+  id in a mail header as `<id@domain>`, "where domain is the domain of the
+  sender's address". In `In-Reply-To` and `References` that names the wrong
+  domain for a reply; the domain is that of the Runtime that issued the id.
+  The sentence that says these headers let "a demoted message" thread as mail
+  goes with demotion.
 - **The Control Notice vocabulary.** The `demoted` value of the Control Notice
   schema and the prose that explains it are replaced by the value for a
   dropped candidate, and the cause vocabulary is unchanged.
@@ -428,5 +448,127 @@ Owner's agreement: (not yet recorded)
   diff of the two `<rfc>` elements).
 - Nothing in the repository or on the site calls the companion Standards
   Track.
+- The gate, `python3 site/build_site.py --check` and
+  `node site/tools/test_validator.mjs` pass.
+
+---
+
+## Step 07: Review corrections in the core: one sentence each
+
+**Goal.** Ten findings of the independent review that a sentence or two
+settles are settled in the core, with no new mechanism. Each was checked
+against the rendered text before it was listed.
+
+**Merge.** operator
+
+**Build.** In `draft/draft-amap.xml`, with `schemas/` and `fixtures/` where
+named:
+
+- **One reading of a JSON text (M01).** "Conventions" says each document is a
+  JSON text under RFC 8259, which lets two parsers read a repeated member name
+  differently. Each document is an I-JSON message (RFC 7493, a normative
+  reference), and a document with a repeated member name at any depth is
+  malformed. `fixtures/validate.py` rejects a repeated member name, and one
+  `invalid/request-*` fixture pins it.
+- **An absent version (M02).** "Versioning" calls an absent major a version
+  refusal, while `contract_version` is optional on the Binding Record. The
+  refusal applies where the artifact requires the member, and a value that is
+  not a string of decimal digits is treated as absent.
+- **The exception does not undo the rules before it (M02; D15).** One
+  sentence after the per-artifact exception says that it does not cover a new
+  Submit Request member or a new value in a closed vocabulary.
+- **The retired wire version (M42).** The posted -00 and the implementations
+  built on it use `"2"`. "Versioning" says that `"2"` is not used again, and
+  that the major after `"1"` is `"3"`.
+- **What follows a hold (M06; D14).** The Result rules say that
+  `queued_for_human` is not final: a Runtime that later sends or refuses the
+  held request replaces the Result with that outcome, once, and a Connector
+  does not submit a held request again. "The Runtime writes exactly one Result
+  per Submit Request it consumes" is restated to agree, and "Volume Layout"
+  allows this one replacement by rename.
+- **A Result or a body that fails validation (M08).** A Connector that reads a
+  Result that fails validation treats the outcome as unknown, and that is no
+  ground to submit again. An Inbound Message that fails validation is not
+  resolved, as an absent one is not.
+- **The Notice is published last (M10).** The commit sentinel orders an
+  outbound request and its Sidecars; nothing orders the inbound side. The
+  Runtime publishes the Inbound Message and any attachment bytes before the
+  Notice that refers to them.
+- **A broken single-writer rule (M12).** "Behavior under violation is
+  unspecified" gains a clause: the Runtime's obligations on its own reads,
+  writes and copies hold whatever a Connector does. Caps stay set by the
+  deployment.
+- **"Unverified" (M13).** "Quarantined or unverified mail produces no Notice"
+  uses a word the document does not define. It becomes mail that the
+  Runtime's policy did not admit.
+- **Structure inside a header field (M15).** The header-injection rule covers
+  CR, LF and NUL. `media_type` and `filename` accept any text without control
+  characters, so a value can still add a parameter. The Runtime composes each
+  header field and MIME parameter so that Agent-authored text cannot add a
+  parameter or change the field's structure.
+- **The digest (N02).** The core names `sha256` and cites no definition; the
+  companion cites one. The core cites the same one where it first states the
+  member, and says the value is 64 lower-case hexadecimal digits.
+
+**Acceptance.**
+- Each item is changed in the core, each changed normative sentence has a row
+  in `revision/ledger.md` and a class in `draft/coverage.toml`, and the changes
+  appendix has an entry.
+- A fixture with a repeated member name is in `invalid/` and fails for that
+  reason; with the validator's new check removed on a copy, it passes.
+- `IMPLEMENTING.md` is checked against D14 and M10 and follows where it
+  describes a held request or the order of inbound writes.
+- The core stays under the word cap in `STEP-LOOP.md`.
+- The fixture totals stated in both drafts and in `README.md` match the gate;
+  the lines of `CLAUDE.md` that state counts are listed in the plan for the
+  orchestrator.
+- The gate, `python3 site/build_site.py --check` and
+  `node site/tools/test_validator.mjs` pass.
+
+---
+
+## Step 08: Review corrections in the companion: one sentence each
+
+**Goal.** Six findings of the independent review that a sentence or two
+settles are settled in the companion, with no new mechanism. Each was checked
+against the rendered text before it was listed.
+
+**Merge.** operator
+
+**Build.** In `draft/peer/draft-ammp-peer.xml`, with `schemas/` where named:
+
+- **What `accepted` means on the peer lane (M07).** The core defines
+  `accepted` as the provider's acceptance; on one host there is no provider.
+  On the peer lane `accepted` means that the Runtime placed the Peer Notice
+  (one host) or that the provider accepted the message that carries the
+  statement (between hosts). It never reports that the receiving Runtime
+  placed it.
+- **The sender's limit equals the receiver's (M20).** A receiver treats a
+  field body over 12288 octets as oversize, measured as transmitted; a sender
+  "may insert folding whitespace anywhere". The sender's field body, folding
+  included, is at most 12288 octets.
+- **At most once (M27).** "A Connector MUST NOT cause it to be acted on more
+  than once" does not say what is counted, and speaks of what the Agent does.
+  It is scoped to one Peer Notice handed to one target, in "Addressing" and in
+  "Conformance".
+- **Requiring `sender_exposure` (M35).** The member "MUST NOT drive routing or
+  treatment", while "Deployment Admission Policy" gives as an example a
+  requirement that every delegation carry it. A deployment may require the
+  member to be present; its value still drives nothing.
+- **Which address a Runtime asserts (M47).** `message.from` is "asserted by
+  the Runtime from the restricted write path". On one host it is the peer
+  address that the Runtime's configuration gives the Namespace in which the
+  request was found.
+- **"Sorted" (N07).** Three schema descriptions (`directory.schema.json`
+  twice, `roster.schema.json` once) call a list sorted; the prose does not
+  require it. The word goes from the descriptions.
+
+**Acceptance.**
+- Each item is changed in the companion or its schemas, each changed
+  normative sentence has a row in `revision/ledger.md` and a class in
+  `draft/peer/coverage.toml`, and the changes appendix has an entry.
+- No sentence of either draft contradicts the changed ones: the planner lists
+  every other place that states each rule, and the verifier reads them.
+- No fixture or signed case changes its expected outcome.
 - The gate, `python3 site/build_site.py --check` and
   `node site/tools/test_validator.mjs` pass.
