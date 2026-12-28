@@ -15,3 +15,6 @@ decisions/
 /.selected/
 /selected.json
 /selected.json.tmp.*
+
+# Review notes kept locally, never committed
+/reviews/
