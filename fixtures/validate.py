@@ -332,9 +332,9 @@ def _check_content_ref_index_binding(doc) -> list[str]:
     notice_id = doc.get("notice_id")
     message = doc.get("message")
     if isinstance(message, dict):
-        atts = message.get("attachments")  # deliver-notice shape
+        atts, where = message.get("attachments"), "$.message"  # notice shape
     else:
-        atts = doc.get("attachments")  # inbound-message shape
+        atts, where = doc.get("attachments"), "$"  # inbound-message shape
     if not isinstance(atts, list):
         return errs
     for i, item in enumerate(atts):
@@ -343,7 +343,7 @@ def _check_content_ref_index_binding(doc) -> list[str]:
         want = f"{notice_id}.attachments/{i}"
         got = item.get("content_ref")
         if got != want:
-            errs.append(f"$.attachments[{i}].content_ref: {got!r} != {want!r}")
+            errs.append(f"{where}.attachments[{i}].content_ref: {got!r} != {want!r}")
     return errs
 
 

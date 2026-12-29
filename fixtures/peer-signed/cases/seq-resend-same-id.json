@@ -1,5 +1,5 @@
 {
-  "description": "A sending runtime whose hand-off was ambiguous resends the SAME id, re-signed with a new ts. The first copy arrived, so the resend is dropped as a duplicate, and the control notice tells the sender. Effective idempotence within the retention only.",
+  "description": "A second statement signed for the same id, with a new ts, which a sending Runtime must not make. The first copy arrived and is retained, so the second is dropped as a duplicate, and the control notice tells the sender. This holds within the retention only.",
   "steps": [
     {
       "candidate": {

@@ -337,7 +337,7 @@
       var want = pyStr(noticeId) + ".attachments/" + i;
       var got = item.get("content_ref");
       if (!(typeof got === "string" && got === want))
-        errs.push("$.attachments[" + i + "].content_ref: " + pyRepr(got) + " != " + pyRepr(want));
+        errs.push((isObj(message) ? "$.message" : "$") + ".attachments[" + i + "].content_ref: " + pyRepr(got) + " != " + pyRepr(want));
     });
     return errs;
   }

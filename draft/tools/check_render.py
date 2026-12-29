@@ -25,6 +25,8 @@ Checks:
      fixtures whose prefix belongs to this draft (drafts.ROSTER_PREFIXES).
      It also fails on a fixture whose prefix is in no draft's roster, and on
      a prefix listed for two drafts, so that every fixture is counted once.
+     A total the draft states for the whole suite ("the rest of the N") must
+     equal the number of all fixtures on disk; the core must state one.
   3. rfc/@docName equals --docname.
   4. No host path or the operator's personal email appears anywhere in the
      rendered XML.
@@ -166,9 +168,10 @@ def check_roster(xml_text: str, xml_path: Path) -> list[str]:
                               f"({drafts.rel(owner[p])} and {drafts.rel(d)})")
             owner[p] = d
     mine = drafts.roster_prefixes(xml_path)
-    disk_valid = disk_invalid = 0
+    disk_valid = disk_invalid = disk_all = 0
     for kind in ("valid", "invalid"):
         for f in sorted((REPO / "fixtures" / kind).glob("*.json")):
+            disk_all += 1
             prefix = f.name.split("-", 1)[0]
             if prefix not in owner:
                 errors.append(f"fixture {kind}/{f.name} is in no draft's roster "
@@ -178,6 +181,12 @@ def check_roster(xml_text: str, xml_path: Path) -> list[str]:
                     disk_valid += 1
                 else:
                     disk_invalid += 1
+    totals = [int(n) for n in re.findall(r"rest\s+of\s+the\s+(\d+)", xml_text)]
+    for n in totals:
+        if n != disk_all:
+            errors.append(f"suite total says {n}, disk has {disk_all} fixtures")
+    if not totals and xml_path.resolve() == drafts.CORE:
+        errors.append('Conformance Suite appendix (#app-h) states no suite total ("the rest of the N")')
     # \D* (never a digit) between the counts, so it can't backtrack into an
     # adjacent number the way a bounded `.{0,3}` did (that ate one digit of
     # "27" here, off the em dash + digit ambiguity — caught by this fix).
