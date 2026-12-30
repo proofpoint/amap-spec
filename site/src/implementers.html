@@ -78,7 +78,7 @@
 </figure>
 
 <h3>Two lanes, two trees</h3>
-<p>Mail and same-principal peer traffic arrive in separate trees: <code>inbound/</code> for mail, and <code>peer/</code> under the peer-origin profile (companion draft). <strong>The tree a document is read from is the runtime's sole assertion of its origin class.</strong> A connector derives the class from the tree and never from any member of the document, and <code>kind</code> must equal the tree name (§ Volume Layout, tree rules; companion, § Origin Class Follows the Tree). The two schemas cross-lock:</p>
+<p>Mail and same-principal peer traffic arrive in separate trees: <code>inbound/</code> for mail, and <code>peer/</code> under the peer-origin profile (companion draft). <strong>The tree a document is read from is the runtime's sole assertion of its origin class.</strong> A connector derives the class from the tree and never from any member of the document, and each tree holds notices of one <code>kind</code>: <code>deliver</code> under <code>inbound/notices/</code>, <code>peer</code> under <code>peer/notices/</code> (companion, § Origin Class Follows the Tree). The two schemas cross-lock:</p>
 <ul>
   <li>a <code>kind: "peer"</code> document found under <code>inbound/</code> fails the deliver-notice schema;</li>
   <li>a <code>kind: "deliver"</code> document found under <code>peer/</code> fails the peer-notice schema.</li>
@@ -120,8 +120,8 @@
   <li><strong>Exactly one result per consumed request</strong>, with <code>outcome</code> ∈ {<code>accepted</code>, <code>possibly_sent</code>, <code>queued_for_human</code>, <code>rejected</code>} (§ Result).
     <ul>
       <li>Any policy miss (allowlist, rate, DLP hold, halt) is <code>queued_for_human</code>: never a silent send, never a silent drop.</li>
-      <li><code>accepted</code> means the provider accepted the message for relay, not that it was delivered.</li>
-      <li><code>possibly_sent</code> means the runtime handed the message to the provider, or began to, and cannot establish whether the provider accepted it. The runtime must not hand it over again, and the result carries the recipients and message id so a person can find out what happened.</li>
+      <li><code>accepted</code> means the provider accepted the message for relay, not that it was delivered. If the provider accepted it for only some recipients, <code>recipients</code> lists only those.</li>
+      <li><code>possibly_sent</code> means the runtime handed the message to the provider, or began to, and cannot establish whether the provider accepted it. The runtime must not then hand it over again, and the result carries the recipients and message id so a person can find out what happened.</li>
       <li>An <code>accepted</code> or <code>possibly_sent</code> result for a stamped message carries <code>stamp</code>, with the <code>principal</code> and <code>runtime</code> the stamp named.</li>
       <li>A malformed request fails with <code>rejected</code>.</li>
       <li><code>reason_code</code> explains which path fired. It is an extensible vocabulary, and a consumer must never infer the outcome from it.</li>

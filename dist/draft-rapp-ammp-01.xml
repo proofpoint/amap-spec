@@ -236,11 +236,13 @@ date-sharded directory trees, and requests bundled into archives are out of
 scope.</t>
           </li>
           <li>
-            <t><strong>One writer and one drainer.</strong> Several writers or drainers
-on one namespace, parallel processing, failover and redundant storage
-locations are out of scope: the safety argument rests on a single writer and a
-single drainer per namespace (<xref target="sec-4-1"/>). High availability
-belongs inside the runtime, not at this boundary.</t>
+            <t><strong>One writer and one drainer.</strong> Each namespace's
+<tt>outbound/</tt> has one connector that writes it and one runtime that drains
+it, and the safety argument rests on both (<xref target="sec-4-1"/>). Several
+of either on one namespace, parallel processing, failover and redundant storage
+locations are out of scope: high availability belongs inside the runtime, not
+at this boundary. Several components of a runtime may still write under
+<tt>inbound/</tt>, as the tree rules allow (<xref target="sec-4-1"/>).</t>
           </li>
           <li>
             <t><strong>No object-store or remote-file backends.</strong> The volume
@@ -328,10 +330,11 @@ addresses are out of scope for now.</t>
           </li>
           <li>
             <t><strong>Proof of origin.</strong> The stamp
-(<xref target="sec-5-2"/>) is covered by a DKIM signature, and DKIM
-<xref target="RFC6376"/> and DMARC <xref target="RFC9989"/> prove only the
-signing domain: a recipient learns which domain released the message, not
-which Agent wrote it or for whom. Proof of the Agent and the principal is the
+(<xref target="sec-5-2"/>) is covered by a DKIM signature. DKIM
+<xref target="RFC6376"/> shows which domain signed a message, and DMARC
+<xref target="RFC9989"/> whether the domain in its From field is aligned with
+one that DKIM or another check authenticated: a recipient learns which domain
+released the message, not which Agent wrote it or for whom. Proof of the Agent and the principal is the
 likely next step: a signed origin statement, in the form
 <xref target="AMMP-PEER"/> uses for its peer statement, whose claims are
 limited to facts (the Runtime, the Agent, the principal, the time, and a
@@ -634,7 +637,8 @@ The Volume is a trust boundary, where a trusted party meets a hostile writer
 enforces: the mount confines each Agent to its own Namespace, and an atomic
 rename decides when a document becomes visible. It is not a transport or a
 message queue, and throughput is not a goal. Each Agent has its own Namespace,
-with a single writer and a single drainer (<xref target="sec-4-1"/>); a
+with a single writer and a single drainer of its <tt>outbound/</tt>
+(<xref target="sec-4-1"/>); a
 deployment grows by adding Agents, not by pushing more traffic through one
 Namespace or adding readers to it. This is a deliberate choice of medium, with
 three consequences.</t>
@@ -1184,6 +1188,12 @@ establish MUST be <tt>possibly_sent</tt>, never <tt>accepted</tt>,
 hand that message to the provider again. Such a Result carries the
 <tt>recipients</tt> and the <tt>message_id</tt> the Runtime used, by which a
 person can find out what happened.</t>
+            <t>A Runtime that restarts in the middle of a hand-off MAY instead
+hand the same message, with the same recipients and <tt>message_id</tt>, to the
+provider again before it writes the Result; if it does not, it reports
+<tt>possibly_sent</tt>. Either way the request gets exactly one Result. In no
+other case does a Runtime repeat a hand-off whose outcome it cannot
+establish.</t>
           </li>
           <li>
             <t><strong><tt>reason_code</tt></strong> names the policy path that produced the
@@ -1198,9 +1208,17 @@ consumer MUST treat a code it does not recognize as opaque, never as an error,
 and MUST NOT infer the <tt>outcome</tt> from any code.</t>
           </li>
           <li>
-            <t><tt>recipients</tt> is the set the Runtime transmitted to, and
-<tt>message_id</tt> the <xref target="RFC5322"/> message identifier it
-assigned. <tt>stamp</tt> reports the stamp the Runtime set on the message
+            <t><tt>recipients</tt> is defined by the outcome. For
+<tt>accepted</tt>, it lists the addresses the provider accepted the message
+for; for <tt>possibly_sent</tt>, those that may receive it; and for
+<tt>queued_for_human</tt> or <tt>rejected</tt>, those the request named, none of
+which was sent anything. When the provider accepts the message for some of its
+recipients and refuses the others, the Result MUST be <tt>accepted</tt>, with
+<tt>recipients</tt> present and listing only the accepted addresses.</t>
+          </li>
+          <li>
+            <t><tt>message_id</tt> is the <xref target="RFC5322"/> message
+identifier the Runtime assigned. <tt>stamp</tt> reports the stamp the Runtime set on the message
 (<xref target="sec-5-2"/>): <tt>principal</tt> is the address its
 <tt>Agent-of</tt> field names, and <tt>runtime</tt> the domain its
 <tt>AMMP-Mediated-By</tt> field names. A Runtime MUST include <tt>stamp</tt>
@@ -1216,7 +1234,7 @@ it.</t>
 submitted attachment. Each entry's <tt>index</tt> MUST equal its own position
 in the array (<xref target="app-h"/>).</t>
             <t><strong>Two paths, kept apart.</strong> A <em>malformed</em> attachment — a size or
-digest mismatch, a missing or extra Sidecar, a duplicate index — fails the
+digest mismatch, or a missing or extra Sidecar — fails the
 whole request with a top-level <tt>rejected</tt>. A <em>policy hold</em> — DLP,
 a disallowed type, a size cap, or no screener available — is
 <tt>queued_for_human</tt>.
@@ -1730,7 +1748,7 @@ a published file alone (<xref target="sec-3-2"/>).</t>
         <name>Concurrency</name>
         <t>The <tt>.tmp</tt>-then-rename publish, the commit sentinel, and the
 non-reuse of <tt>req_id</tt> all assume a single writer and a single drainer
-per Namespace, and none of them provides mutual exclusion
+of each <tt>outbound/</tt>, and none of them provides mutual exclusion
 (<xref target="sec-4-1"/>). Two concurrent drains can send one request twice;
 two concurrent writers can collide on a <tt>req_id</tt> and overwrite a
 published request, so that a verdict names a request that no longer exists as
@@ -2422,7 +2440,8 @@ NOTE: '\' line wrapping per RFC 8792
   "required": ["contract_version", "req_id", "outcome"],
   "properties": {
     "contract_version": { "const": "1" },
-    "req_id": { "type": "string", "minLength": 1 },
+    "req_id": { "type": "string", "minLength": 1, "maxLength": 64, "\
+    pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "outcome": {
       "type": "string",
       "enum": ["accepted", "possibly_sent", "queued_for_human", "rej\
@@ -2700,7 +2719,7 @@ Message in <xref target="sec-7-3"/> and a Binding Record in
         <t>content_ref names a different notice's Sidecar directory and a non-matching index — it is neither <tt>&lt;notice_id&gt;.attachments/0</tt> for its own array position 0, nor prefixed by this document's own notice_id. Schema validation alone reports zero errors; only the content_ref index/prefix post-check catches it.</t>
         <t>The validator's own errors for this document:</t>
         <sourcecode type="text"><![CDATA[
-$.attachments[0].content_ref: 'OTHER-NOTICE.attachments/7' !=
+$.message.attachments[0].content_ref: 'OTHER-NOTICE.attachments/7' !=
   'n-index-mismatch.attachments/0'
 ]]></sourcecode>
         <figure anchor="fx-notice-ref-mismatch-src">
@@ -2755,12 +2774,14 @@ the list of what a green run does not prove.)</em></t>
       <t>The suite is the golden documents under <tt>fixtures/valid/</tt> and
 <tt>fixtures/invalid/</tt>, and a validator, <tt>fixtures/validate.py</tt>.
 This document's part of the suite contains
-<strong>68 fixtures — 25 valid and 43 invalid</strong>; the fixtures of the
-companion document <xref target="AMMP-PEER"/> make up the rest of the 132.</t>
+<strong>71 fixtures — 26 valid and 45 invalid</strong>; the fixtures of the
+companion document <xref target="AMMP-PEER"/> make up the rest of the 136.</t>
       <t><strong>Running it.</strong> <tt>python3 fixtures/validate.py</tt> takes
 no arguments and needs no counterpart, network, or dependency. It exits 0 if
-and only if every fixture under <tt>valid/</tt> passes and every fixture under
-<tt>invalid/</tt> fails: <strong>the fixtures are the other side.</strong></t>
+and only if every fixture under <tt>valid/</tt> passes, every fixture under
+<tt>invalid/</tt> fails, and the signed cases, MIME cases and RFC 8032 vectors
+of <xref target="AMMP-PEER"/>, which it runs after them, all give their expected
+results: <strong>the fixtures are the other side.</strong></t>
       <t><strong>How a fixture is mapped to a schema.</strong> By filename prefix — <tt>request-</tt> to
 the submit-request schema, <tt>notice-</tt> to deliver-notice, <tt>result-</tt> to
 result, <tt>message-</tt> to inbound-message, <tt>identity-</tt> to binding-record, and,
@@ -2825,7 +2846,7 @@ Runtime-minted notice identifier, not the provider <tt>message.id</tt>.</t>
 and quotas.</t>
         </li>
         <li>
-          <t>Single writer and single drainer per Namespace.</t>
+          <t>Single writer and single drainer of each <tt>outbound/</tt>.</t>
         </li>
         <li>
           <t>No spooled body for a quarantined or blocked message
@@ -3032,13 +3053,22 @@ Schema project publishes it, Core and Validation together, rather than as an
 expired Internet-Draft; RFC 8792 is informative.</t>
         </li>
         <li>
+          <t><strong>Corrections.</strong> <xref target="sec-6-1"/> says what a
+Runtime may do when it restarts in the middle of a hand-off, defines
+<tt>recipients</tt> by outcome, reports a partial acceptance as
+<tt>accepted</tt>, and no longer lists a "duplicate index", which a Submit
+Request has no member for. The rule of one writer and one drainer is stated for
+<tt>outbound/</tt>.</t>
+        </li>
+        <li>
           <t><strong>Wire changes.</strong></t>
           <ul spacing="normal">
             <li>
               <t>A <tt>req_id</tt> or <tt>notice_id</tt> is at most 64
 characters (<xref target="sec-4-1"/>), so that every file name built from it
 fits in 255 octets; the -00 set no limit. The schemas that carry them say
-so.</t>
+so, and the Result's <tt>req_id</tt> also has the Submit Request's
+character set.</t>
             </li>
             <li>
               <t>In the Result, <tt>stamp</tt> replaces <tt>attestation</tt>,

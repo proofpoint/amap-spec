@@ -56,7 +56,7 @@
     "subject": {
       "type": "string",
       "description": "the subject the receiver publishes as message.subject; no control characters.",
-      "pattern": "^[^\u0000-\u001f]*(?!\\n)$"
+      "pattern": "^[^\u0000-\u001f\u007f]*(?!\\n)$"
     },
     "body_sha256": {
       "type": "string",

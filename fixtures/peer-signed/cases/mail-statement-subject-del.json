@@ -1,0 +1,28 @@
+{
+  "description": "A subject that ends in DEL (U+007F), a control character the schema's pattern excludes.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <lgI9ffDMhApD6MpxP9FEFg@host-a.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoibGdJOWZmRE1oQXBENk1weFA5RkVGZyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlfyIsImJvZHlfc2hhMjU2IjoiYmE5NjIwYWY5MmNkNzMzZGZjZjE2NjdiZTFlMzE0Y2IzNzYyOGZmNWJkOGZlY2IyMTgwMzc4ZjEyZThkNjcwNSIsImF0dGFjaG1lbnRzIjpbXX0.7u3A8dezq9I75SOmS6wGvlRSBQOl4ebbi1KxGdCNwSUWggxqJXA1KiNRMk6WHr5C9yhUK0t4zEMcEc_o16atBg"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "mail",
+        "cause": "statement_schema"
+      }
+    }
+  ]
+}

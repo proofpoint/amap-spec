@@ -1,5 +1,5 @@
 {
-  "description": "THE FINITE-RETENTION CONSEQUENCE, pinned: with retention equal to P, the record is pruned at 16:00:01. A resend of the same id re-signed with a fresh ts then finds no record and is PLACED AGAIN. The profile's MAY to resend is therefore idempotent only within retention; a deployment that cannot accept this forbids re-signing (§5.5).",
+  "description": "THE FINITE-RETENTION CONSEQUENCE, pinned: with retention equal to P, the record is pruned at 16:00:01. A second statement signed for the same id with a fresh ts, which a sending Runtime must not make, then finds no record and is PLACED AGAIN.",
   "steps": [
     {
       "candidate": {

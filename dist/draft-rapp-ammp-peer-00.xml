@@ -281,13 +281,14 @@ not a violation: an Agent is only ever pointed at a roster its deployment
 exposes.</t>
         </li>
         <li>
-          <t><strong>Conveyed, where the consumer is an Agent.</strong> Whatever points an
-Agent at the roster, whether a Connector that surfaces it or a deployment that
-tells the Agent where to read it, MUST convey that membership is neither
+          <t><strong>Conveyed, where the consumer is an Agent.</strong> A Connector
+that points its Agent at the roster MUST convey that membership is neither
 authorisation nor a prediction of acceptance, that the roster is not the
 Agent's identity and its own entry is not a peer, and that an absent or stale
 roster means unknown. Stating these in text the Agent receives whenever it is
-pointed at the roster satisfies this; no tool is required.</t>
+pointed at the roster satisfies this; no tool is required. Where the deployment
+itself tells the Agent where to read the roster, telling it the same is the
+deployment's part, and not an obligation of a conformance class.</t>
         </li>
       </ul>
       <t>The roster's shape is pinned by its schema (<xref target="app-roster"/>)
@@ -314,8 +315,9 @@ which Agents task one another, and by no deployment that only handles mail.</t>
 <tt>peer/</tt> asserts authenticated, same-principal peer origin, and the
 document <tt>kind</tt> is <tt>peer</tt>. What a Connector does with a peer
 message (delegation, review, notification) is the Connector's business.
-Because the kind and the tree share a name, the rule that a document's
-<tt>kind</tt> equals the name of the tree it was read from is mechanical.</t>
+Each tree holds Notices of one <tt>kind</tt>, <tt>deliver</tt> under
+<tt>inbound/notices/</tt> and <tt>peer</tt> under <tt>peer/notices/</tt>, so
+checking a Notice against its tree is mechanical.</t>
         <t>The profile adds an origin class and reuses mail threading for
 correlation. It defines no call or return semantics, no method or operation
 member, and no status vocabulary for the work itself: a reply is prose
@@ -407,8 +409,10 @@ it.</t>
 Runtime's sole assertion of its origin class: <tt>inbound/</tt> is mail, and
 <tt>peer/</tt> is same-principal peer origin. A Connector MUST derive the
 class from the tree, and MUST NOT derive or override it from any member of the
-document. A document whose <tt>kind</tt> does not equal the name of the tree it
-was read from is dropped under the rule of <xref target="AMMP" section="7.1" relative="#sec-7-1"/>. A Connector
+document. The <tt>kind</tt> of a Notice is <tt>deliver</tt> under
+<tt>inbound/notices/</tt> and <tt>peer</tt> under <tt>peer/notices/</tt>; a Notice
+with any other pairing is dropped under the rule of
+<xref target="AMMP" section="7.1" relative="#sec-7-1"/>. A Connector
 that cannot establish which tree a document came from MUST treat it as
 mail.</t>
         <t>The peer tree asserts authenticated origin: a same-principal Agent,
@@ -576,10 +580,13 @@ requires only that the window exists and is configured.</t>
 Runtime cannot resolve from its own ledger MUST produce a <tt>rejected</tt>
 Result with <tt>reason_code</tt> <tt>unresolved_reply</tt>. A Runtime MUST NOT
 strip the key and route the message on <tt>draft.to</tt> as a new peer message.
-A key that resolves but whose reverse edge is not permitted (no declared edge,
-or an expired window) MUST likewise produce a <tt>rejected</tt> Result
-(<tt>reason_code</tt> <tt>peer_reply_window_expired</tt>, or the Runtime's own
-code), and MUST NOT be re-routed. A Peer Notice MUST carry
+A reply to a message the Runtime placed for the submitting Agent, addressed to
+that message's sender, needs no declared edge. A key whose reply window has
+expired, or one that names a message the submitting Agent itself sent when the
+edge that a follow-up needs is not declared (<xref target="sec-peer-edges"/>),
+MUST likewise produce a <tt>rejected</tt> Result
+(<tt>reason_code</tt> <tt>peer_reply_window_expired</tt> for the first, or the
+Runtime's own code), and MUST NOT be re-routed. A Peer Notice MUST carry
 <tt>in_reply_to</tt> if and only if the placing Runtime resolved it from its own
 ledger to a peer message id that it issued or placed.</t>
         <t>The reason is the reason this profile exists. On the peer lane, a message
@@ -884,7 +891,8 @@ JWS Signing Input as received, under the verification policy of
               <t><strong>Statement.</strong> (a) The payload is UTF-8 without a byte-order
 mark, and parses as JSON with no repeated member name and no non-JSON constant.
 It validates against the schema. (b) Every
-rule of <xref target="sec-peer-stmt"/> that the schema cannot express holds.</t>
+rule of <xref target="sec-peer-stmt"/> that the schema cannot express holds,
+except the rule for <tt>asserted_by</tt>, which is check 8.</t>
             </li>
             <li>
               <t><strong>Key domain.</strong> The domain of <tt>from</tt> is one of the domains
@@ -1149,18 +1157,14 @@ record that is not <tt>done</tt>. A known statement replayed after its retention
 has lapsed fails freshness, so it is demoted and never placed. Duplicate
 suppression is therefore effective only within retention: this profile does not
 promise exactly-once delivery, and an implementation MUST NOT claim it.</t>
-          <t><strong>Resending.</strong> A sending Runtime whose hand-off was ambiguous MAY
-resend the same <tt>id</tt>, signed again with a new <tt>ts</tt>. If the first
-copy arrived and is retained, the resend is dropped at check 12, and the control
-notice tells the sender so; if the first copy did not arrive, the resend is
-placed. A sending Runtime that resends MUST keep the same <tt>id</tt>, including
-across a resend that a person approved.</t>
-          <t>This permission is idempotent only within retention. Once the first
-copy's record has been pruned, a resend of the same <tt>id</tt> under a fresh
-<tt>ts</tt> finds no record, and is placed a second time. A deployment that
-cannot accept that MUST forbid signing again in its own deployment profile, and
-resend only the original bytes, which check 2 drops or freshness demotes. The
-permission is kept for portability, not as a recommendation.</t>
+          <t><strong>An uncertain hand-off.</strong> The rules of
+<xref target="AMMP" section="6.1" relative="#sec-6-1"/> hold for a peer message
+as for any other: a sending Runtime that cannot establish whether the provider
+accepted it reports <tt>possibly_sent</tt>, and does not hand it over again. A
+Runtime MUST NOT sign a second statement for the same <tt>id</tt>. A message
+handed over again after a restart, as that section allows, therefore carries the
+statement already signed, and is never placed twice: check 2 drops the second
+copy while the record is retained, and freshness demotes it after that.</t>
           <t><strong>Recovery.</strong> The store and H MUST survive a restart. If the
 receiver loses the store, or cannot show that a restored store is complete, it
 MUST restore this barrier: no statement that could already have been accepted
@@ -1224,7 +1228,8 @@ receiving Runtime's decision. If correlation fails, the outcome is "refuse:
 unresolved reply"; if permission fails, it is "refuse: no edge". Neither is
 demoted.</t>
           <t><strong>At submission.</strong> The sending Runtime MUST apply the same binding:
-a reply key resolves only if the submitting Agent is the record's local Agent.
+a reply key resolves only if the submitting Agent is the record's local Agent
+and the request's recipient is its remote Agent.
 It SHOULD also refuse at submission a message it already knows the receiver
 will refuse, such as one for a pair it knows has no edge or is held by policy,
 so that the Agent learns of it at once. The receiver remains the authority.</t>
@@ -1475,8 +1480,7 @@ stated here, not in the schema.</t>
             <t><strong>Shape.</strong> A boolean over an explicit window, plus the most
 recent timestamp. There is no count, because a count would assert a precision
 that a measure of delivery lacks. <tt>derived_from</tt> is optional, and present
-only where the Runtime observed the derivation itself (the sender's reply key
-named a notice in its mail tree).</t>
+only where the Runtime observed the derivation itself.</t>
           </li>
           <li>
             <t><strong>Absence means "not assessed".</strong> A consumer MUST NOT read the
@@ -1509,10 +1513,8 @@ the signature.</t>
 member would ride on the Submit Request, whose envelope is closed, so adding it
 would be a major change; it would work only when the sender cooperates, which is
 the case where it is least needed; and a forgeable member invites readers to
-trust it. Most of its value is recovered without one: when a sender's reply key
-names a notice in its <em>mail</em> tree, the Runtime knows which external
-message the peer message derives from, and records that as its own observation
-(<tt>derived_from</tt>, and the audit log).</t>
+trust it. Nor does a reply key carry lineage: one that names a mail notice does
+not resolve, and the request is refused (<xref target="sec-peer-corr"/>).</t>
       </section>
       <section anchor="sec-peer-presentation">
         <name>Delivery Outcomes, Retention, Deletion and Presentation</name>
@@ -1638,8 +1640,9 @@ conformance, in addition to the Runtime class:</t>
 satisfy the same schema the valid <tt>peer-*</tt> fixtures satisfy;</t>
         </li>
         <li>
-          <t>MUST refuse to emit into <tt>peer/</tt> any document that would fail that
-schema, and MUST NOT emit a <tt>peer</tt> document into <tt>inbound/</tt>
+          <t>MUST refuse to emit into <tt>peer/notices/</tt> any Notice that would
+fail that schema, and MUST NOT emit a <tt>peer</tt> Notice into
+<tt>inbound/</tt>; a peer body uses the Inbound Message schema
 (<xref target="sec-peer-tree"/>);</t>
         </li>
         <li>
@@ -1703,8 +1706,7 @@ does not reopen a replay window.</t>
 origin for as long as it is fresh. The replay store, the high-water clock H and
 the recovery floor (<xref target="sec-peer-replay"/>) bound how long that is,
 including across a clock that steps backwards and a store that is lost. The
-profile does not promise exactly-once delivery, and says so; a deployment that
-needs it beyond the retention period has to forbid re-signing.</t>
+profile does not promise exactly-once delivery, and says so.</t>
       <t><strong>Parsing hostile input.</strong> The verifier reads data an attacker
 chose. Before it verifies, it reads only the protected header, which is small
 and has exactly two members; it verifies the signature over the exact bytes
@@ -2264,7 +2266,7 @@ NOTE: '\' line wrapping per RFC 8792
       "type": "string",
       "description": "the subject the receiver publishes as message.\
     subject; no control characters.",
-      "pattern": "^[^\u0000-\u001f]*(?!\\n)$"
+      "pattern": "^[^\u0000-\u001f\u007f]*(?!\\n)$"
     },
     "body_sha256": {
       "type": "string",
@@ -3251,7 +3253,7 @@ either at verification or at configuration, which are two separate gates;</t>
 splitter;</t>
         </li>
         <li>
-          <t><tt>cases/</tt>: 137 sequences of candidates and events (a crash at each
+          <t><tt>cases/</tt>: 138 sequences of candidates and events (a crash at each
 point of <xref target="sec-peer-replay"/>, recovery, loss of the store with and
 without H, an operator bound, clock and window changes, and edge and key
 changes), each step with the outcome, cause, published members and Control
@@ -3317,12 +3319,29 @@ location to Agents is described as the deployment's part
           <t><strong>Corrections.</strong> The replay floor's initial state is
 stated; the key-retirement bound gives clock skew as the reason for F;
 Presentation names a verified statement as the other source of
-<tt>message.from</tt>; two bullets titled "Written whole and atomically" are
-titled for the ordering rule they state; and the summaries of
+<tt>message.from</tt>; the two bullets draft-rapp-ammp-00 titled "Written whole
+and atomically" are "Adopted before published" (<xref target="sec-directory"/>)
+and "Adopted before listed" (<xref target="sec-roster"/>), after the rule each
+states; and the summaries of
 <tt>in_reply_to</tt> in <xref target="sec-peer-conformance"/> and in the table
 of <xref target="sec-peer-corr"/> state that section's rule, present if and
 only if the placing Runtime resolved it, where they had asked for the member
 on every reply.</t>
+        </li>
+        <li>
+          <t><strong>Contradictions removed.</strong> A sending Runtime no longer
+may resend an <tt>id</tt> under a new signature: the rule of
+<xref target="AMMP" section="6.1" relative="#sec-6-1"/> for an uncertain hand-off
+holds on the peer lane too (<xref target="sec-peer-replay"/>). A Notice's
+<tt>kind</tt> is checked against its tree by the pairing the schemas state, not
+by the tree's name (<xref target="sec-peer-origin"/>), and the duty to refuse an
+invalid document covers Notices, not peer bodies. A reply within its window needs
+no declared edge at submission, as at reception
+(<xref target="sec-peer-corr"/>), and there too its recipient must be the other
+Agent of the message it answers (<xref target="sec-peer-edges"/>). A reply key that names a mail notice is no
+longer given as a source of <tt>derived_from</tt>, since it is refused
+(<xref target="sec-peer-exposure"/>). The <tt>asserted_by</tt> rule is applied at
+check 8 only (<xref target="sec-peer-verify"/>).</t>
         </li>
         <li>
           <t><strong>Identifier length.</strong> A Peer Notice's

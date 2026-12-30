@@ -442,9 +442,10 @@ def build():
           {"candidate": c, "expect": pre("drop", "duplicate")}])
     st = stmt()
     st2 = dict(st, ts="2026-10-09T15:05:00Z")
-    case("seq-resend-same-id", "A sending runtime whose hand-off was ambiguous resends the SAME id, "
-         "re-signed with a new ts. The first copy arrived, so the resend is dropped as a duplicate, "
-         "and the control notice tells the sender. Effective idempotence within the retention only.",
+    case("seq-resend-same-id", "A second statement signed for the same id, with a new ts, which a "
+         "sending Runtime must not make. The first copy arrived and is retained, so the second is "
+         "dropped as a duplicate, and the control notice tells the sender. This holds within the "
+         "retention only.",
          [{"candidate": cand(st), "expect": peer(st)},
           {"candidate": cand(st2), "expect": ctl("drop", "duplicate", st2)}])
     st = stmt()
@@ -666,10 +667,8 @@ def build():
     st = stmt(ts="2026-10-09T15:00:00Z")
     st2 = dict(st, ts="2026-10-09T16:00:00Z")
     case("seq-resign-after-retention", "THE FINITE-RETENTION CONSEQUENCE, pinned: with retention equal "
-         "to P, the record is pruned at 16:00:01. A resend of the same id re-signed with a fresh ts "
-         "then finds no record and is PLACED AGAIN. The profile's MAY to resend is therefore "
-         "idempotent only within retention; a deployment that cannot accept this forbids re-signing "
-         "(§5.5).",
+         "to P, the record is pruned at 16:00:01. A second statement signed for the same id with a "
+         "fresh ts, which a sending Runtime must not make, then finds no record and is PLACED AGAIN.",
          [{"candidate": cand(st), "expect": peer(st)},
           {"now": "2026-10-09T16:00:01Z", "candidate": cand(st2), "expect": peer(st2)}])
 
@@ -909,6 +908,11 @@ def build():
         "field's name before this document: neither field of this profile is present, so ordinary "
         "mail. The old name is not accepted.", ccand(c, name=old + "Control"),
         pre("mail", "no_statement"), receiver=RA)
+
+    # Added last, so that no earlier case's minted id moves.
+    st = stmt(subject="Run the conformance suite\x7f")
+    one("mail-statement-subject-del", "A subject that ends in DEL (U+007F), a control character the "
+        "schema's pattern excludes.", cand(st), pre("mail", "statement_schema"))
 
 
 MIME = []

@@ -214,11 +214,11 @@ note = "Submit-time Runtime behaviour."
 text = "A Runtime MUST NOT strip the key and route the message on draft.to as a new peer message."
 
 [[sentence]]
-id = "bdf299852c10"
+id = "69af489a74d5"
 section = "sec-peer-corr"
 class = "operational"
-note = "Submit-time Runtime behaviour."
-text = "A key that resolves but whose reverse edge is not permitted (no declared edge, or an expired window) MUST likewise produce a rejected Result (reason_code peer_reply_window_expired, or the Runtime's own code), and MUST NOT be re-routed."
+note = "Submit-time Runtime behaviour. Check: with only the edge from A to B declared, a reply from B to a message placed for it is routed; one whose window has expired is rejected."
+text = "A key whose reply window has expired, or one that names a message the submitting Agent itself sent when the edge that a follow-up needs is not declared (), MUST likewise produce a rejected Result (reason_code peer_reply_window_expired for the first, or the Runtime's own code), and MUST NOT be re-routed."
 
 [[sentence]]
 id = "0d5bd377d0d4"
@@ -550,25 +550,11 @@ note = "A claim an implementation must not make; nothing in a document to check.
 text = "Duplicate suppression is therefore effective only within retention: this profile does not promise exactly-once delivery, and an implementation MUST NOT claim it."
 
 [[sentence]]
-id = "5dd336f1d9b7"
-section = "sec-peer-replay"
-class = "fixture"
-fixtures = ["peer-signed/cases/seq-resend-same-id.json", "peer-signed/cases/seq-resign-after-retention.json"]
-text = "A sending Runtime whose hand-off was ambiguous MAY resend the same id, signed again with a new ts."
-
-[[sentence]]
-id = "6bb0a9084183"
+id = "aef94f8ce4e0"
 section = "sec-peer-replay"
 class = "operational"
-note = "Sender behaviour across resends."
-text = "A sending Runtime that resends MUST keep the same id, including across a resend that a person approved."
-
-[[sentence]]
-id = "8559369e5d48"
-section = "sec-peer-replay"
-class = "operational"
-note = "A deployment-profile choice."
-text = "A deployment that cannot accept that MUST forbid signing again in its own deployment profile, and resend only the original bytes, which check 2 drops or freshness demotes."
+note = "Sender behaviour across hand-offs. seq-resign-after-retention shows what a receiver does with a second statement for one id once the record is pruned."
+text = "A Runtime MUST NOT sign a second statement for the same id."
 
 [[sentence]]
 id = "adf8eaa039df"
@@ -613,11 +599,11 @@ fixtures = ["peer-signed/cases/refuse-no-edge.json", "peer-signed/cases/refuse-f
 text = "The edge MUST be checked against the receiver's own graph."
 
 [[sentence]]
-id = "8609ce08557a"
+id = "a3ebf0c6eb2d"
 section = "sec-peer-edges"
 class = "operational"
-note = "Submit-time sender behaviour."
-text = "The sending Runtime MUST apply the same binding: a reply key resolves only if the submitting Agent is the record's local Agent."
+note = "Submit-time sender behaviour. Check: a reply key for a message from A, on a request addressed to C, is rejected."
+text = "The sending Runtime MUST apply the same binding: a reply key resolves only if the submitting Agent is the record's local Agent and the request's recipient is its remote Agent."
 
 [[sentence]]
 id = "12f66e683ac2"
@@ -893,11 +879,11 @@ fixtures = ["valid/peer-minimal.json", "valid/peer-result.json", "valid/peer-exp
 text = "MUST produce Peer Notices valid against the peer-notice schema (), and MUST confirm that its own emitted Peer Notices satisfy the same schema the valid peer-* fixtures satisfy;"
 
 [[sentence]]
-id = "65f0fe37761a"
+id = "f59ee70191eb"
 section = "sec-peer-conformance"
 class = "fixture"
 fixtures = ["invalid/notice-kind-peer.json", "invalid/peer-kind-deliver.json"]
-text = "MUST refuse to emit into peer/ any document that would fail that schema, and MUST NOT emit a peer document into inbound/ ();"
+text = "MUST refuse to emit into peer/notices/ any Notice that would fail that schema, and MUST NOT emit a peer Notice into inbound/; a peer body uses the Inbound Message schema ();"
 
 [[sentence]]
 id = "3d6100731ce6"
@@ -1097,11 +1083,11 @@ note = "Filesystem placement: which location is written, and that it is never cr
 text = "It MUST publish the roster only into a location the deployment designates for it, and MUST NOT create that location."
 
 [[sentence]]
-id = "6e9aa8a5b268"
+id = "e8ecc50a0c28"
 section = "sec-roster"
 class = "operational"
-note = "What an agent is told, and by whom, is presentation behaviour of the connector or deployment, checked operationally. Reworded 2026-09-24 so the duty falls on whatever points the agent at the roster, not only a connector tool."
-text = "Whatever points an Agent at the roster, whether a Connector that surfaces it or a deployment that tells the Agent where to read it, MUST convey that membership is neither authorisation nor a prediction of acceptance, that the roster is not the Agent's identity and its own entry is not a peer, and that an absent or stale roster means unknown."
+note = "What an Agent is told is the Connector's presentation behaviour, checked operationally. The duty is the Connector's, since a deployment is not a conformance class."
+text = "A Connector that points its Agent at the roster MUST convey that membership is neither authorisation nor a prediction of acceptance, that the roster is not the Agent's identity and its own entry is not a peer, and that an absent or stale roster means unknown."
 
 [[sentence]]
 id = "c71c1487ada2"

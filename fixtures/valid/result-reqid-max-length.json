@@ -1,0 +1,6 @@
+{
+  "contract_version": "1",
+  "req_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "outcome": "rejected",
+  "detail": "schema validation failed"
+}

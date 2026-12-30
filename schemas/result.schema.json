@@ -7,7 +7,7 @@
   "required": ["contract_version", "req_id", "outcome"],
   "properties": {
     "contract_version": { "const": "1" },
-    "req_id": { "type": "string", "minLength": 1 },
+    "req_id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
     "outcome": {
       "type": "string",
       "enum": ["accepted", "possibly_sent", "queued_for_human", "rejected"]

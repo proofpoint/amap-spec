@@ -467,9 +467,11 @@ it, after deciding, while it hands the message to the provider, after the
 provider accepted it but before the Runtime recorded that, or after writing
 the Result but before archiving the request. The draft fixes what the Agent
 sees: exactly one Result for each request the Runtime consumes, and
-`accepted` only once the provider has accepted the message for relay. It
-does not say whether a message is sent at most once or at least once; that
-is the Runtime's choice.
+`accepted` only once the provider has accepted the message for relay. After
+a restart in the middle of a hand-off it leaves the Runtime a choice: hand
+the same message over again before writing the Result, or report
+`possibly_sent`. While it runs, a Runtime does not repeat a hand-off whose
+outcome it cannot establish.
 
 **A record outside the Volume.** Either choice needs a durable record of
 each request in the Runtime's own storage, keyed by Namespace and `req_id`,
@@ -482,7 +484,9 @@ work that lets the record answer every question after a restart:
 1. Stage the request, decide, and record the verdict.
 2. For a request that is to be sent, assign the `message_id` and record
    that the hand-off is starting.
-3. Hand the message to the provider, and record its answer.
+3. Hand the message to the provider, and record its answer, for each
+   recipient. A message accepted for some recipients and refused for others
+   is `accepted`, and the Result's `recipients` lists only the accepted ones.
 4. Write the Result.
 5. Move the request to `processed/`, or delete it.
 
@@ -512,9 +516,12 @@ provider that suppresses duplicates, by an idempotency key or by
 `Message-ID`, then delivers it once; the key comes from the record, not from
 the `req_id` alone (section 5.1). Otherwise some recipients can receive two
 copies: receiving mail systems do not reliably discard a repeated
-`Message-ID`. A message can then be sent twice, but it is never lost. If the
-provider never answers and the Runtime stops retrying, it writes
-`possibly_sent`, as above.
+`Message-ID`. A message can then be sent twice, but it is not lost to the
+restart. If the outcome of that hand-off cannot be established either, the
+Runtime writes `possibly_sent`, as above, and does not try again. For a peer
+message between hosts, the record also holds the signed statement: the same
+statement is sent again, never a new one for the same `id` (companion draft,
+"The Replay Store, Windows and Recovery").
 
 Which is right depends on the deployment: where a lost message costs more
 than a duplicate, at least once; where a duplicate would do harm, at most
@@ -653,7 +660,7 @@ not depend on any one validator.
 
 Engines without lookahead, such as RE2 (Go's `regexp`), Rust's `regex` crate
 and POSIX ERE, cannot compile `(?!`, so the schemas that carry the guard
-(every schema except result and binding-record) fail to load on them. Those
+(every schema except binding-record) fail to load on them. Those
 engines already treat `$` as the end of the string and never had the gap. On
 one of them, remove the `(?!\n)` from each pattern rather than adding a check
 outside the pattern, which would be unnecessary. The failure is a compile

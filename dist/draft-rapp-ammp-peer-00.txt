@@ -90,7 +90,7 @@ Table of Contents
        5.6.2.  Carriage, and the Candidate the Verifier Sees . . . .  17
        5.6.3.  Verification  . . . . . . . . . . . . . . . . . . . .  20
        5.6.4.  Outcomes  . . . . . . . . . . . . . . . . . . . . . .  22
-       5.6.5.  The Replay Store, Windows and Recovery  . . . . . . .  23
+       5.6.5.  The Replay Store, Windows and Recovery  . . . . . . .  24
        5.6.6.  Correlation and Edges Between Hosts . . . . . . . . .  26
        5.6.7.  Keys  . . . . . . . . . . . . . . . . . . . . . . . .  27
        5.6.8.  Control Notices . . . . . . . . . . . . . . . . . . .  29
@@ -379,13 +379,13 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       violation: an Agent is only ever pointed at a roster its
       deployment exposes.
 
-
-
-
-
-
-
-
+   *  *Conveyed, where the consumer is an Agent.* A Connector that
+      points its Agent at the roster MUST convey that membership is
+      neither authorisation nor a prediction of acceptance, that the
+      roster is not the Agent's identity and its own entry is not a
+      peer, and that an absent or stale roster means unknown.  Stating
+      these in text the Agent receives whenever it is pointed at the
+      roster satisfies this; no tool is required.  Where the deployment
 
 
 
@@ -394,14 +394,9 @@ Rapp & Adams              Expires 24 April 2027                 [Page 7]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
-   *  *Conveyed, where the consumer is an Agent.* Whatever points an
-      Agent at the roster, whether a Connector that surfaces it or a
-      deployment that tells the Agent where to read it, MUST convey that
-      membership is neither authorisation nor a prediction of
-      acceptance, that the roster is not the Agent's identity and its
-      own entry is not a peer, and that an absent or stale roster means
-      unknown.  Stating these in text the Agent receives whenever it is
-      pointed at the roster satisfies this; no tool is required.
+      itself tells the Agent where to read the roster, telling it the
+      same is the deployment's part, and not an obligation of a
+      conformance class.
 
    The roster's shape is pinned by its schema (Appendix C) and by the
    roster-* fixtures (Appendix E).  The envelope is Runtime-authored and
@@ -430,9 +425,9 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    The tree is named for what it asserts, not for what it is used for:
    peer/ asserts authenticated, same-principal peer origin, and the
    document kind is peer.  What a Connector does with a peer message
-   (delegation, review, notification) is the Connector's business.
-   Because the kind and the tree share a name, the rule that a
-   document's kind equals the name of the tree it was read from is
+   (delegation, review, notification) is the Connector's business.  Each
+   tree holds Notices of one kind, deliver under inbound/notices/ and
+   peer under peer/notices/, so checking a Notice against its tree is
    mechanical.
 
    The profile adds an origin class and reuses mail threading for
@@ -441,6 +436,11 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    reply is prose authored by an Agent, with the posture of any other
    peer content.  This keeps the profile on the mail side of the line
    drawn in Section 1.5 of [AMMP].
+
+
+
+
+
 
 
 
@@ -549,11 +549,11 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    Runtime's sole assertion of its origin class: inbound/ is mail, and
    peer/ is same-principal peer origin.  A Connector MUST derive the
    class from the tree, and MUST NOT derive or override it from any
-   member of the document.  A document whose kind does not equal the
-   name of the tree it was read from is dropped under the rule of
-   Section 7.1 of [AMMP].  A Connector that cannot establish which tree
-   a document came from MUST treat it as mail.
-
+   member of the document.  The kind of a Notice is deliver under
+   inbound/notices/ and peer under peer/notices/; a Notice with any
+   other pairing is dropped under the rule of Section 7.1 of [AMMP].  A
+   Connector that cannot establish which tree a document came from MUST
+   treat it as mail.
 
 
 
@@ -790,10 +790,13 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    (in_reply_to, or else draft.reply_to_message_id) that the Runtime
    cannot resolve from its own ledger MUST produce a rejected Result
    with reason_code unresolved_reply.  A Runtime MUST NOT strip the key
-   and route the message on draft.to as a new peer message.  A key that
-   resolves but whose reverse edge is not permitted (no declared edge,
-   or an expired window) MUST likewise produce a rejected Result
-   (reason_code peer_reply_window_expired, or the Runtime's own code),
+   and route the message on draft.to as a new peer message.  A reply to
+   a message the Runtime placed for the submitting Agent, addressed to
+   that message's sender, needs no declared edge.  A key whose reply
+   window has expired, or one that names a message the submitting Agent
+   itself sent when the edge that a follow-up needs is not declared
+   (Section 5.6.6), MUST likewise produce a rejected Result (reason_code
+   peer_reply_window_expired for the first, or the Runtime's own code),
    and MUST NOT be re-routed.  A Peer Notice MUST carry in_reply_to if
    and only if the placing Runtime resolved it from its own ledger to a
    peer message id that it issued or placed.
@@ -826,13 +829,10 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    and so on).  A delivery outcome is not a peer message; it is kept in
    outbound/ext/<name>/ (Section 5.8).
 
-   *Delivery failure notices.* A Runtime that reports a terminal
-   delivery failure to the sending Agent SHOULD do so as a deliver
-   Notice in the sender's inbound/ tree, with message.from set to the
-   Runtime's own address (runtime@<domain> or equivalent), in_reply_to
-   set to the peer message id, and a body authored by the Runtime alone.
-   Such a notice MUST NOT be placed in peer/, and MUST NOT quote or
-   forward any text from the receiving Connector's outcome file.
+
+
+
+
 
 
 
@@ -841,6 +841,14 @@ Rapp & Adams              Expires 24 April 2027                [Page 15]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   *Delivery failure notices.* A Runtime that reports a terminal
+   delivery failure to the sending Agent SHOULD do so as a deliver
+   Notice in the sender's inbound/ tree, with message.from set to the
+   Runtime's own address (runtime@<domain> or equivalent), in_reply_to
+   set to the peer message id, and a body authored by the Runtime alone.
+   Such a notice MUST NOT be placed in peer/, and MUST NOT quote or
+   forward any text from the receiving Connector's outcome file.
 
    The Runtime is never an allowed peer sender, so this keeps it out of
    every Connector's peer policy.  The mail tree's untrusted-content
@@ -881,14 +889,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    sender_exposure (optional, Section 5.7) and sender_since (optional,
    Section 5.6.9).
 
-   Unlike the Runtime-authored notices (Section 10.1 of [AMMP]), the
-   statement is closed, because it is signed bytes that another Runtime
-   acts on.  A member the receiver does not know is a member it cannot
-   bind to what it publishes, and v is the path for evolution.  The
-   schema states the shapes.  The following rules, which JSON Schema
-   cannot express, are also part of the statement:
-
-
 
 
 
@@ -897,6 +897,13 @@ Rapp & Adams              Expires 24 April 2027                [Page 16]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   Unlike the Runtime-authored notices (Section 10.1 of [AMMP]), the
+   statement is closed, because it is signed bytes that another Runtime
+   acts on.  A member the receiver does not know is a member it cannot
+   bind to what it publishes, and v is the path for evolution.  The
+   schema states the shapes.  The following rules, which JSON Schema
+   cannot express, are also part of the statement:
 
    *  *Formats.* ts, sender_since and the timestamps in sender_exposure
       are [RFC3339] date-times in UTC, in whole seconds, with the Z
@@ -939,13 +946,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       is the statement's bytes, and the signature is the 64-byte Ed25519
       signature over the JWS Signing Input that [RFC7515] defines.
 
-   *  The protected header MUST contain exactly two members: alg, whose
-      value is Ed25519 ([RFC9864]), and kid, which names the signing key
-      (Section 5.6.7) and matches ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$. The
-      protected header MUST NOT exceed 256 bytes.  The receiver chooses
-      the key before it verifies, and verifies before it parses the
-      statement, so the key id is in the header, where the signature
-      covers it.
 
 
 
@@ -953,6 +953,14 @@ Rapp & Adams              Expires 24 April 2027                [Page 17]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   *  The protected header MUST contain exactly two members: alg, whose
+      value is Ed25519 ([RFC9864]), and kid, which names the signing key
+      (Section 5.6.7) and matches ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$. The
+      protected header MUST NOT exceed 256 bytes.  The receiver chooses
+      the key before it verifies, and verifies before it parses the
+      statement, so the key id is in the header, where the signature
+      covers it.
 
    *  Nothing else is accepted in the header.  Another alg, including
       none and the EdDSA of [RFC8037], which names no curve, would let a
@@ -992,6 +1000,16 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *The selection rule.* The admitting component reduces a message to a
    candidate, and the rule is the same at every receiver:
 
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 18]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    *  *Leaves.* Walk the MIME tree [RFC2046] depth-first, descending
       only into multipart/*. Every other part is a leaf, including
       message/rfc822, whose octets are its part body as transmitted.
@@ -1002,13 +1020,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *  *Attachments.* Every other leaf, in walk order, is an attachment:
       a text/html alternative, an inline image, or a second text/plain
       part.
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 18]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
 
    *  *No body leaf* means the empty body.
 
@@ -1046,6 +1057,15 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    hashes the result, and that same text is what it publishes as
    body_text.
 
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 19]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    *What is published.* On placement, the receiver takes all of the
    following from the verified statement, and MUST NOT take them from
    headers: message.id, in_reply_to and from; subject; sender_exposure;
@@ -1058,14 +1078,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *Comparisons.* Addresses (from, to, the edge graph, the ledger and
    Runtime addresses) compare the local part exactly and the domain
    case-insensitively in ASCII.  Ids compare exactly, because they are
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 19]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
-
    opaque.  After unfolding and trimming, Message-ID MUST be exactly
    "<", the id, "@", the domain and ">", with the id equal to the
    statement's id and the domain equal to the domain of from.
@@ -1102,18 +1114,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    3.   *Key.* kid names exactly one configured key, valid at the
         receiver's clock (not-before ≤ now ≤ not-after, inclusive).
 
-   4.   *Signature.* The signature is valid for that key over the JWS
-        Signing Input as received, under the verification policy of
-        Section 5.6.7.
-
-   5.   *Statement.* (a) The payload is UTF-8 without a byte-order mark,
-        and parses as JSON with no repeated member name and no non-JSON
-        constant.  It validates against the schema. (b) Every rule of
-        Section 5.6.1 that the schema cannot express holds.
-
-   6.   *Key domain.* The domain of from is one of the domains
-        configured for the Runtime that owns the key.  A key vouches
-        only for its own Runtime's domains (Section 5.4).
 
 
 
@@ -1121,6 +1121,20 @@ Rapp & Adams              Expires 24 April 2027                [Page 20]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   4.   *Signature.* The signature is valid for that key over the JWS
+        Signing Input as received, under the verification policy of
+        Section 5.6.7.
+
+   5.   *Statement.* (a) The payload is UTF-8 without a byte-order mark,
+        and parses as JSON with no repeated member name and no non-JSON
+        constant.  It validates against the schema. (b) Every rule of
+        Section 5.6.1 that the schema cannot express holds, except the
+        rule for asserted_by, which is check 8.
+
+   6.   *Key domain.* The domain of from is one of the domains
+        configured for the Runtime that owns the key.  A key vouches
+        only for its own Runtime's domains (Section 5.4).
 
    7.   *Freshness.* ts lies within the window of Section 5.6.5.  While
         peer admission is closed (no trustworthy bound, Section 5.6.5),
@@ -1157,6 +1171,13 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *  otherwise, the receiver's own graph must have the edge from from
       to to (Section 5.6.6);
 
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 21]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    *  any deployment admission policy is applied (Section 5.6.9);
 
    *  otherwise, the decision is placement.
@@ -1165,18 +1186,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    (Section 5.6.5).  Only a persisted placement decision is ever
    published; a persisted refusal or drop MUST NOT be published,
    whatever happens afterwards.
-
-
-
-
-
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 21]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
 
 5.6.4.  Outcomes
 
@@ -1217,6 +1226,14 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    | edge       |                                        |             |
    +------------+----------------------------------------+-------------+
    | refuse:    | A deployment admission policy          | SHOULD,     |
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 22]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
+
    | policy     | (Section 5.6.9).                       | with        |
    |            |                                        | policy_code |
    +------------+----------------------------------------+-------------+
@@ -1226,14 +1243,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *Mail, demoted.* Demotion is a classification, not a delivery.  The
    candidate goes to ordinary mail admission and the deployment's lane
    policy; where that policy gives the pair no mail lane, it is not
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 22]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
-
    delivered.  The demoted notice MUST NOT carry sender_exposure, the
    statement or the signature, and carries the mail-admission verdict
    the admitting component attached.  Mail admission MUST NOT treat an
@@ -1272,15 +1281,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    reservation, not that the task failed.  Whether and how the sending
    Agent learns of an outcome is governed by Section 5.6.8.
 
-5.6.5.  The Replay Store, Windows and Recovery
-
-   *Windows.* The receiver accepts ts when lower ≤ ts ≤ now + F, both
-   bounds inclusive, where lower = max(H − P, floor):
-
-   *  *F*, the allowance for clock skew, defaults to 300 seconds and
-      MUST NOT exceed 900.
-
-
 
 
 
@@ -1289,6 +1289,14 @@ Rapp & Adams              Expires 24 April 2027                [Page 23]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+5.6.5.  The Replay Store, Windows and Recovery
+
+   *Windows.* The receiver accepts ts when lower ≤ ts ≤ now + F, both
+   bounds inclusive, where lower = max(H − P, floor):
+
+   *  *F*, the allowance for clock skew, defaults to 300 seconds and
+      MUST NOT exceed 900.
 
    *  *P*, the past window, defaults to 3600 seconds, and MUST be at
       least 300 and at most 86400.  A message that arrives later than P
@@ -1327,15 +1335,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
        record is done.  A reservation is undecided, and authorizes
        nothing.
 
-   2.  *Decide.* The receiver routes, correlates, permits and applies
-       policy (Section 5.6.3), and persists the disposition on the
-       record, which becomes decided.  A refusal or drop also marks its
-       control notice as pending.
 
-   3.  *Effect.* For a placement, the notice is written under the minted
-       notice_id; for a refusal or drop, the Control Notice is durably
-       queued.  Only then is the record done.  Placement is idempotent:
-       a notice that is already present is not written again.
 
 
 
@@ -1345,6 +1345,16 @@ Rapp & Adams              Expires 24 April 2027                [Page 24]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
+
+   2.  *Decide.* The receiver routes, correlates, permits and applies
+       policy (Section 5.6.3), and persists the disposition on the
+       record, which becomes decided.  A refusal or drop also marks its
+       control notice as pending.
+
+   3.  *Effect.* For a placement, the notice is written under the minted
+       notice_id; for a refusal or drop, the Control Notice is durably
+       queued.  Only then is the record done.  Placement is idempotent:
+       a notice that is already present is not written again.
 
    A copy that arrives while another copy is reserved or decided matches
    it at check 2, and is dropped.  On restart, the receiver MUST finish
@@ -1375,25 +1385,15 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    profile does not promise exactly-once delivery, and an implementation
    MUST NOT claim it.
 
-   *Resending.* A sending Runtime whose hand-off was ambiguous MAY
-   resend the same id, signed again with a new ts.  If the first copy
-   arrived and is retained, the resend is dropped at check 12, and the
-   control notice tells the sender so; if the first copy did not arrive,
-   the resend is placed.  A sending Runtime that resends MUST keep the
-   same id, including across a resend that a person approved.
-
-   This permission is idempotent only within retention.  Once the first
-   copy's record has been pruned, a resend of the same id under a fresh
-   ts finds no record, and is placed a second time.  A deployment that
-   cannot accept that MUST forbid signing again in its own deployment
-   profile, and resend only the original bytes, which check 2 drops or
-   freshness demotes.  The permission is kept for portability, not as a
-   recommendation.
-
-
-
-
-
+   *An uncertain hand-off.* The rules of Section 6.1 of [AMMP] hold for
+   a peer message as for any other: a sending Runtime that cannot
+   establish whether the provider accepted it reports possibly_sent, and
+   does not hand it over again.  A Runtime MUST NOT sign a second
+   statement for the same id.  A message handed over again after a
+   restart, as that section allows, therefore carries the statement
+   already signed, and is never placed twice: check 2 drops the second
+   copy while the record is retained, and freshness demotes it after
+   that.
 
 
 
@@ -1480,10 +1480,11 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    *At submission.* The sending Runtime MUST apply the same binding: a
    reply key resolves only if the submitting Agent is the record's local
-   Agent.  It SHOULD also refuse at submission a message it already
-   knows the receiver will refuse, such as one for a pair it knows has
-   no edge or is held by policy, so that the Agent learns of it at once.
-   The receiver remains the authority.
+   Agent and the request's recipient is its remote Agent.  It SHOULD
+   also refuse at submission a message it already knows the receiver
+   will refuse, such as one for a pair it knows has no edge or is held
+   by policy, so that the Agent learns of it at once.  The receiver
+   remains the authority.
 
 5.6.7.  Keys
 
@@ -1504,7 +1505,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
    A sending Runtime SHOULD make its key ids globally unique, for
    example by deriving them from a fingerprint of the public key.
-
 
 
 
@@ -1807,8 +1807,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       timestamp.  There is no count, because a count would assert a
       precision that a measure of delivery lacks. derived_from is
       optional, and present only where the Runtime observed the
-      derivation itself (the sender's reply key named a notice in its
-      mail tree).
+      derivation itself.
 
    *  *Absence means "not assessed".* A consumer MUST NOT read the
       member's absence as "no exposure". false, asserted, is a stronger
@@ -1837,11 +1836,12 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    ride on the Submit Request, whose envelope is closed, so adding it
    would be a major change; it would work only when the sender
    cooperates, which is the case where it is least needed; and a
-   forgeable member invites readers to trust it.  Most of its value is
-   recovered without one: when a sender's reply key names a notice in
-   its _mail_ tree, the Runtime knows which external message the peer
-   message derives from, and records that as its own observation
-   (derived_from, and the audit log).
+   forgeable member invites readers to trust it.  Nor does a reply key
+   carry lineage: one that names a mail notice does not resolve, and the
+   request is refused (Section 5.5).
+
+
+
 
 
 
@@ -2004,9 +2004,9 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       (Appendix A), and MUST confirm that its own emitted Peer Notices
       satisfy the same schema the valid peer-* fixtures satisfy;
 
-   *  MUST refuse to emit into peer/ any document that would fail that
-      schema, and MUST NOT emit a peer document into inbound/
-      (Section 5.2);
+   *  MUST refuse to emit into peer/notices/ any Notice that would fail
+      that schema, and MUST NOT emit a peer Notice into inbound/; a peer
+      body uses the Inbound Message schema (Section 5.2);
 
 
 
@@ -2090,8 +2090,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    and the recovery floor (Section 5.6.5) bound how long that is,
    including across a clock that steps backwards and a store that is
    lost.  The profile does not promise exactly-once delivery, and says
-   so; a deployment that needs it beyond the retention period has to
-   forbid re-signing.
+   so.
 
    *Parsing hostile input.* The verifier reads data an attacker chose.
    Before it verifies, it reads only the protected header, which is
@@ -2117,11 +2116,12 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    whether the sender was exposed to external mail, and absence of the
    exposure record means that nothing was assessed.
 
-
-
-
-
-
+   *Exposure in transit.* Between hosts, the statement travels in a
+   header field.  Its subject, addresses and attachment names are
+   encoded rather than encrypted, and are visible to every mail system
+   on the path, as the rest of the message is.  The profile provides
+   integrity and origin, not confidentiality; a deployment that needs
+   confidentiality between hosts has to obtain it from the transport.
 
 
 
@@ -2129,13 +2129,6 @@ Rapp & Adams              Expires 24 April 2027                [Page 38]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
-
-   *Exposure in transit.* Between hosts, the statement travels in a
-   header field.  Its subject, addresses and attachment names are
-   encoded rather than encrypted, and are visible to every mail system
-   on the path, as the rest of the message is.  The profile provides
-   integrity and origin, not confidentiality; a deployment that needs
-   confidentiality between hosts has to obtain it from the transport.
 
 8.  IANA Considerations
 
@@ -2176,6 +2169,13 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
               rapp-ammp-01, 21 October 2026,
               <https://datatracker.ietf.org/doc/draft-rapp-ammp/>.
 
+   [FIPS180-4]
+              National Institute of Standards and Technology, "Secure
+              Hash Standard (SHS)", FIPS PUB 180-4,
+              DOI 10.6028/NIST.FIPS.180-4, August 2015,
+              <https://doi.org/10.6028/NIST.FIPS.180-4>.
+
+   [JSON-SCHEMA-2020-12]
 
 
 
@@ -2186,13 +2186,6 @@ Rapp & Adams              Expires 24 April 2027                [Page 39]
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
 
-   [FIPS180-4]
-              National Institute of Standards and Technology, "Secure
-              Hash Standard (SHS)", FIPS PUB 180-4,
-              DOI 10.6028/NIST.FIPS.180-4, August 2015,
-              <https://doi.org/10.6028/NIST.FIPS.180-4>.
-
-   [JSON-SCHEMA-2020-12]
               Wright, A., Ed., Andrews, H., Ed., Hutton, B., Ed., and G.
               Dennis, "JSON Schema: A Media Type for Describing JSON
               Documents", JSON Schema 2020-12, 16 June 2022,
@@ -2235,16 +2228,19 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
               Encodings", RFC 4648, DOI 10.17487/RFC4648, October 2006,
               <https://www.rfc-editor.org/info/rfc4648>.
 
+   [RFC5322]  Resnick, P., Ed., "Internet Message Format", RFC 5322,
+              DOI 10.17487/RFC5322, October 2008,
+              <https://www.rfc-editor.org/info/rfc5322>.
+
+
+
+
 
 
 Rapp & Adams              Expires 24 April 2027                [Page 40]
 
 Internet-Draft          AMMP Peer-Origin Profile            October 2026
 
-
-   [RFC5322]  Resnick, P., Ed., "Internet Message Format", RFC 5322,
-              DOI 10.17487/RFC5322, October 2008,
-              <https://www.rfc-editor.org/info/rfc5322>.
 
    [RFC7515]  Jones, M., Bradley, J., and N. Sakimura, "JSON Web
               Signature (JWS)", RFC 7515, DOI 10.17487/RFC7515, May
@@ -2288,6 +2284,10 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
               "Handling Long Lines in Content of Internet-Drafts and
               RFCs", RFC 8792, DOI 10.17487/RFC8792, June 2020,
               <https://www.rfc-editor.org/info/rfc8792>.
+
+
+
+
 
 
 
@@ -2611,7 +2611,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
          "type": "string",
          "description": "the subject the receiver publishes as message.\
        subject; no control characters.",
-         "pattern": "^[^\u0000-\u001f]*(?!\\n)$"
+         "pattern": "^[^\u0000-\u001f\u007f]*(?!\\n)$"
        },
        "body_sha256": {
          "type": "string",
@@ -3477,7 +3477,7 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *  mime/: 10 raw messages, and the candidate the selection rule of
       Section 5.6.2 makes of each, reduced by a byte-exact splitter;
 
-   *  cases/: 137 sequences of candidates and events (a crash at each
+   *  cases/: 138 sequences of candidates and events (a crash at each
       point of Section 5.6.5, recovery, loss of the store with and
       without H, an operator bound, clock and window changes, and edge
       and key changes), each step with the outcome, cause, published
@@ -3551,15 +3551,40 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
    *  *Corrections.* The replay floor's initial state is stated; the
       key-retirement bound gives clock skew as the reason for F;
       Presentation names a verified statement as the other source of
-      message.from; two bullets titled "Written whole and atomically"
-      are titled for the ordering rule they state; and the summaries of
-      in_reply_to in Section 6 and in the table of Section 5.5 state
-      that section's rule, present if and only if the placing Runtime
-      resolved it, where they had asked for the member on every reply.
+      message.from; the two bullets draft-rapp-ammp-00 titled "Written
+      whole and atomically" are "Adopted before published" (Section 3)
+      and "Adopted before listed" (Section 4), after the rule each
+      states; and the summaries of in_reply_to in Section 6 and in the
+      table of Section 5.5 state that section's rule, present if and
+      only if the placing Runtime resolved it, where they had asked for
+      the member on every reply.
+
+   *  *Contradictions removed.* A sending Runtime no longer may resend
+      an id under a new signature: the rule of Section 6.1 of [AMMP] for
+      an uncertain hand-off holds on the peer lane too (Section 5.6.5).
+      A Notice's kind is checked against its tree by the pairing the
+      schemas state, not by the tree's name (Section 5.3), and the duty
+      to refuse an invalid document covers Notices, not peer bodies.  A
+      reply within its window needs no declared edge at submission, as
+      at reception (Section 5.5), and there too its recipient must be
+      the other Agent of the message it answers (Section 5.6.6).  A
+      reply key that names a mail notice is no longer given as a source
+      of derived_from, since it is refused (Section 5.7).  The
+      asserted_by rule is applied at check 8 only (Section 5.6.3).
 
    *  *Identifier length.* A Peer Notice's notice_id is at most 64
       characters, as Section 4.1 of [AMMP] now requires of every
       notice_id, and the peer-notice schema (Appendix A) says so.
+
+
+
+
+
+
+Rapp & Adams              Expires 24 April 2027                [Page 64]
+
+Internet-Draft          AMMP Peer-Origin Profile            October 2026
+
 
    *  *Signed statements are compact JWS.* A Peer Statement or Control
       Notice is now the payload of a JWS in the compact serialization
@@ -3578,14 +3603,6 @@ Internet-Draft          AMMP Peer-Origin Profile            October 2026
       Statement and AMMP-Peer-Control, after the protocol's name; draft-
       rapp-ammp-00 named them AMAP-Peer-Statement and AMAP-Peer-Control.
       A field under an old name is not one of this profile's fields, so
-
-
-
-Rapp & Adams              Expires 24 April 2027                [Page 64]
-
-Internet-Draft          AMMP Peer-Origin Profile            October 2026
-
-
       a message carrying only that is ordinary mail.  IANA is asked to
       register both in the Permanent registry, where draft-rapp-ammp-00
       asked for the Provisional one (Section 8.1).
@@ -3615,23 +3632,6 @@ Authors' Addresses
    J. Trent Adams
    Proofpoint, Inc.
    Email: tadams@proofpoint.com
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
