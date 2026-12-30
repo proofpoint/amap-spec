@@ -170,14 +170,17 @@ namespace").
 
 ### 3.3 Verifying a published request
 
-*Serves:* core draft, "Volume Layout", "Obligations": "Commit sentinel".
+*Serves:* core draft, "Volume Layout", "Obligations": "Commit sentinel" and
+"Filename identifiers are the authority for paths".
 
 Sidecars are written before `req-<id>.json`, and the JSON file's appearance
 is the publish signal, so every Sidecar a request describes is complete
 when the Runtime sees the request. On the staged copies, check that each
 ordinal from 0 to n-1 exists, and that its size and SHA-256 digest equal the
 Descriptor's `size_bytes` and `sha256`. A request that fails either check is
-malformed. Because the Runtime acts only on its copy, it never has to notice
+malformed. So is one whose `req_id` differs from the identifier in its file
+name: the Runtime rejects it, and the file name's identifier is both the
+Result's name and the `req_id` the Result carries. Because the Runtime acts only on its copy, it never has to notice
 that the Agent changed a file after publication, though the draft lets it
 treat such a request as malformed.
 
@@ -639,6 +642,14 @@ volume mounted read-only does the same. With the tree mounted so, start the
 Connector, let it relay every pending Notice and resolve their bodies, and
 have it submit a request. Any write it attempts under `inbound/` fails with
 `EROFS`; the check passes when everything it does still works.
+
+Under the peer-origin profile, `peer/` is never writable by the Agent or its
+Connector (companion draft, "The Peer Tree"). The same read-only mount, made
+over `peer/`, is one way to do it, and it also keeps the directory from being
+renamed or replaced; cleared permission bits do not, for the reason above. To
+check it, run as the Agent does, inside its Sandbox, and try to create a file
+in `peer/notices/`, to change and delete a Notice already there, and to rename
+`peer/`. Every attempt fails.
 
 The other items on the draft's list of what a green run does not prove are
 checked the same way, against a real filesystem rather than a document. For

@@ -67,7 +67,7 @@
   <dd>The authoritative verdict on a result: <code>accepted</code> (the provider accepted it for relay), <code>possibly_sent</code> (the runtime handed it over, or began to, and cannot tell whether the provider accepted it, so it must not send it again), <code>queued_for_human</code> or <code>rejected</code> (§ Result).</dd>
 
   <dt id="peer">Peer</dt>
-  <dd>Another agent of the same principal, reached through the peer-origin profile's <code>peer/</code> tree. On a peer notice, <code>message.from</code> is a bare addr-spec asserted by the runtime (companion, § Addressing).</dd>
+  <dd>Another agent of the same principal, reached through the peer-origin profile's <code>peer/</code> tree. That it acts for the same principal is the operator's statement, made by an edge in the operator's graph (companion, § Scope). On a peer notice, <code>message.from</code> is a bare addr-spec asserted by the runtime (companion, § Addressing).</dd>
 
   <dt id="provenance">Provenance</dt>
   <dd>An optional, advisory label on a deliver-notice's message, such as <code>external</code> or <code>internal</code>. It is an open vocabulary and never grounds to drop a notice or derive origin class (§ Inbound).</dd>

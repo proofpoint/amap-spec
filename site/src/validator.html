@@ -48,6 +48,7 @@
   <ul>
     <li>Sidecar attachment files existing as declared, with <code>size_bytes</code> and <code>sha256</code> matching the real bytes.</li>
     <li>A <code>filename</code> is never treated as a path. <code>filename</code> and <code>media_type</code> are untrusted display strings, deliberately left unchecked beyond being non-empty.</li>
+    <li>The <code>req_id</code> or <code>notice_id</code> inside a document equals the identifier in its file name.</li>
     <li>Write ordering and atomicity (sidecars before the request, write-then-rename), and runtime-private staging outside the shared volume.</li>
     <li>Path discipline on write and read: no symbolic link followed, no special file blocked on, a created file always new, bounded reads.</li>
     <li>Caps and allowlists: attachment types, sizes, quotas and recipients.</li>

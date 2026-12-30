@@ -143,8 +143,9 @@ invariant:</t>
           <li>
             <t>No security property depends on the agent — or on the connector speaking
 for it — behaving correctly. Enforcement is entirely runtime-side. A
-compromised agent or connector can at most write a well-formed request that
-the runtime then refuses.</t>
+compromised agent or connector can cause any send that the runtime's policy
+allows, but it cannot reach the runtime's credentials or get past the runtime's
+enforcement.</t>
           </li>
         </ul>
         <t>AMMP is the wire contract at exactly that trust boundary, and is
@@ -609,8 +610,9 @@ the obligation as pure well-formedness.</t>
           <li>
             <t><strong>Invariant.</strong> No security property depends on the Agent — or
 on the Connector speaking for it — behaving correctly. Enforcement is entirely
-Runtime-side. A compromised Agent or Connector can at most write a well-formed
-request that the Runtime then refuses.</t>
+Runtime-side. A compromised Agent or Connector can cause any send that the
+Runtime's policy allows, but it cannot reach the Runtime's credentials or get
+past the Runtime's enforcement.</t>
           </li>
         </ul>
         <t>Everything else in this document is downstream of that sentence. It is why
@@ -820,6 +822,12 @@ from the validated filename, on a restricted character set. A
 <tt>req_id</tt> or <tt>notice_id</tt> MUST be at most 64 characters long, so
 that every name this layout builds from it, a <tt>.tmp</tt> sibling included,
 fits in a file name of 255 octets.</t>
+        <t>The <tt>req_id</tt> or <tt>notice_id</tt> inside a document MUST equal
+the identifier in the document's file name; a document in which it differs is
+malformed. A Runtime MUST reject such a Submit Request, with a Result under the
+file name's identifier. A Connector drops such a Notice
+(<xref target="sec-7-1"/>), and MUST treat such an Inbound Message as not
+resolved and ignore such a Result.</t>
         <t><strong>Write-side path discipline.</strong> Every write, rename, directory
 creation, or archive move a Runtime makes into or within a Namespace MUST
 reach the object the Runtime resolved from the Namespace root, following no
@@ -1286,7 +1294,7 @@ NOTE: '\' line wrapping per RFC 8792
         <name>Field semantics and obligations</name>
         <t><strong>The drop rule.</strong> From <tt>inbound/</tt>, a Connector relays
 only <tt>deliver</tt> Notices.
-It MUST drop, not surface, a Notice that fails either of two independent
+It MUST drop, not surface, a Notice that fails any of three independent
 checks:</t>
         <ol spacing="normal" type="1"><li>
             <t><strong>Schema failure.</strong> The Notice fails validation against the
@@ -1300,6 +1308,10 @@ equals <tt>&lt;notice_id&gt;.attachments/&lt;i&gt;</tt> for its own array
 position <tt>i</tt> (<xref target="sec-7-2"/>). A
 Connector MUST run this check independently of schema validation and MUST
 drop the Notice on failure exactly as it would a schema failure.</t>
+          </li>
+          <li>
+            <t><strong>The identifier.</strong> The Notice's <tt>notice_id</tt>
+equals the identifier in its file name (<xref target="sec-4-1"/>).</t>
           </li>
         </ol>
         <t><strong>Field obligations.</strong></t>
@@ -1717,7 +1729,10 @@ filenames and data it controls (<xref target="sec-4-1"/>), and keys inbound
 artifacts on the notice identifier it minted, never on the provider
 <tt>message.id</tt>, which is external and arbitrary. The schemas pin
 <tt>notice_id</tt> and <tt>req_id</tt> to character sets safe as path
-components; <tt>message.id</tt> is never used as one.</t>
+components; <tt>message.id</tt> is never used as one. A document that names
+another identifier than its file name does could attach a verdict to the wrong
+request, or a body to the wrong Notice, so it is malformed
+(<xref target="sec-4-1"/>).</t>
       </section>
       <section anchor="sec-11-2">
         <name>Symlinks, descriptors, and open discipline</name>
@@ -2715,7 +2730,7 @@ Message in <xref target="sec-7-3"/> and a Binding Record in
 <xref target="sec-9"/>. The suite itself is the authority.</t>
       <section anchor="fx-notice-ref-mismatch">
         <name>Invalid Deliver Notice — a content_ref that fails the binding</name>
-        <t>The drop rule of <xref target="sec-7-1"/> is two independent checks: this document is schema-valid and is caught only by the content_ref post-check (<xref target="sec-7-2"/>, <xref target="sec-10-3"/>).</t>
+        <t>The drop rule of <xref target="sec-7-1"/> is three independent checks: this document is schema-valid and is caught only by the content_ref post-check (<xref target="sec-7-2"/>, <xref target="sec-10-3"/>).</t>
         <t>content_ref names a different notice's Sidecar directory and a non-matching index — it is neither <tt>&lt;notice_id&gt;.attachments/0</tt> for its own array position 0, nor prefixed by this document's own notice_id. Schema validation alone reports zero errors; only the content_ref index/prefix post-check catches it.</t>
         <t>The validator's own errors for this document:</t>
         <sourcecode type="text"><![CDATA[
@@ -2775,7 +2790,7 @@ the list of what a green run does not prove.)</em></t>
 <tt>fixtures/invalid/</tt>, and a validator, <tt>fixtures/validate.py</tt>.
 This document's part of the suite contains
 <strong>71 fixtures — 26 valid and 45 invalid</strong>; the fixtures of the
-companion document <xref target="AMMP-PEER"/> make up the rest of the 136.</t>
+companion document <xref target="AMMP-PEER"/> make up the rest of the 146.</t>
       <t><strong>Running it.</strong> <tt>python3 fixtures/validate.py</tt> takes
 no arguments and needs no counterpart, network, or dependency. It exits 0 if
 and only if every fixture under <tt>valid/</tt> passes, every fixture under
@@ -2787,7 +2802,9 @@ the submit-request schema, <tt>notice-</tt> to deliver-notice, <tt>result-</tt> 
 result, <tt>message-</tt> to inbound-message, <tt>identity-</tt> to binding-record, and,
 for the artifacts of <xref target="AMMP-PEER"/>, <tt>peer-</tt> to peer-notice,
 <tt>statement-</tt> to peer-statement, <tt>control-</tt> to peer-control,
-<tt>directory-</tt> to peer-directory and <tt>roster-</tt> to roster.</t>
+<tt>directory-</tt> to peer-directory and <tt>roster-</tt> to roster. A
+fixture's name is not a file name on the Volume: an implementation that reads a
+fixture from a Namespace stores it under the identifier the document carries.</t>
       <t><strong>What the validator checks.</strong> Schema validation in the
 JSON Schema 2020-12 dialect <xref target="JSON-SCHEMA-2020-12"/>, plus two
 <strong>named post-checks</strong> that standard JSON Schema cannot
@@ -2806,7 +2823,8 @@ its own array position <tt>i</tt> (<xref target="sec-7-2"/>).</t>
       <t>Exactly one invalid <tt>notice-*</tt> fixture, and its <tt>peer-*</tt>
 counterpart, is schema-valid and fails only the second post-check
 (<xref target="fx-notice-ref-mismatch"/>), so a Connector conformance claim
-requires running both checks of <xref target="sec-7-1"/>.</t>
+requires running the second check of <xref target="sec-7-1"/> as well as the
+first.</t>
       <t><strong>Pattern anchoring.</strong> Every schema pattern that ends in
 <tt>$</tt> is written <tt>(?!\n)$</tt>, because a bare <tt>$</tt> matches
 before a final newline in several widely used regular-expression engines,
@@ -2833,6 +2851,11 @@ and <tt>sha256</tt> matching the bytes (<xref target="sec-4-1"/>,
         <li>
           <t>Inbound Sidecar directories and body spools keyed on the
 Runtime-minted notice identifier, not the provider <tt>message.id</tt>.</t>
+        </li>
+        <li>
+          <t>A document whose <tt>req_id</tt> or <tt>notice_id</tt> differs from
+the identifier in its file name, treated as malformed
+(<xref target="sec-4-1"/>).</t>
         </li>
         <li>
           <t>Staging out of every Agent's reach, and ingest by copy.</t>
@@ -3058,7 +3081,9 @@ Runtime may do when it restarts in the middle of a hand-off, defines
 <tt>recipients</tt> by outcome, reports a partial acceptance as
 <tt>accepted</tt>, and no longer lists a "duplicate index", which a Submit
 Request has no member for. The rule of one writer and one drainer is stated for
-<tt>outbound/</tt>.</t>
+<tt>outbound/</tt>. The invariant (<xref target="sec-3-2"/>) said that a
+compromised Agent can at most write a request the Runtime refuses; it now says
+that such an Agent can cause any send policy allows, and what it cannot do.</t>
         </li>
         <li>
           <t><strong>Wire changes.</strong></t>
@@ -3069,6 +3094,15 @@ characters (<xref target="sec-4-1"/>), so that every file name built from it
 fits in 255 octets; the -00 set no limit. The schemas that carry them say
 so, and the Result's <tt>req_id</tt> also has the Submit Request's
 character set.</t>
+            </li>
+            <li>
+              <t>The <tt>req_id</tt> or <tt>notice_id</tt> inside a document equals
+the identifier in its file name (<xref target="sec-4-1"/>). A Runtime rejects a
+Submit Request in which it differs, with a Result under the file name's
+identifier, and a Connector drops such a Notice
+(<xref target="sec-7-1"/>), does not resolve such an Inbound Message, and
+ignores such a Result. The -00 said only that the file name is the authority for
+paths.</t>
             </li>
             <li>
               <t>In the Result, <tt>stamp</tt> replaces <tt>attestation</tt>,

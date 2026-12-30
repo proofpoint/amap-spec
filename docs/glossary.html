@@ -69,7 +69,7 @@
   <dd>Quarantined or unverified mail produces no notice, and a withheld body is not spooled. The agent never sees it, and a read returns "not resolved", with no fallback fetch (§ Inbound).</dd>
 
   <dt id="fixture">Fixture</dt>
-  <dd>A golden document under <code>fixtures/valid/</code> (must pass) or <code>fixtures/invalid/</code> (must fail): 136 in all. The schema is chosen by filename prefix. The fixtures stand in for the other side of the seam: a field with no fixture is one no implementer can prove they handle (§ Versioning and Conformance).</dd>
+  <dd>A golden document under <code>fixtures/valid/</code> (must pass) or <code>fixtures/invalid/</code> (must fail): 146 in all. The schema is chosen by filename prefix. The fixtures stand in for the other side of the seam: a field with no fixture is one no implementer can prove they handle (§ Versioning and Conformance).</dd>
 
   <dt id="fleet-roster">Fleet roster</dt>
   <dd><code>roster.json</code>, written by the runtime where the deployment designates: the instances the runtime has admitted. Existence is not authorisation: being listed never means a request to that address will be accepted. It is never a source of the reader's own identity, and an unknown roster is not an empty fleet (companion, § The Fleet Roster).</dd>
@@ -92,7 +92,7 @@
   <dd>The authoritative verdict on a result: <code>accepted</code> (the provider accepted it for relay), <code>possibly_sent</code> (the runtime handed it over, or began to, and cannot tell whether the provider accepted it, so it must not send it again), <code>queued_for_human</code> or <code>rejected</code> (§ Result).</dd>
 
   <dt id="peer">Peer</dt>
-  <dd>Another agent of the same principal, reached through the peer-origin profile's <code>peer/</code> tree. On a peer notice, <code>message.from</code> is a bare addr-spec asserted by the runtime (companion, § Addressing).</dd>
+  <dd>Another agent of the same principal, reached through the peer-origin profile's <code>peer/</code> tree. That it acts for the same principal is the operator's statement, made by an edge in the operator's graph (companion, § Scope). On a peer notice, <code>message.from</code> is a bare addr-spec asserted by the runtime (companion, § Addressing).</dd>
 
   <dt id="provenance">Provenance</dt>
   <dd>An optional, advisory label on a deliver-notice's message, such as <code>external</code> or <code>internal</code>. It is an open vocabulary and never grounds to drop a notice or derive origin class (§ Inbound).</dd>

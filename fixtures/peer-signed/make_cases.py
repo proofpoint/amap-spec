@@ -913,6 +913,25 @@ def build():
     st = stmt(subject="Run the conformance suite\x7f")
     one("mail-statement-subject-del", "A subject that ends in DEL (U+007F), a control character the "
         "schema's pattern excludes.", cand(st), pre("mail", "statement_schema"))
+    case("config-duplicate-public-key-one-peer", "One public key configured under two key ids of the "
+         "same peer: refused at load.", [],
+         patch={"peers": [dict(HA, keys=[{"key_id": "test1", "public_key": PUB["test1"]},
+                                         {"key_id": "test2", "public_key": PUB["test1"]}]), HB]},
+         config_error="duplicate_public_key")
+    case("config-duplicate-public-key-across-peers", "One public key configured for two peers, under "
+         "two key ids: its holder could sign as either, so the configuration is refused at load.", [],
+         patch={"peers": [HA, dict(HB, keys=[{"key_id": "test3", "public_key": PUB["test1"]}])]},
+         config_error="duplicate_public_key")
+    st, st2 = stmt(), stmt()
+    case("seq-key-expired-clock-back", "test1's not_after is 15:12:00. The clock reaches it and steps "
+         "back to 15:11: H equals not_after, so the key is still valid. The clock then reaches 15:12:01 "
+         "and steps back to 15:11: H is past not_after, so the key stays expired although the clock is "
+         "before it.",
+         [{"now": "2026-10-09T15:12:00Z", "event": "restart", "expect": {}},
+          {"now": "2026-10-09T15:11:00Z", "candidate": cand(st), "expect": peer(st)},
+          {"now": "2026-10-09T15:12:01Z", "event": "restart", "expect": {}},
+          {"now": "2026-10-09T15:11:00Z", "candidate": cand(st2), "expect": pre("mail", "key_validity")}],
+         patch={"key_validity": {"test1": {"not_after": "2026-10-09T15:12:00Z"}}})
 
 
 MIME = []

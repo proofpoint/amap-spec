@@ -29,7 +29,7 @@
 <p class="lede">Paste or load a JSON document and check it against the published AMMP schemas. Nothing you paste leaves your browser: the schemas are built into this page, and the check runs locally.</p>
 
 <div class="callout">
-  <p><strong>This validator gives the same verdict as the specification's own conformance gate,</strong> <code>fixtures/validate.py</code>. It checks the same schema rules and the same two extra checks that JSON Schema can't express: attachment indexes must match their position in the array, and every <code>content_ref</code> must point to its own notice. It reaches the same verdict as the gate on all 136 conformance fixtures.</p>
+  <p><strong>This validator gives the same verdict as the specification's own conformance gate,</strong> <code>fixtures/validate.py</code>. It checks the same schema rules and the same two extra checks that JSON Schema can't express: attachment indexes must match their position in the array, and every <code>content_ref</code> must point to its own notice. It reaches the same verdict as the gate on all 146 conformance fixtures.</p>
 </div>
 <p>The schemas are those of the -01 working draft, in preparation, which defines wire version <code>"1"</code>. A document written for the posted -00, which used <code>"2"</code>, fails here, as the version rule requires.</p>
 
@@ -73,6 +73,7 @@
   <ul>
     <li>Sidecar attachment files existing as declared, with <code>size_bytes</code> and <code>sha256</code> matching the real bytes.</li>
     <li>A <code>filename</code> is never treated as a path. <code>filename</code> and <code>media_type</code> are untrusted display strings, deliberately left unchecked beyond being non-empty.</li>
+    <li>The <code>req_id</code> or <code>notice_id</code> inside a document equals the identifier in its file name.</li>
     <li>Write ordering and atomicity (sidecars before the request, write-then-rename), and runtime-private staging outside the shared volume.</li>
     <li>Path discipline on write and read: no symbolic link followed, no special file blocked on, a created file always new, bounded reads.</li>
     <li>Caps and allowlists: attachment types, sizes, quotas and recipients.</li>

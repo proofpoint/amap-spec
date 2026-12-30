@@ -1,0 +1,39 @@
+{
+  "description": "One public key configured for two peers, under two key ids: its holder could sign as either, so the configuration is refused at load.",
+  "receiver_patch": {
+    "peers": [
+      {
+        "name": "host-a",
+        "runtime": "runtime@host-a.fleet.example",
+        "domains": [
+          "host-a.fleet.example"
+        ],
+        "keys": [
+          {
+            "key_id": "test1",
+            "public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+          },
+          {
+            "key_id": "test2",
+            "public_key": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c"
+          }
+        ]
+      },
+      {
+        "name": "host-b",
+        "runtime": "runtime@host-b.fleet.example",
+        "domains": [
+          "host-b.fleet.example"
+        ],
+        "keys": [
+          {
+            "key_id": "test3",
+            "public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+          }
+        ]
+      }
+    ]
+  },
+  "config_error": "duplicate_public_key",
+  "steps": []
+}

@@ -1,0 +1,39 @@
+{
+  "description": "One public key configured under two key ids of the same peer: refused at load.",
+  "receiver_patch": {
+    "peers": [
+      {
+        "name": "host-a",
+        "runtime": "runtime@host-a.fleet.example",
+        "domains": [
+          "host-a.fleet.example"
+        ],
+        "keys": [
+          {
+            "key_id": "test1",
+            "public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+          },
+          {
+            "key_id": "test2",
+            "public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+          }
+        ]
+      },
+      {
+        "name": "host-b",
+        "runtime": "runtime@host-b.fleet.example",
+        "domains": [
+          "host-b.fleet.example"
+        ],
+        "keys": [
+          {
+            "key_id": "test3",
+            "public_key": "fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025"
+          }
+        ]
+      }
+    ]
+  },
+  "config_error": "duplicate_public_key",
+  "steps": []
+}

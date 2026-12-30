@@ -201,7 +201,7 @@ class Receiver:
         self.held = []                              # candidates held while closed
         self.since_seen = {}                        # (peer, from) -> last sender_since
         self.reported_about = set()                 # issued ids already given a failure notice
-        seen = set()                                # §5.7: key_id unique across ALL peers
+        seen, seen_pub = set(), set()               # §5.7: key_id, and public key, unique across ALL peers
         for p in cfg["peers"]:
             for k in p["keys"]:
                 if k["key_id"] in seen:
@@ -214,6 +214,9 @@ class Receiver:
                     ed25519_ref.load_public_key(bytes.fromhex(k["public_key"]))
                 except ValueError as e:
                     raise ConfigError("key_small_order" if "small" in str(e) else "key_not_canonical")
+                if k["public_key"].lower() in seen_pub:   # its holder could sign as either
+                    raise ConfigError("duplicate_public_key")
+                seen_pub.add(k["public_key"].lower())
         self._windows_history = [(self.now, cfg["windows"]["ts_future_s"])]
 
     # ---- time and store ----------------------------------------------------
@@ -311,7 +314,8 @@ class Receiver:
 
     def key_valid(self, kk):
         nb, na = kk.get("not_before"), kk.get("not_after")
-        return not ((nb and self.now < _ts(nb)) or (na and self.now > _ts(na)))
+        # not-after against H, not now: an expired key stays expired when the clock steps back
+        return not ((nb and self.now < _ts(nb)) or (na and self.high > _ts(na)))
 
     def digest_known(self, d):
         return any(r["digest"] == d for r in self.records.values())

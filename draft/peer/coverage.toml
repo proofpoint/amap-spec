@@ -11,11 +11,18 @@
 # entry here. A sentence that moves here from the core draft brings its entry
 # from draft/coverage.toml with it, keyed by the same id.
 [[sentence]]
-id = "896ec4ea9e22"
+id = "c89c9827c791"
 section = "sec-peer-tree"
 class = "operational"
-note = "Mount posture and deletion for peer/; checked by running the read-only operational check against peer/ as for inbound/."
-text = "Every obligation on inbound/ in applies to peer/ unchanged: it is Runtime-owned; it MAY be mounted read-only; a Connector MUST NOT require write access to it; only the Runtime deletes from it; and its retention is conservative and age-based."
+note = "Deletion and retention for peer/; tolerance checked by running the read-only operational check against peer/ as for inbound/."
+text = "Every obligation on inbound/ in applies to peer/: it is Runtime-owned; a Connector MUST NOT require write access to it; only the Runtime deletes from it; and its retention is conservative and age-based."
+
+[[sentence]]
+id = "ee13beeb8976"
+section = "sec-peer-tree"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: who may write peer/. Check: the write attempt from where the Agent runs, prescribed in Origin Class Follows the Tree."
+text = "A Runtime MUST ensure that neither the Agent nor its Connector can create, change or remove anything in peer/, or replace the tree itself."
 
 [[sentence]]
 id = "3db28c7fcd27"
@@ -88,18 +95,18 @@ note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: the write-a
 text = "The restriction MUST be structural, and MUST NOT be configuration that the component reads."
 
 [[sentence]]
-id = "6486b2c7c222"
+id = "526a23077e03"
 section = "sec-peer-origin"
 class = "operational"
-note = "This sentence is the prescribed operational check itself (the write probe)."
-text = "The prescribed operational check is a write attempt against peer/ from inside the admitting component, which MUST fail."
+note = "This sentence is the prescribed operational check itself: two write attempts, one from the admitting component and one from the Agent's side."
+text = "The prescribed operational check is a write attempt against peer/ from inside the admitting component, and another from where the Agent and its Connector run, with their privileges (); both MUST fail."
 
 [[sentence]]
-id = "09d986e4bb94"
+id = "ec8241a0dddd"
 section = "sec-peer-origin"
 class = "informative"
 note = "A permission stating the direction of the partition; nothing to check."
-text = "The rule is one-directional: a component holding peer write authority MAY write inbound/, as the delivery failure notice of requires."
+text = "The partition is one-directional: a component holding peer write authority MAY write inbound/, as the delivery failure notice of requires."
 
 [[sentence]]
 id = "c484987449d9"
@@ -172,11 +179,11 @@ note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: at-most-onc
 text = "A Connector that cannot identify a single target MUST hold the notice rather than fan it out, and SHOULD report the condition through its own side channel ()."
 
 [[sentence]]
-id = "701e820aa8fa"
+id = "10ed5581b229"
 section = "sec-peer-corr"
 class = "fixture"
-fixtures = ["valid/peer-minimal.json", "invalid/peer-message-id-encoded.json", "invalid/peer-notice-id-trailing-newline.json"]
-text = "The id MUST be globally unique and unguessable, with at least 128 bits of entropy, and MUST be spelled under the notice_id character set (^[A-Za-z0-9_][A-Za-z0-9_.-]*$)."
+fixtures = ["valid/peer-minimal.json", "invalid/peer-message-id-encoded.json", "valid/peer-message-ids-max-length.json", "invalid/peer-message-id-too-long.json", "invalid/peer-in-reply-to-too-long.json", "invalid/peer-references-too-long.json", "valid/statement-ids-max-length.json", "invalid/statement-id-too-long.json", "invalid/statement-in-reply-to-too-long.json", "valid/control-ids-max-length.json", "invalid/control-id-too-long.json", "invalid/control-about-too-long.json"]
+text = "The id MUST be globally unique and unguessable, with at least 128 bits of entropy, and MUST be spelled under the notice_id character set (^[A-Za-z0-9_][A-Za-z0-9_.-]*$) in at most 64 characters, so that its encoded form fits on one line of a mail header."
 
 [[sentence]]
 id = "25a8d1957b9b"
@@ -403,11 +410,11 @@ fixtures = ["peer-signed/cases/peer-task-minimal.json", "peer-signed/cases/peer-
 text = "On placement, the receiver takes all of the following from the verified statement, and MUST NOT take them from headers: message.id, in_reply_to and from; subject; sender_exposure; and the attachment Descriptors' filename, media_type, size_bytes and sha256. to selects the Namespace."
 
 [[sentence]]
-id = "7072ff46ce30"
+id = "594627e8c083"
 section = "sec-peer-carriage"
 class = "operational"
-note = "The cases do not model header-derived references; a receiver's publishing behaviour."
-text = "The receiver MUST NOT publish references from headers; it MAY derive them from its own ledger ()."
+note = "The cases do not model outer header fields or a preview. Check: place a message whose From, Subject, Date, References and MIME preamble differ from the statement and the verified body, and confirm that none of that text is in the Peer Notice or its Inbound Message."
+text = "The receiver MUST NOT take any other member of the Peer Notice, or of the Inbound Message that holds its body, from a header or from mail content the statement does not cover; it MAY derive references from its own ledger ()."
 
 [[sentence]]
 id = "f9cac1b48697"
@@ -616,7 +623,7 @@ text = "It SHOULD also refuse at submission a message it already knows the recei
 id = "f2e3f699fcbf"
 section = "sec-peer-keys"
 class = "fixture"
-fixtures = ["peer-signed/cases/config-duplicate-key-id-across-peers.json", "peer-signed/cases/config-inverted-validity.json", "peer-signed/cases/config-key-non-canonical.json", "peer-signed/cases/config-key-small-order.json"]
+fixtures = ["peer-signed/cases/config-duplicate-key-id-across-peers.json", "peer-signed/cases/config-inverted-validity.json", "peer-signed/cases/config-key-non-canonical.json", "peer-signed/cases/config-key-small-order.json", "peer-signed/cases/config-duplicate-public-key-one-peer.json", "peer-signed/cases/config-duplicate-public-key-across-peers.json"]
 text = "A receiver MUST refuse to load a configuration in which:"
 
 [[sentence]]
@@ -639,6 +646,13 @@ section = "sec-peer-keys"
 class = "fixture"
 fixtures = ["peer-signed/cases/peer-task-second-key.json"]
 text = "A receiver MUST support at least two concurrent keys per peer."
+
+[[sentence]]
+id = "4958f3c8c893"
+section = "sec-peer-keys"
+class = "fixture"
+fixtures = ["peer-signed/cases/seq-key-expired-clock-back.json", "peer-signed/cases/mail-key-expired.json", "peer-signed/cases/peer-key-not-after-inclusive.json"]
+text = "A key has expired once H () is later than its not-after time, and a receiver MUST NOT accept it again because its clock has stepped back."
 
 [[sentence]]
 id = "ed7dbd26d83a"
@@ -886,11 +900,11 @@ fixtures = ["invalid/notice-kind-peer.json", "invalid/peer-kind-deliver.json"]
 text = "MUST refuse to emit into peer/notices/ any Notice that would fail that schema, and MUST NOT emit a peer Notice into inbound/; a peer body uses the Inbound Message schema ();"
 
 [[sentence]]
-id = "3d6100731ce6"
+id = "eb9a8367ea7c"
 section = "sec-peer-conformance"
 class = "operational"
 note = "The profile's operational obligations, listed in the NOT-CHECKED docstring of fixtures/validate.py."
-text = "MUST uphold the operational obligations of the profile: the write-authority partition, proven by the write probe, and verification placement (); a Runtime-asserted peer from (); in_reply_to only when resolved, and refusal rather than stripping (); the intake location, and hashing of bytes by the verifier itself (); and sender_exposure never settable by a sender ();"
+text = "MUST uphold the operational obligations of the profile: the write-authority partition, and a peer/ that the Agent and its Connector cannot write, proven by the two write attempts, and verification placement (); a Runtime-asserted peer from (); in_reply_to only when resolved, and refusal rather than stripping (); the intake location, and hashing of bytes by the verifier itself (); and sender_exposure never settable by a sender ();"
 
 [[sentence]]
 id = "4591b7b29b22"

@@ -313,7 +313,10 @@ schema or fixture outside the profile depends on it, and the wire
 which Agents task one another, and by no deployment that only handles mail.</t>
         <t>The tree is named for what it asserts, not for what it is used for:
 <tt>peer/</tt> asserts authenticated, same-principal peer origin, and the
-document <tt>kind</tt> is <tt>peer</tt>. What a Connector does with a peer
+document <tt>kind</tt> is <tt>peer</tt>. That two Agents act for the same
+principal is the operator's statement, made by an edge between them in the
+authorization graph: the Runtime checks the edge (<xref target="sec-peer-edges"/>),
+and has no other way to know. What a Connector does with a peer
 message (delegation, review, notification) is the Connector's business.
 Each tree holds Notices of one <tt>kind</tt>, <tt>deliver</tt> under
 <tt>inbound/notices/</tt> and <tt>peer</tt> under <tt>peer/notices/</tt>, so
@@ -353,16 +356,22 @@ not write inside the tree it must write, so the write-authority partition
 (<xref target="sec-peer-origin"/>) would have to be carved out of a mount
 instead of being one. As a sibling, the partition coincides with mount
 granularity. Every obligation on <tt>inbound/</tt> in <xref target="AMMP" section="4" relative="#sec-4"/>
-applies to <tt>peer/</tt> unchanged: it is Runtime-owned; it MAY be mounted
-read-only; a Connector MUST NOT require write access to it; only the Runtime
-deletes from it; and its retention is conservative and age-based.</t>
+applies to <tt>peer/</tt>: it is Runtime-owned; a Connector MUST NOT require
+write access to it; only the Runtime deletes from it; and its retention is
+conservative and age-based.</t>
+        <t><strong>Never writable by the Agent's side.</strong> What the core allows
+where a deployment leaves <tt>inbound/</tt> writable does not carry over to
+<tt>peer/</tt>. A Runtime MUST ensure that neither the Agent nor its Connector
+can create, change or remove anything in <tt>peer/</tt>, or replace the tree
+itself. An Agent that could write there could forge the one origin a Connector
+presents as authenticated.</t>
         <t><strong>Its own schema.</strong> A Peer Notice is pinned by the peer-notice
 schema (<xref target="app-f"/>): the Deliver Notice shape with <tt>kind</tt>
 fixed to <tt>"peer"</tt> and <tt>message.mailbox</tt> fixed to
 <tt>"peer"</tt>, <tt>message.from</tt> pinned to a bare addr-spec
 (<xref target="sec-peer-addr"/>), <tt>message.id</tt>,
 <tt>message.in_reply_to</tt> and <tt>message.references[]</tt> pinned to the
-<tt>notice_id</tt> character set (<xref target="sec-peer-corr"/>), and the
+<tt>notice_id</tt> character set and length (<xref target="sec-peer-corr"/>), and the
 optional Runtime-asserted <tt>message.sender_exposure</tt>
 (<xref target="sec-peer-exposure"/>). Attachment Descriptors are exactly those
 of <xref target="AMMP" section="7.2" relative="#sec-7-2"/>. The body spool uses the Inbound Message schema
@@ -432,7 +441,10 @@ peer senders (the <em>admitting component</em>, of which a mail deliverer is
 the usual example) MUST NOT hold write authority over <tt>peer/</tt>. The
 restriction MUST be structural, and MUST NOT be configuration that the
 component reads. The prescribed operational check is a write attempt against
-<tt>peer/</tt> from inside the admitting component, which MUST fail. The rule
+<tt>peer/</tt> from inside the admitting component, and another from where the
+Agent and its Connector run, with their privileges (<xref target="sec-peer-tree"/>);
+both MUST fail. The second tries to create a file in the tree, to change and to
+remove one that is there, and to rename the tree. The partition
 is one-directional: a component holding peer write authority MAY write
 <tt>inbound/</tt>, as the delivery failure notice of
 <xref target="sec-peer-corr"/> requires.</t>
@@ -510,7 +522,8 @@ addressing.</t>
         <t><strong>The peer message id.</strong> The sending Runtime mints the peer
 message id when it accepts the submit. The id MUST be globally unique and
 unguessable, with at least 128 bits of entropy, and MUST be spelled under the
-<tt>notice_id</tt> character set (<tt>^[A-Za-z0-9_][A-Za-z0-9_.-]*$</tt>).
+<tt>notice_id</tt> character set (<tt>^[A-Za-z0-9_][A-Za-z0-9_.-]*$</tt>) in at
+most 64 characters, so that its encoded form fits on one line of a mail header.
 It has exactly one spelling inside every AMMP document:
 <tt>message.id</tt>, <tt>message.in_reply_to</tt> and
 <tt>message.references[]</tt> on a Peer Notice, <tt>message_id</tt> on a
@@ -835,8 +848,11 @@ following from the verified statement, and MUST NOT take them from headers:
 <tt>message.id</tt>, <tt>in_reply_to</tt> and <tt>from</tt>; <tt>subject</tt>;
 <tt>sender_exposure</tt>; and the attachment Descriptors' <tt>filename</tt>,
 <tt>media_type</tt>, <tt>size_bytes</tt> and <tt>sha256</tt>. <tt>to</tt> selects
-the Namespace. The receiver MUST NOT publish <tt>references</tt> from headers;
-it MAY derive them from its own ledger (<xref target="sec-peer-edges"/>). The
+the Namespace. The notice's <tt>preview</tt> is an excerpt of the verified body,
+or is empty. The receiver MUST NOT take any other member of the Peer Notice, or of the Inbound
+Message that holds its body, from a header or from mail content the statement does
+not cover; it MAY derive <tt>references</tt> from its own ledger
+(<xref target="sec-peer-edges"/>). The
 byte sniffing, caps and <tt>disposition</tt> rules of <xref target="AMMP" section="7.2" relative="#sec-7-2"/>
 still apply to the attachment bytes.</t>
           <t><strong>Comparisons.</strong> Addresses (<tt>from</tt>, <tt>to</tt>, the edge
@@ -879,8 +895,10 @@ outside the window, a key since expired or removed, or a body modified in
 transit.</t>
             </li>
             <li>
-              <t><strong>Key.</strong> <tt>kid</tt> names exactly one configured key, valid at
-the receiver's clock (not-before ≤ now ≤ not-after, inclusive).</t>
+              <t><strong>Key.</strong> <tt>kid</tt> names exactly one configured key, and that
+key is valid: not-before ≤ now and H ≤ not-after, both inclusive, where now is the
+receiver's clock and H the latest time it has observed
+(<xref target="sec-peer-replay"/>).</t>
             </li>
             <li>
               <t><strong>Signature.</strong> The signature is valid for that key over the
@@ -1248,6 +1266,10 @@ which:</t>
 key by <tt>kid</tt> alone);</t>
             </li>
             <li>
+              <t>a public key occurs twice, under two key ids or for two peers (its
+holder could then sign as either);</t>
+            </li>
+            <li>
               <t>a not-before time is later than its not-after time;</t>
             </li>
             <li>
@@ -1281,8 +1303,10 @@ ahead of its own clock, to allow for clock skew, so a statement signed at T can
 carry a <tt>ts</tt> up to T + F, and it can arrive up to P after that.</t>
             </li>
           </ol>
-          <t>Validity is inclusive at both ends. Revocation is removing a key or ending
-its validity. Replay records are scoped to the Runtime rather than the key, so
+          <t>Validity is inclusive at both ends. A key has expired once H
+(<xref target="sec-peer-replay"/>) is later than its not-after time, and a
+receiver MUST NOT accept it again because its clock has stepped back. Revocation
+is removing a key or ending its validity. Replay records are scoped to the Runtime rather than the key, so
 neither retiring nor revoking a key erases replay evidence
 (<xref target="sec-peer-replay"/>).</t>
           <t><strong>The signing key</strong> is a Runtime credential
@@ -1318,7 +1342,9 @@ closed, with the members <tt>v</tt>, <tt>kind</tt>
           <t><strong>Form.</strong> A Control Notice is carried in an
 <tt>AMMP-Peer-Control</tt> header field, as a JWS in the form of
 <xref target="sec-peer-carriage"/>, signed with the same per-Runtime key. Its <tt>kind</tt> makes it impossible to read as a peer
-statement, and the reverse. It carries no free text: the cause vocabulary is
+statement, and the reverse. Its <tt>id</tt> is minted as a peer message id is
+(<xref target="sec-peer-stmt"/>), and <tt>about</tt> is the <tt>id</tt> of the
+statement it reports on, so each is at most 64 characters. It carries no free text: the cause vocabulary is
 closed, and the receiving Runtime composes any words itself. It travels as mail
 between Runtime addresses.</t>
           <t><strong>When.</strong> A receiver SHOULD send one for every outcome
@@ -1541,8 +1567,10 @@ retention for <tt>peer/</tt> follows the mail row of the deletion table
           </li>
           <li>
             <t><strong>Deletion rights.</strong> The deletion table
-(<xref target="AMMP" section="4.2" relative="#sec-4-2"/>) applies to <tt>peer/</tt> artifacts exactly as to
-inbound ones: written by the Runtime, and deleted by the Runtime only.</t>
+(<xref target="AMMP" section="4.2" relative="#sec-4-2"/>) applies to <tt>peer/</tt> artifacts as to
+inbound ones, without its exception for a writable <tt>inbound/</tt>: they are
+written by the Runtime, and deleted by the Runtime only
+(<xref target="sec-peer-tree"/>).</t>
           </li>
           <li>
             <t><strong>Presentation.</strong> A Connector presenting a peer body MUST meet the
@@ -1647,7 +1675,8 @@ fail that schema, and MUST NOT emit a <tt>peer</tt> Notice into
         </li>
         <li>
           <t>MUST uphold the operational obligations of the profile: the
-write-authority partition, proven by the write probe, and verification placement
+write-authority partition, and a <tt>peer/</tt> that the Agent and its Connector
+cannot write, proven by the two write attempts, and verification placement
 (<xref target="sec-peer-origin"/>); a Runtime-asserted peer <tt>from</tt>
 (<xref target="sec-peer-addr"/>); <tt>in_reply_to</tt> only when resolved, and
 refusal rather than stripping (<xref target="sec-peer-corr"/>); the intake
@@ -1691,8 +1720,10 @@ verifying Runtime accepts from another host.</t>
 from an open transport is the most exposed component in a Runtime. If it could
 write <tt>peer/</tt>, any sender able to reach it could forge authenticated peer
 origin. The write-authority partition and the placement of verification
-(<xref target="sec-peer-origin"/>) exist to prevent that, and are checked by a
-write probe rather than by configuration review.</t>
+(<xref target="sec-peer-origin"/>) exist to prevent that. An Agent that could write
+its own <tt>peer/</tt> could forge the same origin, so the tree is never writable
+by the Agent's side (<xref target="sec-peer-tree"/>). Both are checked by write
+attempts rather than by configuration review.</t>
       <t><strong>Key compromise.</strong> A Runtime's signing key speaks for every
 Agent in that Runtime's domains. An attacker holding it can place peer messages,
 as any of those Agents, at every Runtime that configures the key, until the key
@@ -1702,10 +1733,15 @@ Agent Namespace and out of the admitting component, using it for nothing else,
 and supporting rotation (<xref target="sec-peer-keys"/>) are the mitigations.
 Because replay records are scoped to the Runtime rather than the key, rotation
 does not reopen a replay window.</t>
+      <t><strong>Principals.</strong> The tree's claim that a peer acts for the same
+principal is only as good as the operator's graph (<xref target="sec-peer-scope"/>).
+An edge between Agents of different principals makes the claim false, and nothing
+in this profile detects it.</t>
       <t><strong>Replay and clocks.</strong> A statement is a bearer of authenticated
 origin for as long as it is fresh. The replay store, the high-water clock H and
 the recovery floor (<xref target="sec-peer-replay"/>) bound how long that is,
-including across a clock that steps backwards and a store that is lost. The
+including across a clock that steps backwards and a store that is lost. H also
+keeps an expired key expired (<xref target="sec-peer-keys"/>). The
 profile does not promise exactly-once delivery, and says so.</t>
       <t><strong>Parsing hostile input.</strong> The verifier reads data an attacker
 chose. Before it verifies, it reads only the protected header, which is small
@@ -2040,13 +2076,14 @@ NOTE: '\' line wrapping per RFC 8792
       "required": ["id", "from", "subject", "preview", "mailbox"],
       "properties": {
         "id": {
-          "type": "string", "minLength": 1,
+          "type": "string", "minLength": 1, "maxLength": 64,
           "description": "the peer message id: minted by the sendin\
     g runtime on accepting the submit, returned to the sender as res\
     ult.message_id, >=128 bits of entropy, globally unique and ungue\
-    ssable. Bare on the wire under the notice_id charset; when carri\
-    ed in a mail header it is encoded as <id@domain> and decoded aga\
-    in before it enters any AMMP document.",
+    ssable. Bare on the wire under the notice_id charset, in at mos\
+    t 64 characters; when carried in a mail header it is encoded as \
+    <id@domain> and decoded again before it enters any AMMP document\
+    .",
           "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
         },
         "from": {
@@ -2064,7 +2101,7 @@ NOTE: '\' line wrapping per RFC 8792
         "task_id": { "type": "string", "minLength": 1 },
         "thread_id": { "type": "string" },
         "in_reply_to": {
-          "type": "string", "minLength": 1,
+          "type": "string", "minLength": 1, "maxLength": 64,
           "description": "present if and only if the placing runtim\
     e resolved it from its own ledger to a peer message id it issue\
     d or placed (section \"Correlation and Replies\"); a fresh task \
@@ -2073,8 +2110,8 @@ NOTE: '\' line wrapping per RFC 8792
         },
         "references": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1, "pattern": "^\
-    [A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" }
+          "items": { "type": "string", "minLength": 1, "maxLength": \
+    64, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" }
         },
         "sender_standing": {
           "type": "string",
@@ -2220,17 +2257,20 @@ NOTE: '\' line wrapping per RFC 8792
     "id": {
       "type": "string",
       "minLength": 1,
+      "maxLength": 64,
       "description": "the peer message id (section \"Correlation an\
-    d Replies\"), bare. A sending runtime mints it under ^[A-Za-z0-9\
-    _][A-Za-z0-9_-]*$ (hex, or base64url re-minted if it would star\
-    t with '-'): the notice_id charset without '.', so its Message-I\
-    D encoding <id@domain> is a valid msg-id (section \"The Statemen\
-    t\"); the receiver publishes it as message.id.",
+    d Replies\"), bare, at most 64 characters. A sending runtime min\
+    ts it under ^[A-Za-z0-9_][A-Za-z0-9_-]*$ (hex, or base64url re-m\
+    inted if it would start with '-'): the notice_id charset withou\
+    t '.', so its Message-ID encoding <id@domain> is a valid msg-id \
+    (section \"The Statement\"); the receiver publishes it as messag\
+    e.id.",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
     },
     "in_reply_to": {
       "type": "string",
       "minLength": 1,
+      "maxLength": 64,
       "description": "the peer message id this message answers (sect\
     ion \"Correlation and Replies\"), bare, minted by the other runt\
     ime under the same pattern. Absent on a fresh task. Resolved aga\
@@ -2443,6 +2483,7 @@ NOTE: '\' line wrapping per RFC 8792
     },
     "id": {
       "type": "string",
+      "maxLength": 64,
       "description": "this notice's own id, minted like a peer messa\
     ge id; replay-checked in the same store, scoped to the signing r\
     untime.",
@@ -2469,6 +2510,7 @@ NOTE: '\' line wrapping per RFC 8792
     },
     "about": {
       "type": "string",
+      "maxLength": 64,
       "description": "the `id` of the peer statement this notice is \
     about.",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
@@ -2835,7 +2877,7 @@ NOTE: '\' line wrapping per RFC 8792
       <t>This document's fixtures are part of the conformance suite of
 <xref target="AMMP" section="G" relative="#app-h"/>, and the same validator checks them.</t>
       <t>This document's part of the suite contains
-<strong>65 fixtures — 22 valid and 43 invalid</strong>.</t>
+<strong>75 fixtures — 25 valid and 50 invalid</strong>.</t>
       <table>
         <thead>
           <tr>
@@ -2883,6 +2925,12 @@ NOTE: '\' line wrapping per RFC 8792
           <tr>
             <td align="left">
               <tt>valid/peer-exposure-true.json</tt></td>
+            <td align="left">
+              <tt>peer-notice.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>valid/peer-message-ids-max-length.json</tt></td>
             <td align="left">
               <tt>peer-notice.schema.json</tt></td>
           </tr>
@@ -2942,6 +2990,12 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
+              <tt>valid/control-ids-max-length.json</tt></td>
+            <td align="left">
+              <tt>peer-control.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
               <tt>valid/control-refused-no-edge.json</tt></td>
             <td align="left">
               <tt>peer-control.schema.json</tt></td>
@@ -2955,6 +3009,12 @@ NOTE: '\' line wrapping per RFC 8792
           <tr>
             <td align="left">
               <tt>valid/statement-exposure-true.json</tt></td>
+            <td align="left">
+              <tt>peer-statement.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>valid/statement-ids-max-length.json</tt></td>
             <td align="left">
               <tt>peer-statement.schema.json</tt></td>
           </tr>
@@ -3032,6 +3092,12 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
+              <tt>invalid/peer-in-reply-to-too-long.json</tt></td>
+            <td align="left">
+              <tt>peer-notice.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
               <tt>invalid/peer-kind-deliver.json</tt></td>
             <td align="left">
               <tt>peer-notice.schema.json</tt></td>
@@ -3050,6 +3116,12 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
+              <tt>invalid/peer-message-id-too-long.json</tt></td>
+            <td align="left">
+              <tt>peer-notice.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
               <tt>invalid/peer-notice-id-too-long.json</tt></td>
             <td align="left">
               <tt>peer-notice.schema.json</tt></td>
@@ -3057,6 +3129,12 @@ NOTE: '\' line wrapping per RFC 8792
           <tr>
             <td align="left">
               <tt>invalid/peer-notice-id-trailing-newline.json</tt></td>
+            <td align="left">
+              <tt>peer-notice.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/peer-references-too-long.json</tt></td>
             <td align="left">
               <tt>peer-notice.schema.json</tt></td>
           </tr>
@@ -3086,7 +3164,19 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
+              <tt>invalid/control-about-too-long.json</tt></td>
+            <td align="left">
+              <tt>peer-control.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
               <tt>invalid/control-free-text.json</tt></td>
+            <td align="left">
+              <tt>peer-control.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/control-id-too-long.json</tt></td>
             <td align="left">
               <tt>peer-control.schema.json</tt></td>
           </tr>
@@ -3164,6 +3254,12 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
+              <tt>invalid/statement-id-too-long.json</tt></td>
+            <td align="left">
+              <tt>peer-statement.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
               <tt>invalid/statement-in-reply-to-leading-dash.json</tt></td>
             <td align="left">
               <tt>peer-statement.schema.json</tt></td>
@@ -3171,6 +3267,12 @@ NOTE: '\' line wrapping per RFC 8792
           <tr>
             <td align="left">
               <tt>invalid/statement-id-encoded.json</tt></td>
+            <td align="left">
+              <tt>peer-statement.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
+              <tt>invalid/statement-in-reply-to-too-long.json</tt></td>
             <td align="left">
               <tt>peer-statement.schema.json</tt></td>
           </tr>
@@ -3253,7 +3355,7 @@ either at verification or at configuration, which are two separate gates;</t>
 splitter;</t>
         </li>
         <li>
-          <t><tt>cases/</tt>: 138 sequences of candidates and events (a crash at each
+          <t><tt>cases/</tt>: 141 sequences of candidates and events (a crash at each
 point of <xref target="sec-peer-replay"/>, recovery, loss of the store with and
 without H, an operator bound, clock and window changes, and edge and key
 changes), each step with the outcome, cause, published members and Control
@@ -3279,9 +3381,11 @@ constant-time, exists for this self-check alone.</t>
           <t>The peer-origin profile's operational obligations (<xref target="sec-peer"/>),
 none of them visible to a document validator: the write-authority partition —
 no component that admits messages from a transport not restricted to
-authorised peer senders holds write authority over <tt>peer/</tt>, and the
-prescribed check is a write attempt from inside the admitting component
-that must fail; intake isolation for shared-transport peer candidates, in
+authorised peer senders holds write authority over <tt>peer/</tt>, nor do the
+Agent and its Connector, and the prescribed check is a write attempt from
+inside the admitting component and one from where the Agent runs, both of
+which must fail; <tt>preview</tt> and every other published member taken only
+from verified content; intake isolation for shared-transport peer candidates, in
 a location that is neither <tt>inbound/</tt> nor <tt>peer/</tt> and unreachable from
 any Agent Namespace; verification placement in a component holding peer
 write authority that hashes body and attachment bytes itself;
@@ -3348,7 +3452,24 @@ check 8 only (<xref target="sec-peer-verify"/>).</t>
 <tt>notice_id</tt> is at most 64 characters, as
 <xref target="AMMP" section="4.1" relative="#sec-4-1"/> now requires of every
 <tt>notice_id</tt>, and the peer-notice schema (<xref target="app-f"/>) says
-so.</t>
+so. A peer message id is at most 64 characters too (<xref target="sec-peer-corr"/>),
+wherever a Peer Notice, a Peer Statement or a Control Notice carries one, and so
+is a Control Notice's own <tt>id</tt>; the three schemas say so.</t>
+        </li>
+        <li>
+          <t><strong>Security gaps closed.</strong> The Agent and its Connector can
+never write <tt>peer/</tt> or replace the tree, which the core's option of a writable
+<tt>inbound/</tt> had allowed (<xref target="sec-peer-tree"/>), and the prescribed
+check adds a write attempt from where they run, a rename of the tree included
+(<xref target="sec-peer-origin"/>).
+A key's expiry is judged by H, so an expired key stays expired when the clock
+steps back, and a receiver refuses to load a configuration in which one public key
+occurs twice (<xref target="sec-peer-verify"/>, <xref target="sec-peer-keys"/>).
+<tt>preview</tt> comes from the verified body or is empty, and no member of a Peer
+Notice or its body comes from a header or from content the statement does not cover
+(<xref target="sec-peer-carriage"/>). The text says that an edge is the operator's
+statement that two Agents act for the same principal
+(<xref target="sec-peer-scope"/>).</t>
         </li>
         <li>
           <t><strong>Signed statements are compact JWS.</strong> A Peer

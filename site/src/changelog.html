@@ -19,13 +19,15 @@
       <li>Three gaps closed: how an attached message with its own attachments is published, that names an agent chooses can leak data through the DNS, and where a connector learns its own <code>agent_id</code> and address.</li>
       <li>One wire break, taken all at once:
         <ul>
-          <li>A <code>req_id</code> or <code>notice_id</code> is at most 64 characters.</li>
+          <li>A <code>req_id</code> or <code>notice_id</code> is at most 64 characters, and equals the identifier in the document's file name.</li>
           <li>The Result's <code>attestation</code> member is now <code>stamp</code>, and a new outcome, <code>possibly_sent</code>, reports a send the runtime cannot confirm.</li>
           <li>The runtime stamps every message an agent submitted: <code>Agent-of</code> names the principal, a new <code>AMMP-Mediated-By</code> header field names the runtime, and a DKIM signature covers both. <code>AMMP-Mediated-By</code> is requested in the Permanent registry.</li>
           <li>The wire version is <code>"1"</code>.</li>
         </ul>
       </li>
       <li>In the companion, a peer statement or control notice is the payload of a compact JWS (RFC 7515), signed with Ed25519 and naming its key in <code>kid</code>. The header fields are <code>AMMP-Peer-Statement</code> and <code>AMMP-Peer-Control</code>, renamed from the -00's names, and are requested in the Permanent registry rather than the Provisional one.</li>
+      <li>Also in the companion, small security gaps closed: the agent and its connector can never write <code>peer/</code>; an expired key stays expired when the receiver's clock steps back; one public key is configured once; a peer message id is at most 64 characters; and nothing in a peer notice comes from a mail header or from content the signed statement does not cover.</li>
+      <li>The invariant now says what a compromised agent can do, cause any send that policy allows, and what it cannot: reach the runtime's credentials or get past its enforcement.</li>
     </ul>
   </li>
   <li><strong>draft-rapp-ammp-00, 22 October 2026.</strong> The first submission. The contract's prose and the peer-origin profile became one document. The protocol was renamed from AMAP, the Agent Mailbox Access Protocol, to AMMP, the Agent Mediated Messaging Protocol, because it mediates all of an agent's correspondence, not only a mailbox, and because the acronym AMAP was already used by an expired 2003 draft. Nothing on the wire changed.</li>
