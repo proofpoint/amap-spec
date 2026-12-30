@@ -109,6 +109,7 @@
   <li>a <code>kind: "deliver"</code> document found under <code>peer/</code> fails the peer-notice schema.</li>
 </ul>
 <p>Either way it is dropped. Write authority for each tree must be structurally enforced, never configuration the writer reads. A deployment may leave <code>inbound/</code> writable, but never <code>peer/</code>: neither the agent nor its connector may be able to write there, since that would forge an origin the connector presents as authenticated (companion, § The Peer Tree). An edge in the operator's graph is the operator's statement that two agents act for the same principal; the runtime has no other way to know (companion, § Scope).</p>
+<p>On the way out, the address chooses the lane. A peer address is in a domain the runtime has configured as a peer domain, and such a domain carries no ordinary mail, so an agent with a mailbox has two addresses, one on each lane. A submit-request that names an address in a peer domain is a peer request: the runtime never sends it as ordinary mail, with or without an edge. Any other request is mail and never reaches a peer tree. A peer request names exactly one address in <code>draft.to</code> and none in <code>draft.cc</code>, or it is rejected; to task several peers, write one request for each (companion, § Addressing).</p>
 
 <h2>The documents</h2>
 <p>10 document types cross the seam. The rule for which are open and which are closed is <strong>direction, not taste</strong> (§ Versioning and Conformance):</p>

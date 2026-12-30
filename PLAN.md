@@ -14,7 +14,7 @@ in force unless a row below changes one.
 |---|---|---|---|---|
 | 01 | Review corrections: contradictions and errors | — | | done |
 | 02 | Review corrections: small security gaps | 01 | | done |
-| 03 | The address chooses the lane; one recipient per peer request | 02 | | todo |
+| 03 | The address chooses the lane; one recipient per peer request | 02 | | done |
 | 04 | Remove demotion: a failed peer candidate is dropped | 03 | | todo |
 | 05 | Recovery keeps what was verified; withholding reaches every file | 04 | | todo |
 | 06 | The companion is Experimental | 05 | | parked |

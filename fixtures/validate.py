@@ -131,6 +131,13 @@ validator can see:
     - published content: `preview` is an excerpt of the verified body or is
       empty, and no member of a peer notice or its body comes from a mail
       header or from content the statement does not cover.
+    - lane selection: a submit-request that names an address in a configured
+      peer domain, in `to` or `cc`, is a peer request, never sent as ordinary
+      mail; any other is mail, never routed to a peer tree. A peer request
+      names one address in `to` and none in `cc`, and any other is `rejected`.
+      The schema permits several recipients because mail does, and which
+      domains are peer domains is runtime configuration. Prescribed check:
+      the three submissions of the companion's "Addressing".
     - intake isolation: shared-transport peer candidates are held in a
       location that is neither `inbound/` nor `peer/`, unreachable from any
       agent namespace, until the verifier places them exactly once.
@@ -141,8 +148,8 @@ validator can see:
       verified statement and stripped on downgrade.
     - `in_reply_to` iff resolved: a peer notice carries `in_reply_to` only
       when the placing runtime resolved it from its own ledger; a reply key
-      it cannot resolve is `rejected` (`unresolved_reply`), never stripped
-      and re-routed as a fresh task.
+      on a peer request that it cannot resolve is `rejected`
+      (`unresolved_reply`), never stripped and re-routed as a fresh task.
     - at-most-once action: a connector never causes one peer message to be
       acted on more than once; an ambiguous target is held, not fanned out.
 

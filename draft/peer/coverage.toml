@@ -137,11 +137,11 @@ note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: verificatio
 text = "The admitting component MUST NOT perform verification."
 
 [[sentence]]
-id = "80a471f13bea"
+id = "86685d9a6234"
 section = "sec-peer-addr"
 class = "informative"
 note = "A permission; it asks nothing checkable of an implementer."
-text = "A deployment confined to one host, with no mail, MAY use a non-routable domain."
+text = "A deployment whose peer traffic stays on one host MAY use a non-routable domain."
 
 [[sentence]]
 id = "7d1068c92a12"
@@ -151,11 +151,32 @@ note = "Deployment configuration across configured peers."
 text = "A peer domain MUST belong to exactly one Runtime among those configured as peers, so a deployment that may peer across organizations should use domains it controls."
 
 [[sentence]]
-id = "02705e4de4e3"
+id = "c89e46043e96"
 section = "sec-peer-addr"
 class = "operational"
-note = "A deployment choice of address."
-text = "Where an Agent has a bound mailbox (the Binding Record's address, ), the deployment SHOULD use it, so that the Agent has one identity on both lanes."
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: lane selection. Check: compare the address the Runtime gives each Agent on the peer lane, and each address in delegate_to, with its configured peer domains."
+text = "A peer address MUST be in a domain configured as a peer domain, either the Runtime's own or that of a Runtime configured as a peer ()."
+
+[[sentence]]
+id = "74df70ae4ee0"
+section = "sec-peer-addr"
+class = "operational"
+note = "Runtime configuration and behaviour. Check: no mailbox bound to an Agent is in a peer domain, and no ordinary mail leaves from or for an address in one."
+text = "A Runtime MUST NOT use a peer domain for ordinary mail, which is every mail message other than the signed ones of ."
+
+[[sentence]]
+id = "66ba40c649d8"
+section = "sec-peer-addr"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: lane selection. Check: the second and third submissions of Addressing; also release the second from a hold, where the Runtime holds it, and confirm that no ordinary mail leaves."
+text = "A Runtime MUST NOT send a peer request as ordinary mail, whatever its policy decides and even after a hold, and MUST NOT route a request that is mail to a peer tree."
+
+[[sentence]]
+id = "a5f8fd4cb303"
+section = "sec-peer-addr"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: one recipient per peer request. The submit-request schema permits several recipients, because mail does. Check: the first submission of Addressing, also with the peer address in cc, and with two peer addresses that both have an edge."
+text = "A Runtime MUST reject any other peer request, with a top-level rejected Result, before it hands off or places anything."
 
 [[sentence]]
 id = "06ca2399350b"
@@ -207,11 +228,11 @@ note = "The table's summary of 0d5bd377d0d4, which follows it in sec-peer-corr: 
 text = "MUST be present if and only if the placing Runtime resolved it from its own ledger to a peer message id that it issued or placed, and is then equal to the id being answered."
 
 [[sentence]]
-id = "2f2f87f64df3"
+id = "5352bba6b4bb"
 section = "sec-peer-corr"
 class = "operational"
-note = "Submit-time Runtime behaviour."
-text = "A reply key (in_reply_to, or else draft.reply_to_message_id) that the Runtime cannot resolve from its own ledger MUST produce a rejected Result with reason_code unresolved_reply."
+note = "Submit-time Runtime behaviour. Check: a peer request whose key is unknown is rejected with unresolved_reply; a request that is mail and whose in_reply_to is a mail notice_id is not."
+text = "On a peer request (), a reply key (in_reply_to, or else draft.reply_to_message_id) that the Runtime cannot resolve from its own ledger MUST produce a rejected Result with reason_code unresolved_reply."
 
 [[sentence]]
 id = "f59b17884efc"
@@ -900,11 +921,11 @@ fixtures = ["invalid/notice-kind-peer.json", "invalid/peer-kind-deliver.json"]
 text = "MUST refuse to emit into peer/notices/ any Notice that would fail that schema, and MUST NOT emit a peer Notice into inbound/; a peer body uses the Inbound Message schema ();"
 
 [[sentence]]
-id = "eb9a8367ea7c"
+id = "f880c0dc5bfe"
 section = "sec-peer-conformance"
 class = "operational"
 note = "The profile's operational obligations, listed in the NOT-CHECKED docstring of fixtures/validate.py."
-text = "MUST uphold the operational obligations of the profile: the write-authority partition, and a peer/ that the Agent and its Connector cannot write, proven by the two write attempts, and verification placement (); a Runtime-asserted peer from (); in_reply_to only when resolved, and refusal rather than stripping (); the intake location, and hashing of bytes by the verifier itself (); and sender_exposure never settable by a sender ();"
+text = "MUST uphold the operational obligations of the profile: the write-authority partition, and a peer/ that the Agent and its Connector cannot write, proven by the two write attempts, and verification placement (); a Runtime-asserted peer from, the lane chosen by the recipient's domain, and one recipient per peer request, the last two proven by the three submissions (); in_reply_to only when resolved, and refusal rather than stripping (); the intake location, and hashing of bytes by the verifier itself (); and sender_exposure never settable by a sender ();"
 
 [[sentence]]
 id = "4591b7b29b22"
