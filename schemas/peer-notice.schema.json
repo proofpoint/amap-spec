@@ -15,8 +15,8 @@
       "required": ["id", "from", "subject", "preview", "mailbox"],
       "properties": {
         "id": {
-          "type": "string", "minLength": 1,
-          "description": "the peer message id: minted by the sending runtime on accepting the submit, returned to the sender as result.message_id, >=128 bits of entropy, globally unique and unguessable. Bare on the wire under the notice_id charset; when carried in a mail header it is encoded as <id@domain> and decoded again before it enters any AMMP document.",
+          "type": "string", "minLength": 1, "maxLength": 64,
+          "description": "the peer message id: minted by the sending runtime on accepting the submit, returned to the sender as result.message_id, >=128 bits of entropy, globally unique and unguessable. Bare on the wire under the notice_id charset, in at most 64 characters; when carried in a mail header it is encoded as <id@domain> and decoded again before it enters any AMMP document.",
           "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
         },
         "from": {
@@ -30,13 +30,13 @@
         "task_id": { "type": "string", "minLength": 1 },
         "thread_id": { "type": "string" },
         "in_reply_to": {
-          "type": "string", "minLength": 1,
+          "type": "string", "minLength": 1, "maxLength": 64,
           "description": "present if and only if the placing runtime resolved it from its own ledger to a peer message id it issued or placed (section \"Correlation and Replies\"); a fresh task omits it. Bare peer id, never the Message-ID-encoded form.",
           "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
         },
         "references": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" }
+          "items": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" }
         },
         "sender_standing": {
           "type": "string",

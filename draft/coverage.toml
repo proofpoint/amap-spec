@@ -549,12 +549,12 @@ note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: enforcement
 text = "Quarantined or unverified mail produces no Notice: a Runtime MUST NOT write a Notice for it."
 
 [[sentence]]
-id = "01c92290ac00"
+id = "5376934a821d"
 section = "sec-7-1"
 class = "fixture"
 fixtures = ["invalid/notice-missing-preview.json", "invalid/notice-wrong-kind.json", "invalid/notice-attachment-ref-index-mismatch.json"]
-note = "The Connector class drops every invalid notice-* fixture except the version-refusal one; the last listed fails only check 2."
-text = "It MUST drop, not surface, a Notice that fails either of two independent checks:"
+note = "The Connector class drops every invalid notice-* fixture except the version-refusal one; the last listed fails only check 2. Check 3 compares the document with its file name, which no fixture shows; its check is in the note for the identifier rule of Volume Layout."
+text = "It MUST drop, not surface, a Notice that fails any of three independent checks:"
 
 [[sentence]]
 id = "0eb615633480"
@@ -709,6 +709,27 @@ class = "fixture"
 fixtures = ["valid/request-reqid-max-length.json", "invalid/request-reqid-too-long.json", "valid/notice-notice-id-max-length.json", "invalid/notice-notice-id-too-long.json", "valid/message-notice-id-max-length.json", "invalid/message-notice-id-too-long.json", "valid/peer-notice-id-max-length.json", "invalid/peer-notice-id-too-long.json"]
 note = "maxLength 64 on req_id (submit-request) and notice_id (deliver-notice, inbound-message, peer-notice): each pair is one fixture at the limit and one over, which fails only on maxLength. The notice, message and peer pairs carry a content_ref bound to the identifier, so they pin content_ref's prefix too (sec-7-2). The 255-octet arithmetic, which no document shows, is in IMPLEMENTING.md section 7.1. Added in step 16."
 text = "A req_id or notice_id MUST be at most 64 characters long, so that every name this layout builds from it, a .tmp sibling included, fits in a file name of 255 octets."
+
+[[sentence]]
+id = "dda4c1df1832"
+section = "sec-4-1"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: a fixture's name is not an on-disk name. Check: read every artifact a Runtime and a Connector wrote and compare its identifier with its file name's."
+text = "The req_id or notice_id inside a document MUST equal the identifier in the document's file name; a document in which it differs is malformed."
+
+[[sentence]]
+id = "be9e34186cad"
+section = "sec-4-1"
+class = "operational"
+note = "Check: write req-A.json whose req_id is B and confirm that nothing is sent, that outbound/results/A.json is rejected with req_id A, and that no results/B.json appears."
+text = "A Runtime MUST reject such a Submit Request, with a Result under the file name's identifier."
+
+[[sentence]]
+id = "1a9594fe2cd7"
+section = "sec-4-1"
+class = "operational"
+note = "Connector behaviour. Check: store a Notice, an Inbound Message and a Result under a file name whose identifier differs from the document's, and confirm that the Notice is not surfaced, the body reads as not resolved, and the Result is not reported for either request."
+text = "A Connector drops such a Notice (), and MUST treat such an Inbound Message as not resolved and ignore such a Result."
 
 [[sentence]]
 id = "c71cfd0b564b"

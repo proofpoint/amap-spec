@@ -71,6 +71,9 @@ validator can see:
     *descriptor* array's own index field, not that dir entry `N` exists).
   - inbound sidecar dirs keyed on the runtime-minted notice-id (not the
     provider message.id).
+  - the `req_id` or `notice_id` inside a document equal to the identifier in
+    its file name (the draft's "Volume Layout", "Obligations"). A fixture's
+    own name only selects its schema and is never compared.
   - runtime-private staging location (outside the mounted volume).
   - write-ordering / commit-sentinel atomicity (sidecars before req-<id>.json;
     `.tmp` + os.replace).
@@ -120,8 +123,14 @@ validator can see:
     none visible to a document validator:
     - write-authority partition: no component that admits messages from a
       transport not restricted to authorised peer senders holds write
-      authority over `peer/`; prescribed check is a write attempt (`touch`)
-      from inside the admitting component against `peer/`, which MUST fail.
+      authority over `peer/`, and neither the agent nor its connector can
+      create, change or remove anything there or replace the tree; prescribed
+      check is a write attempt (`touch`) against `peer/` from inside the
+      admitting component, and another from where the agent runs. Both MUST
+      fail.
+    - published content: `preview` is an excerpt of the verified body or is
+      empty, and no member of a peer notice or its body comes from a mail
+      header or from content the statement does not cover.
     - intake isolation: shared-transport peer candidates are held in a
       location that is neither `inbound/` nor `peer/`, unreachable from any
       agent namespace, until the verifier places them exactly once.

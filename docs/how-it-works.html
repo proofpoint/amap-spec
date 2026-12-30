@@ -87,7 +87,7 @@
 </div>
 
 <div class="callout">
-  <p><span class="tag spec">Specified · § Architecture</span> "No security property depends on the Agent — or on the Connector speaking for it — behaving correctly. … A compromised Agent or Connector can at most write a well-formed request that the Runtime then refuses."</p>
+  <p><span class="tag spec">Specified · § Architecture</span> "No security property depends on the Agent — or on the Connector speaking for it — behaving correctly. … A compromised Agent or Connector can cause any send that the Runtime's policy allows, but it cannot reach the Runtime's credentials or get past the Runtime's enforcement."</p>
 </div>
 
 <h2>The seam: a per-agent filesystem tree</h2>

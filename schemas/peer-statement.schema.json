@@ -27,12 +27,14 @@
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "the peer message id (section \"Correlation and Replies\"), bare. A sending runtime mints it under ^[A-Za-z0-9_][A-Za-z0-9_-]*$ (hex, or base64url re-minted if it would start with '-'): the notice_id charset without '.', so its Message-ID encoding <id@domain> is a valid msg-id (section \"The Statement\"); the receiver publishes it as message.id.",
+      "maxLength": 64,
+      "description": "the peer message id (section \"Correlation and Replies\"), bare, at most 64 characters. A sending runtime mints it under ^[A-Za-z0-9_][A-Za-z0-9_-]*$ (hex, or base64url re-minted if it would start with '-'): the notice_id charset without '.', so its Message-ID encoding <id@domain> is a valid msg-id (section \"The Statement\"); the receiver publishes it as message.id.",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
     },
     "in_reply_to": {
       "type": "string",
       "minLength": 1,
+      "maxLength": 64,
       "description": "the peer message id this message answers (section \"Correlation and Replies\"), bare, minted by the other runtime under the same pattern. Absent on a fresh task. Resolved against the receiver's ledger with the participants bound (section \"Correlation and Edges Between Hosts\").",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
     },

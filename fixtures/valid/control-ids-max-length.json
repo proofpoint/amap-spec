@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "kind": "control",
+  "id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "from": "runtime@host-c.fleet.example",
+  "to": "runtime@host-a.fleet.example",
+  "ts": "2026-10-09T15:10:05Z",
+  "about": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+  "outcome": "dropped",
+  "cause": "duplicate"
+}

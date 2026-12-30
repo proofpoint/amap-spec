@@ -1,0 +1,16 @@
+{
+  "contract_version": "1",
+  "notice_id": "0a6d5e2f9b8c47d1a3e4f5061728394a",
+  "ts": "2026-09-03T11:30:00Z",
+  "kind": "peer",
+  "message": {
+    "id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "from": "analyst@fleet.example",
+    "subject": "Re: Summarise the Q3 review thread",
+    "preview": "Done. Three findings, one open question:",
+    "mailbox": "peer",
+    "in_reply_to": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+    "references": ["fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"],
+    "sender_standing": "agent-tier"
+  }
+}

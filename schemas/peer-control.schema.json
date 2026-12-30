@@ -26,6 +26,7 @@
     },
     "id": {
       "type": "string",
+      "maxLength": 64,
       "description": "this notice's own id, minted like a peer message id; replay-checked in the same store, scoped to the signing runtime.",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
     },
@@ -45,6 +46,7 @@
     },
     "about": {
       "type": "string",
+      "maxLength": 64,
       "description": "the `id` of the peer statement this notice is about.",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
     },

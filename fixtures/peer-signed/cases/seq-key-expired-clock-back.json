@@ -1,0 +1,76 @@
+{
+  "description": "test1's not_after is 15:12:00. The clock reaches it and steps back to 15:11: H equals not_after, so the key is still valid. The clock then reaches 15:12:01 and steps back to 15:11: H is past not_after, so the key stays expired although the clock is before it.",
+  "receiver_patch": {
+    "key_validity": {
+      "test1": {
+        "not_after": "2026-10-09T15:12:00Z"
+      }
+    }
+  },
+  "steps": [
+    {
+      "now": "2026-10-09T15:12:00Z",
+      "event": "restart",
+      "expect": {}
+    },
+    {
+      "now": "2026-10-09T15:11:00Z",
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <z6uW3pueq0eEHPq3NrNqtg@host-a.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiejZ1VzNwdWVxMGVFSFBxM05yTnF0ZyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.xFLRI6FtnX9iIq-vTaG4NBtjQqRrB99yR7mwI6OQ68-mtFIYLBYV0V4VTwj1NmmOA7fwgyTbO9CPaARpsRsRCg"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "peer",
+        "publish": {
+          "id": "z6uW3pueq0eEHPq3NrNqtg",
+          "from": "planner@host-a.fleet.example",
+          "subject": "Run the conformance suite",
+          "body_text": "Please run the conformance suite on main and report the result.\n",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "now": "2026-10-09T15:12:01Z",
+      "event": "restart",
+      "expect": {}
+    },
+    {
+      "now": "2026-10-09T15:11:00Z",
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <uiw-S7EUovA0somQSGFVxA@host-a.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoidWl3LVM3RVVvdkEwc29tUVNHRlZ4QSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.DPdrRSRP4anjeMZB6KT2jpb3oKj-vDEWwIG0AUNUQBbfSlVLpSouQ-yMz_xG2drBiEt2kXfALgqr4CKfzOwJBQ"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "mail",
+        "cause": "key_validity"
+      }
+    }
+  ]
+}
