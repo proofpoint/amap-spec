@@ -29,7 +29,7 @@
 <p class="lede">Paste or load a JSON document and check it against the published AMMP schemas. Nothing you paste leaves your browser: the schemas are built into this page, and the check runs locally.</p>
 
 <div class="callout">
-  <p><strong>This validator gives the same verdict as the specification's own conformance gate,</strong> <code>fixtures/validate.py</code>. It checks the same schema rules and the same two extra checks that JSON Schema can't express: attachment indexes must match their position in the array, and every <code>content_ref</code> must point to its own notice. It reaches the same verdict as the gate on all 146 conformance fixtures.</p>
+  <p><strong>This validator gives the same verdict as the specification's own conformance gate,</strong> <code>fixtures/validate.py</code>. It checks the same schema rules and the same two extra checks that JSON Schema can't express: attachment indexes must match their position in the array, and every <code>content_ref</code> must point to its own notice. It reaches the same verdict as the gate on all 147 conformance fixtures.</p>
 </div>
 <p>The schemas are those of the -01 working draft, in preparation, which defines wire version <code>"1"</code>. A document written for the posted -00, which used <code>"2"</code>, fails here, as the version rule requires.</p>
 
@@ -79,7 +79,7 @@
     <li>Caps and allowlists: attachment types, sizes, quotas and recipients.</li>
     <li>Enforcement by absence: a quarantined message produces no notice at all.</li>
     <li>Connector tolerance of a read-only inbound tree, ingest-by-copy, and a single writer and a single drainer per namespace.</li>
-    <li>For the peer lane: that the recipient's domain chooses the lane, that a peer request names one recipient, who may write the peer tree, intake isolation, where signatures are verified, and at-most-once action.</li>
+    <li>For the peer lane: that the recipient's domain chooses the lane, that a peer request names one recipient, that a message for a peer address is never handed to mail, who may write the peer tree, intake isolation, where signatures are verified, and at-most-once action.</li>
   </ul>
   <p>A green result also covers only the documents you check. Name every kind of document you emit, and show that one of each reached the validator.</p>
 </div>

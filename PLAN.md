@@ -15,7 +15,7 @@ in force unless a row below changes one.
 | 01 | Review corrections: contradictions and errors | — | | done |
 | 02 | Review corrections: small security gaps | 01 | | done |
 | 03 | The address chooses the lane; one recipient per peer request | 02 | | done |
-| 04 | Remove demotion: a failed peer candidate is dropped | 03 | | todo |
+| 04 | Remove demotion: a failed peer candidate is dropped | 03 | | done |
 | 05 | Recovery keeps what was verified; withholding reaches every file | 04 | | todo |
 | 06 | The companion is Experimental | 05 | | parked |
 | 07 | Review corrections in the core: one sentence each | 05 | | todo |
@@ -57,6 +57,7 @@ outside dark mode until the operator reviews it (`/step-loop:dark off`).
 | D14 | What follows a hold (review finding M06): `queued_for_human` is not final. A Runtime that later sends or refuses the held request replaces the Result with that outcome, once, and writes no other Result for the request; a Connector does not submit a held request again. | DECIDED 2026-12-28 |
 | D15 | When the wire major changes (review finding M02): the specific rules win. A new Submit Request member and a new value in a closed vocabulary need a new wire major; the exception for a change that travels a per-artifact refusal path does not cover them. | DECIDED 2026-12-28 |
 | D16 | The review findings not taken into a step are tracked as issues in the `draft-rapp-ammp-02` milestone, or closed with a reason; threading a mail reply (M05) is among the issues, and the -01 does not change it. | DECIDED 2026-12-28 |
+| D17 | A peer request with no edge (found in step 03): the core wins. A peer request that carries no reply key, for a pair with no edge, is a policy miss and is held (`queued_for_human`), on one host and between hosts; the companion adopts the core's rule and no longer has a Runtime refuse it at submission. | DECIDED 2026-12-31 |
 
 ## The count
 
@@ -530,8 +531,9 @@ named:
 ## Step 08: Review corrections in the companion: one sentence each
 
 **Goal.** Six findings of the independent review that a sentence or two
-settles are settled in the companion, with no new mechanism. Each was checked
-against the rendered text before it was listed.
+settles are settled in the companion, with no new mechanism, and the companion
+adopts the core's rule for a peer request with no edge (D17). Each finding was
+checked against the rendered text before it was listed.
 
 **Merge.** operator
 
@@ -562,6 +564,18 @@ against the rendered text before it was listed.
 - **"Sorted" (N07).** Three schema descriptions (`directory.schema.json`
   twice, `roster.schema.json` once) call a list sorted; the prose does not
   require it. The word goes from the descriptions.
+- **A peer request with no edge is held (D17).** The core holds a policy
+  miss ("Policy and Outcomes"). The companion's "At submission" says a Runtime
+  "SHOULD also refuse at submission a message it already knows the receiver
+  will refuse, such as one for a pair it knows has no edge or is held by
+  policy", and "Addressing" says such a request is held "or, between hosts,
+  refused at submission". Both are changed: a peer request that carries no
+  reply key, for a pair with no edge, is held, on one host and between hosts.
+  The prescribed submissions in "Addressing" and the changes list follow.
+  The planner lists every other place where the companion gives `rejected`
+  for a missing edge, among them the follow-up in "Correlation and Replies"
+  whose edge is not declared ("MUST likewise produce a rejected Result"), and
+  brings each to the operator: D17 does not decide them.
 
 **Acceptance.**
 - Each item is changed in the companion or its schemas, each changed
@@ -569,6 +583,7 @@ against the rendered text before it was listed.
   `draft/peer/coverage.toml`, and the changes appendix has an entry.
 - No sentence of either draft contradicts the changed ones: the planner lists
   every other place that states each rule, and the verifier reads them.
-- No fixture or signed case changes its expected outcome.
+- No fixture or signed case changes its expected outcome, unless one pins a
+  refusal at submission for a missing edge; the planner names any such case.
 - The gate, `python3 site/build_site.py --check` and
   `node site/tools/test_validator.mjs` pass.

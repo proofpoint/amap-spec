@@ -15,7 +15,8 @@ fixtures/validate.py runs this after the schema fixtures. It checks:
    transfer decoding, never a re-serialisation.
 3. Each case in cases/: a sequence of steps (candidates and events) run
    against a fresh receiver built from the named receiver file, with every
-   step's declared outcome, cause, published fields and control notice. A
+   step's declared outcome, cause, published fields and control notice. Every
+   candidate was delivered for an address in a peer domain. A
    case with `config_error` expects the receiver to refuse its configuration.
 
 The receiver files (receiver.json, receiver-host-a.json) configure the
@@ -142,22 +143,22 @@ def parse_field(value):
     component's marker (oversize, invalid) is a failure that still counts as
     one field."""
     if isinstance(value, dict):
-        raise Outcome("mail", "header_size" if value.get("oversize") else "header_encoding")
+        raise Outcome("drop", "header_size" if value.get("oversize") else "header_encoding")
     if any(ord(c) > 0x7F for c in value):
-        raise Outcome("mail", "header_encoding")
+        raise Outcome("drop", "header_encoding")
     segs = re.sub(r"[ \t\r\n]", "", value).split(".")
     if len(segs) != 3:
-        raise Outcome("mail", "header_encoding")
+        raise Outcome("drop", "header_encoding")
     try:
         hb, sb, sig = (_b64u(x) for x in segs)
         if len(hb) > MAX_HEADER_BYTES or len(sb) > MAX_STATEMENT_BYTES or len(sig) != 64:
             raise ValueError("size")
         h = _strict_json(hb)
     except (ValueError, UnicodeError):
-        raise Outcome("mail", "header_encoding")
+        raise Outcome("drop", "header_encoding")
     if not isinstance(h, dict) or set(h) != {"alg", "kid"} or h["alg"] != "Ed25519" \
             or not isinstance(h["kid"], str) or not KEY_ID.match(h["kid"]):
-        raise Outcome("mail", "header_encoding")
+        raise Outcome("drop", "header_encoding")
     return h["kid"], f"{segs[0]}.{segs[1]}".encode("ascii"), sb, sig
 
 
@@ -176,12 +177,12 @@ def body_text(body) -> str:
         else:
             raise ValueError(cs)
     except ValueError:
-        raise Outcome("mail", "body_charset")
+        raise Outcome("drop", "body_charset")
     return text.replace("\r\n", "\n")
 
 
 def _control_for(outcome, cause, peer, st, policy_code=None):
-    ctl = {"outcome": {"mail": "demoted", "drop": "dropped", "refuse": "refused"}[outcome],
+    ctl = {"outcome": {"drop": "dropped", "refuse": "refused"}[outcome],
            "cause": cause, "to": peer["runtime"], "about": st["id"]}
     if policy_code:
         ctl["policy_code"] = policy_code
@@ -330,38 +331,35 @@ class Receiver:
         except Outcome as o:
             return o.result
 
-    def _authenticate(self, cand, field_name, schema_name, fail):
+    def _authenticate(self, cand, field_name, schema_name):
         values = [v for n, v in cand["fields"] if n.lower() == field_name]
         other = STATEMENT if field_name == CONTROL else CONTROL
         if not values:
-            raise Outcome(fail, "no_statement")
+            raise Outcome("drop", "no_statement")
         if len(values) > 1 or any(n.lower() == other for n, _ in cand["fields"]):
-            raise Outcome(fail, "header_count")        # markers keep multiplicity
-        try:
-            k, signing_input, sb, sig = parse_field(values[0])
-        except Outcome as o:
-            raise Outcome(fail, o.result["cause"])
+            raise Outcome("drop", "header_count")        # markers keep multiplicity
+        k, signing_input, sb, sig = parse_field(values[0])
         digest = hashlib.sha256(sb).hexdigest()
         if self.digest_known(digest):                # check 2: a retained statement
             raise Outcome("drop", "duplicate")
         peer, kk = self.find_key(k)
         if kk is None:
-            raise Outcome(fail, "unknown_key")
+            raise Outcome("drop", "unknown_key")
         if not self.key_valid(kk):
-            raise Outcome(fail, "key_validity")
+            raise Outcome("drop", "key_validity")
         if not ed25519_ref.verify(bytes.fromhex(kk["public_key"]), signing_input, sig):
-            raise Outcome(fail, "signature")
+            raise Outcome("drop", "signature")
         # From here the candidate is signed by a currently valid configured key.
         try:
             st = _strict_json(sb)
         except (ValueError, UnicodeError):
-            raise Outcome(fail, "statement_json")
+            raise Outcome("drop", "statement_json")
         if self.validate(st, self.schemas[schema_name]):
-            raise Outcome(fail, "statement_schema")
+            raise Outcome("drop", "statement_schema")
         return peer, st, digest
 
     def receive_statement(self, cand, crash):
-        peer, st, digest = self._authenticate(cand, STATEMENT, "statement", "mail")
+        peer, st, digest = self._authenticate(cand, STATEMENT, "statement")
 
         def fail(outcome, cause, **extra):
             ctl = _control_for(outcome, cause, peer, st, extra.get("policy_code"))
@@ -383,35 +381,35 @@ class Receiver:
                 if last is not None and not ws <= _ts(last) <= we:
                     raise ValueError("last delivery outside window")
         except ValueError:
-            raise fail("mail", "statement_value")
+            raise fail("drop", "statement_value")
         if _dom(st["from"]) not in [d.lower() for d in peer["domains"]]:   # check 6
-            raise fail("mail", "key_domain")
+            raise fail("drop", "key_domain")
         if self.closed:                                                      # check 7, no bound
             self.held.append(cand)
             raise Outcome("held", "admission_closed")
         if not (self.lower_bound() <= ts <= self.now + self.F):              # check 7
-            raise fail("mail", "ts_window")
+            raise fail("drop", "ts_window")
         if ex and _addr(ex["asserted_by"]) != _addr(peer["runtime"]):      # check 8
-            raise fail("mail", "exposure_signer")
+            raise fail("drop", "exposure_signer")
 
         # binding: bytes the verifier holds itself (checks 9-11)
         try:
             text = body_text(cand.get("body"))
         except Outcome:
-            raise fail("mail", "body_charset")
+            raise fail("drop", "body_charset")
         if hashlib.sha256(text.encode("utf-8")).hexdigest() != st["body_sha256"]:
-            raise fail("mail", "body_digest")
+            raise fail("drop", "body_digest")
         blobs = [base64.b64decode(a["octets_b64"], validate=True) for a in cand["attachments"]]
         if len(blobs) != len(st["attachments"]):
-            raise fail("mail", "attachment_count")
+            raise fail("drop", "attachment_count")
         for blob, a in zip(blobs, st["attachments"]):
             if hashlib.sha256(blob).hexdigest() != a["sha256"] or len(blob) != a["size_bytes"]:
-                raise fail("mail", "attachment_digest")
+                raise fail("drop", "attachment_digest")
         mids = [v for n, v in cand["fields"] if n.lower() == MSGID]
         m = (MSGID_RE.match(re.sub(r"\r\n(?=[ \t])", "", mids[0]).strip(" \t"))
              if len(mids) == 1 and isinstance(mids[0], str) else None)
         if not m or m.group(1) != st["id"] or m.group(2).lower() != _dom(st["from"]):
-            raise fail("mail", "message_id")
+            raise fail("drop", "message_id")
 
         # check 12, reservation: the durable record, scoped to (configured runtime, id)
         key = (peer["name"], st["id"])
@@ -501,7 +499,7 @@ class Receiver:
         """§5.8: every failure is a drop; nothing is ever placed or mailed.
         The agent's failure notice is owed once the record is reserved, and
         the record is done only when that notice is durable."""
-        peer, st, digest = self._authenticate(cand, CONTROL, "control", "drop")
+        peer, st, digest = self._authenticate(cand, CONTROL, "control")
         if _addr(st["from"]) != _addr(peer["runtime"]):
             raise Outcome("drop", "control_signer")
         if _addr(st["to"]) != _addr(self.cfg["self"]["runtime"]):

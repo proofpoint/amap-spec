@@ -68,7 +68,7 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "key_validity"
       }
     }

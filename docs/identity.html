@@ -35,7 +35,7 @@
     <p><span class="tag spec">Specified</span></p>
     <ul>
       <li>The runtime owns each agent's sending identity, and the agent can't choose it (§ Architecture; § Submit Request).</li>
-      <li>Configured peer runtimes exchange signed statements, naming which of their agents sent a message. In the companion draft each is a compact JWS, signed with Ed25519. The keys belong to runtimes, not agents. A message that fails verification is treated as ordinary mail (companion, § Peer Traffic Between Hosts).</li>
+      <li>Configured peer runtimes exchange signed statements, naming which of their agents sent a message. In the companion draft each is a compact JWS, signed with Ed25519. The keys belong to runtimes, not agents. A message to a peer address that is unsigned, or fails verification, is dropped and never delivered as ordinary mail (companion, § Peer Traffic Between Hosts).</li>
       <li><span class="tag open">-01, in preparation</span> The runtime stamps every message an agent sends with two header fields: <code>Agent-of</code>, naming the principal from the runtime's own configuration, and <code>AMMP-Mediated-By</code>, naming the runtime. No copy the agent supplied reaches a recipient, and a DKIM signature covers both (§ The Stamp).</li>
       <li>A record of each request, verdict and policy path, in an audit log the agent cannot write.</li>
     </ul>

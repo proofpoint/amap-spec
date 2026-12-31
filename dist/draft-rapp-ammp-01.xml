@@ -2790,7 +2790,7 @@ the list of what a green run does not prove.)</em></t>
 <tt>fixtures/invalid/</tt>, and a validator, <tt>fixtures/validate.py</tt>.
 This document's part of the suite contains
 <strong>71 fixtures — 26 valid and 45 invalid</strong>; the fixtures of the
-companion document <xref target="AMMP-PEER"/> make up the rest of the 146.</t>
+companion document <xref target="AMMP-PEER"/> make up the rest of the 147.</t>
       <t><strong>Running it.</strong> <tt>python3 fixtures/validate.py</tt> takes
 no arguments and needs no counterpart, network, or dependency. It exits 0 if
 and only if every fixture under <tt>valid/</tt> passes, every fixture under

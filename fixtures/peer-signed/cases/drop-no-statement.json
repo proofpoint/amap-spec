@@ -1,0 +1,24 @@
+{
+  "description": "Neither field of this profile, on a message for a peer address: dropped, with no control notice and never handed to mail. A mail system's report that it could not deliver a message ends the same way.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <g1LFF9g64WaMR6eNhjhEyQ@host-a.fleet.example>"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "drop",
+        "cause": "no_statement"
+      }
+    }
+  ]
+}

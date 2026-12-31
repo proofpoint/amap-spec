@@ -1,5 +1,5 @@
 {
-  "description": "Placed at 15:10; the clock reaches 16:05 and the record is pruned (16:05 > ts + P). The clock then steps back to 15:50, where ts would look fresh. The lower bound uses the persisted high-water time, so the replay is demoted, not placed.",
+  "description": "Placed at 15:10; the clock reaches 16:05 and the record is pruned (16:05 > ts + P). The clock then steps back to 15:50, where ts would look fresh. The lower bound uses the persisted high-water time, so the replay is dropped, not placed.",
   "steps": [
     {
       "candidate": {
@@ -55,10 +55,10 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "ts_window",
         "control": {
-          "outcome": "demoted",
+          "outcome": "dropped",
           "cause": "ts_window",
           "to": "runtime@host-a.fleet.example",
           "about": "Xp_GDkOpSKP2wmk_HSk0HQ"

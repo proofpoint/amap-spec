@@ -1,0 +1,38 @@
+{
+  "description": "Two Message-ID fields.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <8vUTGfs1bVj6IZHYjQBxtg@host-a.fleet.example>"
+          ],
+          [
+            "Message-ID",
+            " <8vUTGfs1bVj6IZHYjQBxtg@host-a.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiOHZVVEdmczFiVmo2SVpIWWpRQnh0ZyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.Emt0Hfb1_GP-jb_RsxHldgSbM5nZ2ycrD2AOioHATnyhZ5Xa5r42fZZ3XFE_pD5cK9NtTXZGoIQzYmIi-uIMBQ"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "drop",
+        "cause": "message_id",
+        "control": {
+          "outcome": "dropped",
+          "cause": "message_id",
+          "to": "runtime@host-a.fleet.example",
+          "about": "8vUTGfs1bVj6IZHYjQBxtg"
+        }
+      }
+    }
+  ]
+}

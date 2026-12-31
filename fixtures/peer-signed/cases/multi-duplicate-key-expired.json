@@ -1,5 +1,5 @@
 {
-  "description": "A known statement replayed after its key expired: dropped as a duplicate, not demoted for key validity.",
+  "description": "A known statement replayed after its key expired: dropped as a duplicate, not for key validity.",
   "steps": [
     {
       "candidate": {

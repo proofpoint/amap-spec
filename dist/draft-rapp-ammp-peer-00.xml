@@ -556,8 +556,12 @@ It has exactly one spelling inside every AMMP document:
 <tt>message.references[]</tt> on a Peer Notice, <tt>message_id</tt> on a
 peer-routed Result, and the reply key a sender submits all carry the bare id.
 When the id is carried in a mail header, it is encoded as
-<tt>&lt;id@domain&gt;</tt>, where <tt>domain</tt> is the domain of the sender's
-address (<xref target="sec-peer-verify"/>). The encoding is applied on the way into the header and removed on
+<tt>&lt;id@domain&gt;</tt>, where <tt>domain</tt> is the domain of the Agent that
+sent the message the id names, and so belongs to the Runtime that issued the id.
+In <tt>Message-ID</tt> that is the domain of <tt>from</tt>
+(<xref target="sec-peer-verify"/>); in <tt>In-Reply-To</tt> and
+<tt>References</tt> it is the domain of the sender of each message named, which
+for a reply is not the replying Agent's. The encoding is applied on the way into the header and removed on
 the way out, and MUST NOT appear in an AMMP document.</t>
         <t>The reverse edge and every ledger depend on two properties of the id:
 that it is unguessable, and that it has one spelling end to end. Bare
@@ -645,9 +649,7 @@ capability from a configured peer. The receiver MUST NOT place it in
 <tt>peer/</tt> with the key, MUST NOT place it as a new peer task, and MUST log
 the cause, and it SHOULD tell the sending Runtime with a signed Control Notice
 (<xref target="sec-peer-control"/>). The ledger binds the participants as well as
-the id (<xref target="sec-peer-edges"/>). The statement is not demoted to mail
-either: its origin was verified, only its correlation claim failed, and
-routing it as mail would be a third silent transformation.</t>
+the id (<xref target="sec-peer-edges"/>).</t>
         <t><strong>Two things called a result.</strong> A <em>work result</em> is the
 responder's content for the requester, described above. A <em>delivery
 outcome</em> is mechanical feedback from a Connector to its Runtime
@@ -672,14 +674,25 @@ already holds it from its own Result, so no capability is disclosed.</t>
       </section>
       <section anchor="sec-peer-xhost">
         <name>Peer Traffic Between Hosts</name>
-        <t>Peer traffic between hosts is mail. The sending Runtime signs it with its
+        <t>Peer traffic between hosts travels as mail. The sending Runtime signs it with its
 own key; there are no per-Agent keys. Traffic on one host needs no signature,
 because local write permission is a stronger guarantee, although a Runtime MAY
 sign it too, for a uniform code path, without changing its treatment. A
 receiving Runtime places a message from another host in <tt>peer/</tt> only
-when every rule in this section holds. Otherwise it hands the message to mail
-admission, drops it, or refuses it, as <xref target="sec-peer-outcomes"/>
-specifies.</t>
+when every rule in this section holds. Otherwise it drops or refuses the message,
+as <xref target="sec-peer-outcomes"/> specifies.</t>
+        <t><strong>The address decides what is a candidate.</strong> On reception, as
+on sending, the address chooses the lane (<xref target="sec-peer-addr"/>). A mail
+message delivered for an address in a peer domain is a <em>peer candidate</em>,
+whatever its header fields say. A Runtime MUST NOT hand a peer candidate to mail
+admission, the path by which mail reaches <tt>inbound/</tt>. A message delivered
+for any other address is mail. On mail, a Runtime MUST ignore an
+<tt>AMMP-Peer-Statement</tt> or <tt>AMMP-Peer-Control</tt> field, even one whose
+signature would verify, and MUST NOT take it as evidence of who sent the message.
+The address meant here is the recipient the mail system delivers the message for,
+not one that a header field shows. For a candidate that is placed, the
+statement's <tt>to</tt> selects the Namespace
+(<xref target="sec-peer-carriage"/>).</t>
         <section anchor="sec-peer-stmt">
           <name>The Statement</name>
           <t>The sending Runtime builds a <em>statement</em>, a small JSON object,
@@ -802,7 +815,7 @@ otherwise emit a larger one SHOULD refuse the submit instead, with a
 <tt>&lt;id@domain&gt;</tt>, where <tt>domain</tt> is the domain of
 <tt>from</tt>, and SHOULD set <tt>In-Reply-To</tt> and <tt>References</tt> to
 the encoded forms (<xref target="sec-peer-corr"/>), so that mail threads
-coherently and a demoted message still threads as mail.</t>
+coherently.</t>
             </li>
           </ul>
           <t><strong>The message shape.</strong> A sending Runtime SHOULD send either a
@@ -835,7 +848,7 @@ attachment: a <tt>text/html</tt> alternative, an inline image, or a second
             </li>
           </ul>
           <t>A different structure is not forbidden; it is simply likely to fail the
-attachment count or the body digest, and so to be demoted.</t>
+attachment count or the body digest, and so to be dropped.</t>
           <t><strong>The candidate.</strong> The intake location
 (<xref target="sec-peer-intake"/>) MUST hold the following, in a layout this
 document does not prescribe:</t>
@@ -896,16 +909,32 @@ against its pattern before it is used for anything.</t>
         </section>
         <section anchor="sec-peer-verify">
           <name>Verification</name>
+          <t><strong>Which field a candidate carries is decided first.</strong> A field
+carried as a marker (<xref target="sec-peer-carriage"/>) counts as present.</t>
+          <ul spacing="normal">
+            <li>
+              <t>With an <tt>AMMP-Peer-Control</tt> field and no
+<tt>AMMP-Peer-Statement</tt> field, the candidate is a Control Notice, and
+<xref target="sec-peer-control"/> says what is done with it.</t>
+            </li>
+            <li>
+              <t>With both fields, it is dropped.</t>
+            </li>
+            <li>
+              <t>With neither, it carries no statement, and is dropped.</t>
+            </li>
+            <li>
+              <t>With an <tt>AMMP-Peer-Statement</tt> field and no
+<tt>AMMP-Peer-Control</tt> field, the checks below apply.</t>
+            </li>
+          </ul>
           <t>The receiver applies these checks in this order. The first one that fails
 decides the outcome (<xref target="sec-peer-outcomes"/>). Only a candidate that
 passes every check is eligible for <tt>peer/</tt>.</t>
           <ol spacing="normal" type="1">
             <li>
               <t><strong>The field.</strong> There is exactly one
-<tt>AMMP-Peer-Statement</tt> field; with none, the message is not a peer
-candidate, and is ordinary mail. A message that also carries an
-<tt>AMMP-Peer-Control</tt> field is dropped
-(<xref target="sec-peer-control"/>). The field body is ASCII and is not
+<tt>AMMP-Peer-Statement</tt> field. The field body is ASCII and is not
 oversize. With every SP, HTAB, CR and LF removed, it is three non-empty
 segments separated by "<tt>.</tt>", each unpadded base64url. The protected
 header decodes to at most 256 bytes of JSON, read as the statement is in check
@@ -1026,13 +1055,13 @@ afterwards.</t>
                 <td align="left">none</td>
               </tr>
               <tr>
-                <td align="left">mail, no statement</td>
-                <td align="left">No <tt>AMMP-Peer-Statement</tt> field.</td>
+                <td align="left">drop: no statement</td>
+                <td align="left">Neither an <tt>AMMP-Peer-Statement</tt> nor an <tt>AMMP-Peer-Control</tt> field.</td>
                 <td align="left">none</td>
               </tr>
               <tr>
-                <td align="left">mail, demoted</td>
-                <td align="left">A failure of check 1 (other than the both-fields drop below), 3, 4, 5, 6, 7, 8, 9, 10 or 11.</td>
+                <td align="left">drop: failed check</td>
+                <td align="left">A failure of check 1, 3, 4, 5, 6, 7, 8, 9, 10 or 11.</td>
                 <td align="left">SHOULD, for 5(b) and 6 to 11</td>
               </tr>
               <tr>
@@ -1067,19 +1096,16 @@ afterwards.</t>
               </tr>
             </tbody>
           </table>
-          <t><strong>Mail, demoted.</strong> Demotion is a classification, not a delivery.
-The candidate goes to ordinary mail admission and the deployment's lane policy;
-where that policy gives the pair no mail lane, it is not delivered. The demoted
-notice MUST NOT carry <tt>sender_exposure</tt>, the statement or the
-signature, and carries the mail-admission verdict the admitting component
-attached. Mail admission MUST NOT treat an invalid statement as evidence of who
-sent the message.</t>
-          <t><strong>Drop and refuse.</strong> A dropped or refused candidate is neither
-placed nor handed to mail admission. Every outcome other than <tt>peer</tt> and
-"mail, no statement" MUST be logged with its cause. A refusal is not demoted,
-because the origin was verified and only an authorization or correlation claim
-failed; routing it as mail would be a silent transformation
-(<xref target="sec-peer-corr"/>).</t>
+          <t><strong>Drop and refuse.</strong> A dropped or refused candidate is not
+placed and, like every candidate, is not handed to mail admission
+(<xref target="sec-peer-xhost"/>). Every outcome other than <tt>peer</tt> MUST be
+logged with its cause.</t>
+          <t><strong>Unsigned mail to a peer address.</strong> Any mail system can send
+a message to a peer address. One that carries neither field of this profile is
+dropped, whatever it says. That includes a mail system's report that it could not deliver a peer
+message: the report is unauthenticated, so it is not evidence of what happened to
+that message. An operator who wants to read such reports can give the messages
+its Runtime sends a return path at a mail address, outside every peer domain.</t>
           <t><strong>Who is told.</strong> A Control Notice
 (<xref target="sec-peer-control"/>) MUST be sent only when every one of these
 holds; a configured <tt>kid</tt> alone is never enough:</t>
@@ -1104,7 +1130,10 @@ about a Control Notice (<xref target="sec-peer-control"/>);</t>
 and never an address taken from the message.</t>
             </li>
           </ul>
-          <t>A "dropped, duplicate" notice (check 12) tells the sender that a record
+          <t>A Control Notice for a failed check (5(b) to 11) reports on one copy of a
+message. Another copy, sent or replayed before or after it, may have been placed,
+so the notice does not prove that the task failed. A "dropped, duplicate" notice
+(check 12) tells the sender that a record
 with that <tt>id</tt> already exists. That record's disposition may have been
 placement or refusal: the notice proves a prior reservation, not that the task
 failed. Whether and how the sending Agent learns of an outcome is governed by
@@ -1122,8 +1151,9 @@ and MUST NOT exceed 900.</t>
             </li>
             <li>
               <t><strong>P</strong>, the past window, defaults to 3600 seconds, and MUST be at
-least 300 and at most 86400. A message that arrives later than P is demoted,
-which is visible to the sender. A longer P costs replay storage and a longer key
+least 300 and at most 86400. A message that arrives later than P is dropped, and
+the sending Runtime learns of it only if a Control Notice reaches it
+(<xref target="sec-peer-control"/>). A longer P costs replay storage and a longer key
 retirement (<xref target="sec-peer-keys"/>).</t>
             </li>
             <li>
@@ -1200,7 +1230,7 @@ graph or policy changed while it was down.</t>
           <t><strong>Retention.</strong> The receiver MUST retain each <tt>done</tt> record
 while <tt>H ≤ ts + P</tt>, and MAY retain it longer. It MUST NOT prune a
 record that is not <tt>done</tt>. A known statement replayed after its retention
-has lapsed fails freshness, so it is demoted and never placed. Duplicate
+has lapsed fails freshness, so it is dropped and never placed. Duplicate
 suppression is therefore effective only within retention: this profile does not
 promise exactly-once delivery, and an implementation MUST NOT claim it.</t>
           <t><strong>An uncertain hand-off.</strong> The rules of
@@ -1210,7 +1240,7 @@ accepted it reports <tt>possibly_sent</tt>, and does not hand it over again. A
 Runtime MUST NOT sign a second statement for the same <tt>id</tt>. A message
 handed over again after a restart, as that section allows, therefore carries the
 statement already signed, and is never placed twice: check 2 drops the second
-copy while the record is retained, and freshness demotes it after that.</t>
+copy while the record is retained, and check 7 drops it after that.</t>
           <t><strong>Recovery.</strong> The store and H MUST survive a restart. If the
 receiver loses the store, or cannot show that a restored store is complete, it
 MUST restore this barrier: no statement that could already have been accepted
@@ -1235,7 +1265,7 @@ before the clock stepped back.</t>
             <li>
               <t><strong>With H lost as well</strong>, no trustworthy bound exists, and the
 receiver MUST close peer admission: candidates reaching check 7 are held in
-intake, and nothing is placed or demoted on a window the receiver cannot define.
+intake, and nothing is placed or dropped on a window the receiver cannot define.
 Admission reopens only when the operator records a bound B that is at or after
 the largest receiver time before the loss. The floor is then one second after
 <tt>B + Fmax</tt>, with Fmax determined as above: losing H does not by itself
@@ -1271,8 +1301,7 @@ edge from <tt>from</tt> to <tt>to</tt>. A statement without
 receiver's own graph. The sending Runtime checked its edge at submission
 (<xref target="sec-peer-addr"/>), but which peers may task an Agent is the
 receiving Runtime's decision. If correlation fails, the outcome is "refuse:
-unresolved reply"; if permission fails, it is "refuse: no edge". Neither is
-demoted.</t>
+unresolved reply"; if permission fails, it is "refuse: no edge".</t>
           <t><strong>At submission.</strong> The sending Runtime MUST apply the same binding:
 a reply key resolves only if the submitting Agent is the record's local Agent
 and the request's recipient is its remote Agent.
@@ -1284,7 +1313,9 @@ so that the Agent learns of it at once. The receiver remains the authority.</t>
           <name>Keys</name>
           <t><strong>Configuration.</strong> The operator configures, at every receiver, each
 peer Runtime's domain set, its Runtime address
-(<tt>runtime@&lt;domain&gt;</tt> or equivalent), and its key set. Trust
+(<tt>runtime@&lt;domain&gt;</tt> or equivalent), and its key set. The Runtime
+address is in one of those domains, so that a Control Notice sent to it is a peer
+candidate (<xref target="sec-peer-xhost"/>). Trust
 anchors are configured, not discovered: there is no DNS publication, directory
 or certificate chain. A receiver MUST refuse to load a configuration in
 which:</t>
@@ -1366,7 +1397,9 @@ peer-control schema (<xref target="app-f"/>) pins it: version <tt>v</tt> 1,
 closed, with the members <tt>v</tt>, <tt>kind</tt>
 (<tt>"control"</tt>), <tt>id</tt>, <tt>from</tt>, <tt>to</tt>, <tt>ts</tt>,
 <tt>about</tt>, <tt>outcome</tt>, <tt>cause</tt>, and <tt>policy_code</tt>
-(with cause <tt>policy</tt>).</t>
+(with cause <tt>policy</tt>). <tt>outcome</tt> is <tt>refused</tt> or
+<tt>dropped</tt>, as in <xref target="sec-peer-outcomes"/>, and <tt>cause</tt>
+says why.</t>
           <t><strong>Form.</strong> A Control Notice is carried in an
 <tt>AMMP-Peer-Control</tt> header field, as a JWS in the form of
 <xref target="sec-peer-carriage"/>, signed with the same per-Runtime key. Its <tt>kind</tt> makes it impossible to read as a peer
@@ -1407,9 +1440,9 @@ moment the record is reserved, and the record is <tt>done</tt> only once the
 failure notice is durable; a crash in between is finished by recovery, once.</t>
           <t><strong>One per message.</strong> An issued record receives at most one failure
 notice. A later Control Notice about the same <tt>about</tt>, under a different
-id, is dropped. A "dropped, duplicate" report means that a record for the
-message exists at the receiver, whose disposition may have been placement; it is
-not proof that the task failed.</t>
+id, is dropped. A "dropped" report for a failed check or a duplicate is not proof
+that the task failed, because another copy may have been placed
+(<xref target="sec-peer-outcomes"/>).</t>
           <t><strong>Failures.</strong> A Control Notice that fails any rule is dropped and
 logged: it MUST NOT be placed, handed to mail admission, or answered. A message
 carrying both fields is dropped.</t>
@@ -1463,8 +1496,8 @@ refuses its absence with its own <tt>policy_code</tt>.</t>
         <section anchor="sec-peer-intake">
           <name>The Intake Location</name>
           <t>The intake location is REQUIRED, as a structural property with no
-prescribed layout. A message admitted from a shared transport that presents as a
-peer or control candidate MUST be held, until it is disposed of, in a location
+prescribed layout. A peer candidate (<xref target="sec-peer-xhost"/>), a Control
+Notice included, MUST be held, until it is disposed of, in a location
 that is neither <tt>inbound/</tt> nor <tt>peer/</tt>, that is writable by the
 admitting component and readable by the verifying component, and that is
 unreachable from any Agent Namespace. Candidates MUST be held as the candidate of
@@ -1473,9 +1506,8 @@ MUST apply the read-side discipline of <xref target="AMMP" section="4.1" relativ
 since the admitting component is less trusted than the verifier. The verifier
 disposes of each candidate exactly once: it places it in <tt>peer/</tt>,
 minting the <tt>notice_id</tt> at reservation
-(<xref target="sec-peer-replay"/>); or it hands it to mail admission, which, if
-it delivers, places it in <tt>inbound/</tt> under a <tt>notice_id</tt> minted
-there; or it drops or refuses it, logging the cause. A candidate held while peer
+(<xref target="sec-peer-replay"/>); or it drops or refuses it, logging the cause;
+or it accepts it as a Control Notice (<xref target="sec-peer-control"/>). A candidate held while peer
 admission is closed (<xref target="sec-peer-replay"/>) is not yet disposed of,
 and stays in the intake location until admission reopens.</t>
           <t>How a Runtime divides its intake (one location or several, for example
@@ -1553,8 +1585,7 @@ after a reset) keeps the window on the wire equal to the span assessed.</t>
             <t><strong>Not settable by the sender.</strong> On one host, the Submit Request
 envelope is closed (<xref target="AMMP" section="10.1" relative="#sec-10-1"/>), so a request carrying the
 member is <tt>rejected</tt>, which is stronger than stripping it. Between hosts,
-it is taken only from the verified statement, and is removed on demotion
-(<xref target="sec-peer-outcomes"/>). A Runtime MUST NOT accept it from any
+it is taken only from the verified statement. A Runtime MUST NOT accept it from any
 sender.</t>
           </li>
           <li>
@@ -1589,7 +1620,7 @@ point at which to define a shape for them in this profile.</t>
           <li>
             <t><strong>Retention.</strong> The record is the audit log, not the spool. The
 Runtime logs every candidate it disposes of (id, <tt>from</tt>, <tt>to</tt>, tree,
-exposure, signature verdict, and any demotion or refusal cause) to the per-Agent
+exposure, signature verdict, and any drop or refusal cause) to the per-Agent
 <tt>audit/log.jsonl</tt> it owns, and to its own store of record. Spool
 retention for <tt>peer/</tt> follows the mail row of the deletion table
 (<xref target="AMMP" section="4.2" relative="#sec-4-2"/>) unchanged.</t>
@@ -1711,7 +1742,8 @@ lane chosen by the recipient's domain, and one recipient per peer request, the
 last two proven by the three submissions
 (<xref target="sec-peer-addr"/>); <tt>in_reply_to</tt> only when resolved, and
 refusal rather than stripping (<xref target="sec-peer-corr"/>); the intake
-location, and hashing of bytes by the verifier itself
+location, no peer candidate handed to mail admission, peer header fields ignored
+on mail, and hashing of bytes by the verifier itself
 (<xref target="sec-peer-xhost"/>); and <tt>sender_exposure</tt> never settable by a
 sender (<xref target="sec-peer-exposure"/>);</t>
         </li>
@@ -1774,7 +1806,17 @@ domain its Agent wrote and the peer domains the Runtime has configured
 into ordinary mail. A domain missing from the configuration can: an address in it
 is a mail address, and only recipient policy then stands between the task and a
 send. An operator who retires a peer can keep its domain configured as a peer
-domain, with no edges, while Agents may still hold addresses in it.</t>
+domain, with no edges, while Agents may still hold addresses in it. On reception,
+a peer domain missing from the receiver's configuration makes a peer message
+ordinary mail: its statement is ignored, so it gains no peer origin, and mail
+admission judges it as it judges any other message.</t>
+      <t><strong>No fallback to mail.</strong> A peer candidate that fails verification
+is dropped, and never delivered as mail (<xref target="sec-peer-xhost"/>). A task
+that was altered, stripped of its statement, or replayed after its record was
+pruned therefore cannot reach the Agent by another path. The cost is that a
+message a mail system alters or delays is lost; whoever can alter a message on
+the path could also have deleted it. The receiver's log and, where one is sent,
+a Control Notice are the only signs of the loss.</t>
       <t><strong>Replay and clocks.</strong> A statement is a bearer of authenticated
 origin for as long as it is fresh. The replay store, the high-water clock H and
 the recovery floor (<xref target="sec-peer-replay"/>) bound how long that is,
@@ -2263,14 +2305,14 @@ NOTE: '\' line wrapping per RFC 8792
     er runtime acts on, a member the receiver does not know is a mem\
     ber it cannot bind to what it publishes, and the version member \
     `v` is the only evolution path. A statement that fails this sche\
-    ma fails verification, and the message is demoted to mail (secti\
-    ons \"Verification\" and \"Outcomes\"). Numbers are lexical inte\
-    gers (no fraction or exponent) and strings contain no unpaired s\
-    urrogate (section \"The Statement\", checked at check 5(b) of se\
-    ction \"Verification\"); the schema cannot express either, nor c\
-    alendar validity, interval order, the entropy of `id`, or any bi\
-    nding to the message: those are the verification steps of sectio\
-    n \"Verification\".",
+    ma fails verification, and the message is dropped (sections \"Ve\
+    rification\" and \"Outcomes\"). Numbers are lexical integers (n\
+    o fraction or exponent) and strings contain no unpaired surrogat\
+    e (section \"The Statement\", checked at check 5(b) of section \\
+    "Verification\"); the schema cannot express either, nor calenda\
+    r validity, interval order, the entropy of `id`, or any binding \
+    to the message: those are the verification steps of section \"Ve\
+    rification\".",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -2310,10 +2352,10 @@ NOTE: '\' line wrapping per RFC 8792
       "minLength": 1,
       "maxLength": 64,
       "description": "the peer message id this message answers (sect\
-    ion \"Correlation and Replies\"), bare, minted by the other runt\
-    ime under the same pattern. Absent on a fresh task. Resolved aga\
-    inst the receiver's ledger with the participants bound (section \
-    \"Correlation and Edges Between Hosts\").",
+    ion \"Correlation and Replies\"), bare, minted under the same pa\
+    ttern by the runtime that sent that message. Absent on a fresh t\
+    ask. Resolved against the receiver's ledger with the participant\
+    s bound (section \"Correlation and Edges Between Hosts\").",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?!\\n)$"
     },
     "from": {
@@ -2471,7 +2513,7 @@ NOTE: '\' line wrapping per RFC 8792
 ]]></sourcecode>
       </figure>
       <t>A receiving Runtime reports what it did with a statement it did not place
-(refused, dropped or demoted) to the configured sending Runtime in a signed Control
+(refused or dropped) to the configured sending Runtime in a signed Control
 Notice, carried in one <tt>AMMP-Peer-Control</tt> header field with the same grammar and
 key (<xref target="sec-peer-control"/>). Its <tt>kind</tt> is <tt>"control"</tt>, so
 neither document validates as the other; it is closed and carries no free text.</t>
@@ -2487,17 +2529,17 @@ NOTE: '\' line wrapping per RFC 8792
   "description": "runtime -> runtime: the signed control notice a re\
     ceiving runtime sends to a configured sending runtime about wha\
     t it did with an authenticated peer statement that it did not pl\
-    ace (refused, dropped, or demoted). AMMP-PEER, section \"Contro\
-    l Notices\". Carried as the payload of a compact JWS in an AMMP-\
-    Peer-Control header field, in the same form as AMMP-Peer-Stateme\
-    nt, signed with the same per-runtime key; `kind` is \"control\"\
-    , so a control notice never validates as a peer statement and i\
-    s never placed for an agent. CLOSED at every level, and it carri\
-    es no free text: the receiving runtime composes any agent-facin\
-    g words itself (the delivery failure notice of section \"Correla\
-    tion and Replies\"). The schema cannot check that `about` names \
-    a peer message this runtime issued to the notice's signer; that \
-    is the receiving runtime's check (section \"Control Notices\").",
+    ace (refused or dropped). AMMP-PEER, section \"Control Notices\"\
+    . Carried as the payload of a compact JWS in an AMMP-Peer-Contro\
+    l header field, in the same form as AMMP-Peer-Statement, signed \
+    with the same per-runtime key; `kind` is \"control\", so a contr\
+    ol notice never validates as a peer statement and is never place\
+    d for an agent. CLOSED at every level, and it carries no free te\
+    xt: the receiving runtime composes any agent-facing words itsel\
+    f (the delivery failure notice of section \"Correlation and Repl\
+    ies\"). The schema cannot check that `about` names a peer messag\
+    e this runtime issued to the notice's signer; that is the receiv\
+    ing runtime's check (section \"Control Notices\").",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -2556,8 +2598,7 @@ NOTE: '\' line wrapping per RFC 8792
     "outcome": {
       "enum": [
         "refused",
-        "dropped",
-        "demoted"
+        "dropped"
       ]
     },
     "cause": {
@@ -2659,27 +2700,7 @@ NOTE: '\' line wrapping per RFC 8792
           "cause": {
             "enum": [
               "duplicate",
-              "misrouted"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "outcome": {
-            "const": "demoted"
-          }
-        },
-        "required": [
-          "outcome"
-        ]
-      },
-      "then": {
-        "properties": {
-          "cause": {
-            "enum": [
+              "misrouted",
               "statement_value",
               "key_domain",
               "ts_window",
@@ -2915,7 +2936,7 @@ NOTE: '\' line wrapping per RFC 8792
       <t>This document's fixtures are part of the conformance suite of
 <xref target="AMMP" section="G" relative="#app-h"/>, and the same validator checks them.</t>
       <t>This document's part of the suite contains
-<strong>75 fixtures — 25 valid and 50 invalid</strong>.</t>
+<strong>76 fixtures — 25 valid and 51 invalid</strong>.</t>
       <table>
         <thead>
           <tr>
@@ -3016,7 +3037,7 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
-              <tt>valid/control-demoted-body-digest.json</tt></td>
+              <tt>valid/control-dropped-body-digest.json</tt></td>
             <td align="left">
               <tt>peer-control.schema.json</tt></td>
           </tr>
@@ -3238,6 +3259,12 @@ NOTE: '\' line wrapping per RFC 8792
           </tr>
           <tr>
             <td align="left">
+              <tt>invalid/control-outcome-retired.json</tt></td>
+            <td align="left">
+              <tt>peer-control.schema.json</tt></td>
+          </tr>
+          <tr>
+            <td align="left">
               <tt>invalid/control-policy-code-without-policy.json</tt></td>
             <td align="left">
               <tt>peer-control.schema.json</tt></td>
@@ -3398,7 +3425,8 @@ point of <xref target="sec-peer-replay"/>, recovery, loss of the store with and
 without H, an operator bound, clock and window changes, and edge and key
 changes), each step with the outcome, cause, published members and Control
 Notice that the receiver configured in <tt>receiver.json</tt> or
-<tt>receiver-host-a.json</tt> MUST reach. Single-step cases break exactly one
+<tt>receiver-host-a.json</tt> MUST reach. Every candidate in them was delivered for
+an address in a peer domain. Single-step cases break exactly one
 rule; <tt>multi-</tt> cases pin the precedence of
 <xref target="sec-peer-verify"/>; <tt>seq-</tt> cases pin state across steps;
 <tt>config-</tt> cases are configurations a receiver MUST refuse to load. The
@@ -3427,7 +3455,8 @@ from verified content; the lane chosen by the recipient's domain, and one
 recipient per peer request, checked by the three submissions of
 <xref target="sec-peer-addr"/>; intake isolation for shared-transport peer candidates, in
 a location that is neither <tt>inbound/</tt> nor <tt>peer/</tt> and unreachable from
-any Agent Namespace; verification placement in a component holding peer
+any Agent Namespace; no peer candidate handed to mail admission, and peer header
+fields ignored on mail; verification placement in a component holding peer
 write authority that hashes body and attachment bytes itself;
 <tt>sender_exposure</tt> never sender-settable; a Peer Notice carrying
 <tt>in_reply_to</tt> only when the placing Runtime resolved it from its own
@@ -3534,6 +3563,36 @@ question (<xref target="sec-open-questions"/>). No address is in both lists of t
 Peer Directory (<xref target="sec-directory"/>).</t>
         </li>
         <li>
+          <t><strong>Demotion is removed.</strong> A message delivered for an address in
+a peer domain is a peer candidate, and is never handed to mail admission; one
+delivered for any other address is mail, and a peer header field on it is ignored
+and is no evidence of who sent it (<xref target="sec-peer-xhost"/>). A candidate
+that fails a check was demoted to mail, and one with neither field of this
+profile was ordinary mail; each is now dropped, and its cause is logged
+(<xref target="sec-peer-outcomes"/>). A mail system's report that it could not
+deliver a message carries neither field, and is dropped like any other. The rules
+for a demoted notice are gone. A candidate that carries only a Control Notice, or
+both fields, or neither, is told apart before the checks
+(<xref target="sec-peer-verify"/>). Every peer candidate is held in the intake
+location, which no longer has mail admission as a way out
+(<xref target="sec-peer-intake"/>). <xref target="sec-peer-conformance"/> names
+both rules of <xref target="sec-peer-xhost"/>. The Control Notice's
+<tt>outcome</tt> no longer has the value <tt>demoted</tt>; <tt>dropped</tt> takes
+its causes, which are unchanged (<xref target="sec-peer-control"/>). <tt>v</tt>
+stays 1, because no receiver reads a Control Notice of draft-rapp-ammp-00, whose
+form and field name differ. A notice about a failed check does not prove that the
+task failed (<xref target="sec-peer-outcomes"/>). The text no longer says that a
+message later than P is always visible to its sender
+(<xref target="sec-peer-replay"/>). A Runtime address is in one of its Runtime's
+domains (<xref target="sec-peer-keys"/>).</t>
+        </li>
+        <li>
+          <t><strong>The domain of an encoded id.</strong> In <tt>In-Reply-To</tt> and
+<tt>References</tt>, an id is encoded with the domain of the Agent that sent the
+message it names, not that of the Agent that replies
+(<xref target="sec-peer-corr"/>).</t>
+        </li>
+        <li>
           <t><strong>Signed statements are compact JWS.</strong> A Peer
 Statement or Control Notice is now the payload of a JWS in the compact
 serialization (<xref target="RFC7515"/>), replacing the <tt>k</tt>,
@@ -3552,7 +3611,7 @@ is answered; SPIFFE remains open.</t>
 <tt>AMMP-Peer-Statement</tt> and <tt>AMMP-Peer-Control</tt>, after the
 protocol's name; draft-rapp-ammp-00 named them <tt>AMAP-Peer-Statement</tt>
 and <tt>AMAP-Peer-Control</tt>. A field under an old name is not one of this
-profile's fields, so a message carrying only that is ordinary mail. IANA is
+profile's fields, so a peer candidate carrying only that is dropped. IANA is
 asked to register both in the Permanent registry, where draft-rapp-ammp-00
 asked for the Provisional one (<xref target="sec-iana-headers"/>).</t>
         </li>
