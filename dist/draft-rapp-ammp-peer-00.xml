@@ -75,6 +75,11 @@ the kind of closed domain DeftT is built for, and its schema could express the
 graph of which peers may task an Agent. DKIM and
 ARC sign on behalf of a mail domain rather than a Runtime, so they neither
 bind a message to the issuing Runtime nor carry the statement's members.</t>
+        <t><strong>Group tasking.</strong> A peer request reaches one Agent
+(<xref target="sec-peer-addr"/>). Group tasking by the Runtime, whether by
+fan-out from one request or by an alias that expands to several Agents, is not
+defined in this revision. It can be added later without a wire break, because
+<tt>draft.to</tt> is already a list and the Result is an open document.</t>
       </section>
     </section>
     <section anchor="sec-conventions">
@@ -171,7 +176,9 @@ Agent's own address — attribution is the Namespace a file arrived in
 either list. Every address is one bare addr-spec (<xref target="AMMP" section="5" relative="#sec-5"/>).</t>
         </li>
         <li>
-          <t><strong>Both lists are always present</strong>, and empty when that lane is closed for this
+          <t><tt>delegate_to</tt> holds peer addresses and <tt>mail_to</tt> holds mail
+addresses. The address chooses the lane (<xref target="sec-peer-addr"/>), so no
+address is in both. <strong>Both lists are always present</strong>, and empty when that lane is closed for this
 Agent; <tt>mail_to</tt> is empty in a delegation-only deployment. Absent and empty
 MUST NOT be conflated.</t>
         </li>
@@ -468,17 +475,20 @@ mail.</t>
         <t><strong>A peer address is a bare addr-spec</strong>, under the same pattern and
 exclusions that <xref target="AMMP" section="5.1" relative="#sec-5-1"/> fixes for <tt>draft.to</tt>, with no
 display name. Its local part is the Agent's name within its Runtime, and its
-domain is the Runtime's authority. A deployment confined to one host, with no
-mail, MAY use a non-routable domain. Traffic between hosts requires a routable
+domain is the Runtime's authority. A deployment whose peer traffic stays on one
+host MAY use a non-routable domain. Traffic between hosts requires a routable
 domain, because it travels as mail (<xref target="sec-peer-xhost"/>).
 "Routable" means deliverable by the mail system that carries the deployment's
 peer traffic; the domain need not resolve in the public DNS, because peer keys
 are configured rather than looked up (<xref target="sec-peer-keys"/>). A peer
 domain MUST belong to exactly one Runtime among those configured as peers, so a
-deployment that may peer across organizations should use domains it controls.
-Where an Agent has a bound mailbox (the Binding Record's <tt>address</tt>,
-<xref target="AMMP" section="9" relative="#sec-9"/>), the deployment SHOULD use it, so that the Agent has one
-identity on both lanes.</t>
+deployment that may peer across organizations should use domains it controls.</t>
+        <t><strong>Peer domains carry only peer traffic.</strong> A peer address MUST
+be in a domain configured as a peer domain, either the Runtime's own or that of a
+Runtime configured as a peer (<xref target="sec-peer-keys"/>). A Runtime MUST NOT
+use a peer domain for ordinary mail, which is every mail message other than the
+signed ones of <xref target="sec-peer-xhost"/>. An Agent that also has a mailbox
+therefore has two addresses, one on each lane.</t>
         <t>An addr-spec is used rather than an opaque identifier with a directory,
 or a URI scheme, because between hosts the transport address is an email
 address. Any other scheme would need a mapping onto one, and someone to run
@@ -487,10 +497,29 @@ table is keyed by domain, and a signature has something to bind. The grammar,
 the schema pattern and the header-injection discipline already exist.</t>
         <t><strong>Sending needs no new wire shape.</strong> A sending Agent writes an
 ordinary Submit Request (<xref target="AMMP" section="5" relative="#sec-5"/>) whose <tt>draft.to</tt> names
-the peer. The Runtime's recipient policy recognizes a declared edge and routes
-the request to the peer tree rather than to mail. The Result vocabulary,
-outbound Sidecars and reply key are the existing ones. Whether a recipient is
-a peer is Runtime policy, and out of scope, like an allowlist.</t>
+the peer. The Result vocabulary, outbound Sidecars and reply key are the existing
+ones.</t>
+        <t><strong>The address chooses the lane.</strong> A Submit Request that names
+an address in a peer domain, in <tt>draft.to</tt> or <tt>draft.cc</tt>, is a
+<em>peer request</em>; any other is mail. Domains are compared whole, and
+case-insensitively in ASCII. A Runtime MUST NOT send a peer request as ordinary
+mail, whatever its policy decides and even after a hold, and MUST NOT route a
+request that is mail to a peer tree. A peer request that names one recipient
+and carries a reply key is decided by <xref target="sec-peer-corr"/>. One that
+names one recipient, carries no reply key and has no edge is held, as any policy
+miss is (<xref target="AMMP" section="6.1" relative="#sec-6-1"/>), or, between
+hosts, refused at submission (<xref target="sec-peer-edges"/>). Which pairs have
+an edge is the operator's policy, and out of scope, like an allowlist.</t>
+        <t><strong>One recipient.</strong> A peer request names exactly one address in
+<tt>draft.to</tt> and none in <tt>draft.cc</tt>. A Runtime MUST reject any other
+peer request, with a top-level <tt>rejected</tt> Result, before it hands off or
+places anything. An Agent that tasks several peers writes one request for each,
+and gets a Result for each.</t>
+        <t>The prescribed operational check of these two rules is three submissions.
+A request with two recipients, one of them a peer address, is rejected, with
+nothing handed off or placed. A peer request that carries no reply key, for a
+pair with no edge, produces no mail hand-off. A request to the mail address of an Agent whose peer address the
+sender has an edge to places nothing in a peer tree.</t>
         <t><strong><tt>message.from</tt> on a Peer Notice is authenticated.</strong> It is
 the one <tt>from</tt> in this protocol that a consumer may treat as
 authenticated origin: a bare addr-spec, pinned by the schema, and asserted by
@@ -513,9 +542,7 @@ condition through its own side channel
 (<xref target="sec-peer-presentation"/>).</t>
         <t>"One Agent, one live session; refuse when there are several" is one
 conformant implementation, not the only one. A finer target (a named session)
-is out of scope. A coarser one (a pool) is a Runtime alias that expands to
-several addresses, each resolving to one Namespace, and is not a change to
-addressing.</t>
+is out of scope.</t>
       </section>
       <section anchor="sec-peer-corr">
         <name>Correlation and Replies</name>
@@ -588,7 +615,8 @@ are unguessable, the key is not a forgeable capability. Several replies to one
 id within the window, and a reply to a reply under the id the Runtime issued
 for it, are conformant. This document does not fix the window's length; it
 requires only that the window exists and is configured.</t>
-        <t><strong>An unresolved reply key is refused, not stripped.</strong> A reply key
+        <t><strong>An unresolved reply key is refused, not stripped.</strong> On a peer
+request (<xref target="sec-peer-addr"/>), a reply key
 (<tt>in_reply_to</tt>, or else <tt>draft.reply_to_message_id</tt>) that the
 Runtime cannot resolve from its own ledger MUST produce a <tt>rejected</tt>
 Result with <tt>reason_code</tt> <tt>unresolved_reply</tt>. A Runtime MUST NOT
@@ -1540,7 +1568,8 @@ member would ride on the Submit Request, whose envelope is closed, so adding it
 would be a major change; it would work only when the sender cooperates, which is
 the case where it is least needed; and a forgeable member invites readers to
 trust it. Nor does a reply key carry lineage: one that names a mail notice does
-not resolve, and the request is refused (<xref target="sec-peer-corr"/>).</t>
+not resolve, and a peer request that carries it is refused
+(<xref target="sec-peer-corr"/>).</t>
       </section>
       <section anchor="sec-peer-presentation">
         <name>Delivery Outcomes, Retention, Deletion and Presentation</name>
@@ -1677,7 +1706,9 @@ fail that schema, and MUST NOT emit a <tt>peer</tt> Notice into
           <t>MUST uphold the operational obligations of the profile: the
 write-authority partition, and a <tt>peer/</tt> that the Agent and its Connector
 cannot write, proven by the two write attempts, and verification placement
-(<xref target="sec-peer-origin"/>); a Runtime-asserted peer <tt>from</tt>
+(<xref target="sec-peer-origin"/>); a Runtime-asserted peer <tt>from</tt>, the
+lane chosen by the recipient's domain, and one recipient per peer request, the
+last two proven by the three submissions
 (<xref target="sec-peer-addr"/>); <tt>in_reply_to</tt> only when resolved, and
 refusal rather than stripping (<xref target="sec-peer-corr"/>); the intake
 location, and hashing of bytes by the verifier itself
@@ -1737,6 +1768,13 @@ does not reopen a replay window.</t>
 principal is only as good as the operator's graph (<xref target="sec-peer-scope"/>).
 An edge between Agents of different principals makes the claim false, and nothing
 in this profile detects it.</t>
+      <t><strong>Lane selection.</strong> The lane of a request follows from the
+domain its Agent wrote and the peer domains the Runtime has configured
+(<xref target="sec-peer-addr"/>), so a missing or stale edge cannot turn a task
+into ordinary mail. A domain missing from the configuration can: an address in it
+is a mail address, and only recipient policy then stands between the task and a
+send. An operator who retires a peer can keep its domain configured as a peer
+domain, with no edges, while Agents may still hold addresses in it.</t>
       <t><strong>Replay and clocks.</strong> A statement is a bearer of authenticated
 origin for as long as it is fresh. The replay store, the high-water clock H and
 the recovery floor (<xref target="sec-peer-replay"/>) bound how long that is,
@@ -3385,7 +3423,9 @@ authorised peer senders holds write authority over <tt>peer/</tt>, nor do the
 Agent and its Connector, and the prescribed check is a write attempt from
 inside the admitting component and one from where the Agent runs, both of
 which must fail; <tt>preview</tt> and every other published member taken only
-from verified content; intake isolation for shared-transport peer candidates, in
+from verified content; the lane chosen by the recipient's domain, and one
+recipient per peer request, checked by the three submissions of
+<xref target="sec-peer-addr"/>; intake isolation for shared-transport peer candidates, in
 a location that is neither <tt>inbound/</tt> nor <tt>peer/</tt> and unreachable from
 any Agent Namespace; verification placement in a component holding peer
 write authority that hashes body and attachment bytes itself;
@@ -3443,7 +3483,8 @@ invalid document covers Notices, not peer bodies. A reply within its window need
 no declared edge at submission, as at reception
 (<xref target="sec-peer-corr"/>), and there too its recipient must be the other
 Agent of the message it answers (<xref target="sec-peer-edges"/>). A reply key that names a mail notice is no
-longer given as a source of <tt>derived_from</tt>, since it is refused
+longer given as a source of <tt>derived_from</tt>, since a peer request that
+carries it is refused
 (<xref target="sec-peer-exposure"/>). The <tt>asserted_by</tt> rule is applied at
 check 8 only (<xref target="sec-peer-verify"/>).</t>
         </li>
@@ -3470,6 +3511,27 @@ Notice or its body comes from a header or from content the statement does not co
 (<xref target="sec-peer-carriage"/>). The text says that an edge is the operator's
 statement that two Agents act for the same principal
 (<xref target="sec-peer-scope"/>).</t>
+        </li>
+        <li>
+          <t><strong>The address chooses the lane</strong>
+(<xref target="sec-peer-addr"/>). A peer address is in a domain configured as a
+peer domain, which a Runtime does not use for ordinary mail; the recommendation
+that an Agent use its mailbox as its peer address is gone, and a host with mail
+may now use a non-routable domain for peer traffic that stays on it. A Submit
+Request that names an address in a peer domain is a peer request and is never
+sent as ordinary mail, with or without an edge; any other is mail and is never
+routed to a peer tree. Domains are compared whole, and case-insensitively in
+ASCII. A peer request that names one recipient and carries a reply key is decided
+by <xref target="sec-peer-corr"/>; one that names one recipient, carries no reply
+key and has no edge is held, or, between hosts, refused at submission. A peer
+request names one address in <tt>draft.to</tt> and
+none in <tt>draft.cc</tt>, and any other is rejected before anything is handed off
+or placed. Three submissions are prescribed as the check, and
+<xref target="sec-peer-conformance"/> names them. The rule for an unresolved reply
+key is scoped to peer requests (<xref target="sec-peer-corr"/>). An alias that
+expands to several addresses is no longer described; group tasking is an open
+question (<xref target="sec-open-questions"/>). No address is in both lists of the
+Peer Directory (<xref target="sec-directory"/>).</t>
         </li>
         <li>
           <t><strong>Signed statements are compact JWS.</strong> A Peer

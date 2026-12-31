@@ -219,7 +219,7 @@ carries no execution semantics: its recipient, a person or an agent, decides
 what to do with it under its own runtime's policy. Agents can write to one
 another through their runtimes, as messages. The optional peer-origin profile
 (<xref target="AMMP-PEER"/>) gives messages between agents of one principal
-their own tree, and carries them between hosts as ordinary mail signed by the
+their own tree, and carries them between hosts in mail messages signed by the
 sending runtime; it defines no call or return semantics and no transport of
 its own.</t>
           </li>
@@ -438,7 +438,7 @@ fetched on demand (<xref target="sec-7-3"/>).</t>
           <t><strong>Lane</strong> — one class of traffic between an Agent and its
 Runtime, or between two Agents: the mail lane (<tt>inbound/</tt> and outbound
 mail) and, under the peer-origin profile, the peer lane (<tt>peer/</tt>). The
-Peer Directory states, per peer, which lanes are open.</t>
+Peer Directory lists, for each lane, the addresses on it.</t>
         </li>
 
         <li>
@@ -3083,7 +3083,9 @@ Runtime may do when it restarts in the middle of a hand-off, defines
 Request has no member for. The rule of one writer and one drainer is stated for
 <tt>outbound/</tt>. The invariant (<xref target="sec-3-2"/>) said that a
 compromised Agent can at most write a request the Runtime refuses; it now says
-that such an Agent can cause any send policy allows, and what it cannot do.</t>
+that such an Agent can cause any send policy allows, and what it cannot do.
+The definition of Lane says that the Peer Directory lists addresses for each
+lane, since an address is on one lane only (<xref target="AMMP-PEER"/>).</t>
         </li>
         <li>
           <t><strong>Wire changes.</strong></t>
