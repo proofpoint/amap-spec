@@ -1,0 +1,34 @@
+{
+  "description": "The Message-ID domain is not the sender's.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <dFCHDdpnt-zh30h02HfWXw@host-b.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiZEZDSERkcG50LXpoMzBoMDJIZldYdyIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdfQ.D2XcwtrDBXuzPbsadFKs8CkpT2ZsvOaPpKFMFYYrNGGGxZWZP9pNWXUuj9_FUx2x07dqKLF2Vf4oCYBH4IllBw"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "drop",
+        "cause": "message_id",
+        "control": {
+          "outcome": "dropped",
+          "cause": "message_id",
+          "to": "runtime@host-a.fleet.example",
+          "about": "dFCHDdpnt-zh30h02HfWXw"
+        }
+      }
+    }
+  ]
+}

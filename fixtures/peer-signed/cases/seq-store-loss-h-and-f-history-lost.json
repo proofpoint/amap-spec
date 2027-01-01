@@ -1,5 +1,5 @@
 {
-  "description": "As seq-store-loss-h-lost, but the retained F history is lost as well, so it cannot be proved: Fmax falls back to 900 (§5.5). The operator's bound B = 15:10 gives the floor B + 900 + 1 s = 15:25:01. The held candidate (ts 15:00) and a statement at 15:15:01, which seq-store-loss-h-lost places, are both demoted; a statement at 15:25:01 is placed.",
+  "description": "As seq-store-loss-h-lost, but the retained F history is lost as well, so it cannot be proved: Fmax falls back to 900 (§5.5). The operator's bound B = 15:10 gives the floor B + 900 + 1 s = 15:25:01. The held candidate (ts 15:00) and a statement at 15:15:01, which seq-store-loss-h-lost places, are both dropped; a statement at 15:25:01 is placed.",
   "receiver_patch": {
     "now": "2026-10-09T15:00:00Z"
   },
@@ -71,10 +71,10 @@
       "expect": {
         "released": [
           {
-            "outcome": "mail",
+            "outcome": "drop",
             "cause": "ts_window",
             "control": {
-              "outcome": "demoted",
+              "outcome": "dropped",
               "cause": "ts_window",
               "to": "runtime@host-a.fleet.example",
               "about": "Cc7ZeJ_FepgI9NShTaYpAg"
@@ -103,10 +103,10 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "ts_window",
         "control": {
-          "outcome": "demoted",
+          "outcome": "dropped",
           "cause": "ts_window",
           "to": "runtime@host-a.fleet.example",
           "about": "7OgYHGVoCjpA5N_dwkt8rA"

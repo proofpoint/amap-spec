@@ -138,14 +138,20 @@ validator can see:
       The schema permits several recipients because mail does, and which
       domains are peer domains is runtime configuration. Prescribed check:
       the three submissions of the companion's "Addressing".
-    - intake isolation: shared-transport peer candidates are held in a
-      location that is neither `inbound/` nor `peer/`, unreachable from any
-      agent namespace, until the verifier places them exactly once.
+    - lane on reception: a mail message delivered for an address in a peer
+      domain is a peer candidate, whatever its header fields say, and is never
+      handed to mail admission; one delivered for any other address is mail,
+      and an AMMP-Peer-* field on it is ignored. The address is the recipient
+      the mail system delivers for, which the signed cases do not model: every
+      candidate in them is for a peer address.
+    - intake isolation: peer candidates are held in a location that is neither
+      `inbound/` nor `peer/`, unreachable from any agent namespace, until the
+      verifier disposes of each exactly once.
     - verification placement: signature verification runs in a component
       holding peer write authority, hashing body/attachment bytes itself.
     - `sender_exposure` not sender-settable: a submit-request carrying it is
       `rejected` (closed envelope); cross-host it is taken only from the
-      verified statement and stripped on downgrade.
+      verified statement.
     - `in_reply_to` iff resolved: a peer notice carries `in_reply_to` only
       when the placing runtime resolved it from its own ledger; a reply key
       on a peer request that it cannot resolve is `rejected`

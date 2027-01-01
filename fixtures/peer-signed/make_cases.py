@@ -4,7 +4,9 @@
     python3 fixtures/peer-signed/make_cases.py
 
 A case is a sequence of steps run against a fresh receiver (receiver.json
-unless the case names receiver-host-a.json). A step is either a candidate (as
+unless the case names receiver-host-a.json). Every candidate was delivered for
+an address in a peer domain: a message for any other address is mail, and never
+reaches the verifier. A step is either a candidate (as
 §5.2 pins it: the field bodies of the AMMP-Peer-Statement, AMMP-Peer-Control
 and Message-ID fields, the selected body leaf's transfer-decoded octets and
 charset label, and every other leaf's transfer-decoded octets, in order) or
@@ -138,7 +140,7 @@ def peer(st, text=BODY):
 
 
 def ctl(outcome, cause, st, runtime="runtime@host-a.fleet.example", code=None):
-    c = {"outcome": {"mail": "demoted", "drop": "dropped", "refuse": "refused"}[outcome],
+    c = {"outcome": {"drop": "dropped", "refuse": "refused"}[outcome],
          "cause": cause, "to": runtime, "about": st["id"]}
     if code:
         c["policy_code"] = code
@@ -259,43 +261,44 @@ def build():
 
     # -------------------------------------------- header and field (pre-auth)
     st = stmt()
-    one("mail-no-statement", "No statement field: ordinary mail, nothing logged as a verification "
-        "failure, no control notice.", cand(st, header=False), pre("mail", "no_statement"))
+    one("drop-no-statement", "Neither field of this profile, on a message for a peer address: dropped, "
+        "with no control notice and never handed to mail. A mail system's report that it could not "
+        "deliver a message ends the same way.", cand(st, header=False), pre("drop", "no_statement"))
     c = cand(st)
     c["fields"].append(c["fields"][1])
-    one("mail-two-headers", "Two identical statement fields: a failure.", c, pre("mail", "header_count"))
+    one("drop-two-headers", "Two identical statement fields: a failure.", c, pre("drop", "header_count"))
     c = cand(st)
     c["fields"].append(["AMMP-Peer-Statement", {"invalid": "non_ascii"}])
-    one("mail-two-headers-one-invalid", "A valid statement field plus a second one the admitting "
+    one("drop-two-headers-one-invalid", "A valid statement field plus a second one the admitting "
         "component could not carry as ASCII text, so it carried an explicit invalid marker. The marker "
         "keeps the field's multiplicity: two fields is a failure, and the valid one is never selected.",
-        c, pre("mail", "header_count"))
+        c, pre("drop", "header_count"))
     sb = sbytes(st)
     h, p, sig = jws("test1", sb)
-    one("mail-jws-padding", "The payload segment is base64url with '=' padding.",
-        cand(st, header=f" {h}.{p}=.{b64u(sig)}"), pre("mail", "header_encoding"))
-    one("mail-jws-four-segments", "A fourth segment after the signature.",
-        cand(st, header=field("test1", sb) + ".eA"), pre("mail", "header_encoding"))
-    one("mail-jws-kid-pattern", "The header's kid is not a key id (it is validated before any lookup "
+    one("drop-jws-padding", "The payload segment is base64url with '=' padding.",
+        cand(st, header=f" {h}.{p}=.{b64u(sig)}"), pre("drop", "header_encoding"))
+    one("drop-jws-four-segments", "A fourth segment after the signature.",
+        cand(st, header=field("test1", sb) + ".eA"), pre("drop", "header_encoding"))
+    one("drop-jws-kid-pattern", "The header's kid is not a key id (it is validated before any lookup "
         "or log); the JWS is otherwise correctly signed.",
         cand(st, header=field("test1", sb, header=b'{"alg":"Ed25519","kid":"../../etc"}')),
-        pre("mail", "header_encoding"))
-    one("mail-header-non-ascii", "A non-ASCII octet in the field body.",
-        cand(st, header=field("test1", sb) + "é"), pre("mail", "header_encoding"))
-    one("mail-signature-length", "The signature segment decodes to 63 bytes.",
-        cand(st, header=f" {h}.{p}.{b64u(sig[:63])}"), pre("mail", "header_encoding"))
+        pre("drop", "header_encoding"))
+    one("drop-header-non-ascii", "A non-ASCII octet in the field body.",
+        cand(st, header=field("test1", sb) + "é"), pre("drop", "header_encoding"))
+    one("drop-signature-length", "The signature segment decodes to 63 bytes.",
+        cand(st, header=f" {h}.{p}.{b64u(sig[:63])}"), pre("drop", "header_encoding"))
     c = cand(st)
     c["fields"][1][1] = {"oversize": True}
-    one("mail-header-oversize", "The admitting component carried an oversize marker (the field body "
-        "exceeded 12288 octets); it never truncates.", c, pre("mail", "header_size"))
+    one("drop-header-oversize", "The admitting component carried an oversize marker (the field body "
+        "exceeded 12288 octets); it never truncates.", c, pre("drop", "header_size"))
 
     # ------------------------------------------------- key and signature (pre-auth)
     st = stmt(key_id="test9")
-    one("mail-unknown-key", "kid test9 names no configured key.", cand(st, sign_key="test1"),
-        pre("mail", "unknown_key"))
+    one("drop-unknown-key", "kid test9 names no configured key.", cand(st, sign_key="test1"),
+        pre("drop", "unknown_key"))
     st = stmt()
-    one("mail-key-expired", "test1's not_after (inclusive) is before now.", cand(st),
-        pre("mail", "key_validity"), patch={"key_validity": {"test1": {"not_after": "2026-10-09T15:09:59Z"}}})
+    one("drop-key-expired", "test1's not_after (inclusive) is before now.", cand(st),
+        pre("drop", "key_validity"), patch={"key_validity": {"test1": {"not_after": "2026-10-09T15:09:59Z"}}})
     st = stmt()
     one("peer-key-not-after-inclusive", "now equals test1's not_after: still valid (inclusive).",
         cand(st), peer(st), patch={"key_validity": {"test1": {"not_after": NOW}}})
@@ -303,76 +306,76 @@ def build():
     sb = sbytes(st)
     h, p, sig = jws("test1", sb)
     bad = sb.replace(b"conformance suite", b"conformance suitE")
-    one("mail-signature-invalid", "The statement was altered after signing.",
-        cand(st, header=f" {h}.{b64u(bad)}.{b64u(sig)}"), pre("mail", "signature"))
+    one("drop-signature-invalid", "The statement was altered after signing.",
+        cand(st, header=f" {h}.{b64u(bad)}.{b64u(sig)}"), pre("drop", "signature"))
 
     # --------------------------------------------- the statement (authenticated)
     st = stmt()
     _, p, sig = jws("test1", sbytes(st))
     swapped = b64u(b'{"kid":"test1","alg":"Ed25519"}')
-    one("mail-jws-header-altered", 'Signed under the header {"alg":"Ed25519","kid":"test1"}, sent with '
+    one("drop-jws-header-altered", 'Signed under the header {"alg":"Ed25519","kid":"test1"}, sent with '
         "the same members in the other order: the signature covers the header's bytes.",
-        cand(st, header=f" {swapped}.{p}.{b64u(sig)}"), pre("mail", "signature"))
+        cand(st, header=f" {swapped}.{p}.{b64u(sig)}"), pre("drop", "signature"))
     st = stmt()
     dup = sbytes(st)[:-1] + b',"to":"reviewer@host-c.fleet.example"}'
-    one("mail-statement-duplicate-member", "`to` appears twice in validly signed bytes.",
-        cand(st, raw=dup), pre("mail", "statement_json"))
+    one("drop-statement-duplicate-member", "`to` appears twice in validly signed bytes.",
+        cand(st, raw=dup), pre("drop", "statement_json"))
     st = stmt()
-    one("mail-statement-float-v", "v is the token 1.0: a JSON Schema validator may call it an integer, "
+    one("drop-statement-float-v", "v is the token 1.0: a JSON Schema validator may call it an integer, "
         "but the statement's numbers are lexical integers.",
-        cand(st, raw=sbytes(st).replace(b'"v":1,', b'"v":1.0,')), pre("mail", "statement_json"))
+        cand(st, raw=sbytes(st).replace(b'"v":1,', b'"v":1.0,')), pre("drop", "statement_json"))
     st = stmt(subject="Run the suite")
-    one("mail-statement-surrogate", "The subject contains the escape \\ud800, an unpaired surrogate.",
+    one("drop-statement-surrogate", "The subject contains the escape \\ud800, an unpaired surrogate.",
         cand(st, raw=sbytes(st).replace(b"Run the suite", b"Run the suite \\ud800")),
-        pre("mail", "statement_json"))
+        pre("drop", "statement_json"))
     st = stmt(priority="high")
-    one("mail-statement-schema", "A member the closed v1 schema does not define.", cand(st),
-        pre("mail", "statement_schema"))
+    one("drop-statement-schema", "A member the closed v1 schema does not define.", cand(st),
+        pre("drop", "statement_schema"))
     st = stmt(ts="2026-02-30T15:00:00Z")
-    one("mail-statement-ts-not-a-date", "ts matches the pattern but 30 February is not an instant.",
-        cand(st), ctl("mail", "statement_value", st))
+    one("drop-statement-ts-not-a-date", "ts matches the pattern but 30 February is not an instant.",
+        cand(st), ctl("drop", "statement_value", st))
     st = stmt(sender_since="2026-10-09T15:00:01Z")
-    one("mail-statement-sender-since-after-ts", "sender_since is later than ts.", cand(st),
-        ctl("mail", "statement_value", st))
+    one("drop-statement-sender-since-after-ts", "sender_since is later than ts.", cand(st),
+        ctl("drop", "statement_value", st))
     ex = {"asserted_by": "runtime@host-a.fleet.example", "external_mail_delivered": False,
           "window_start": "2026-10-08T15:00:00Z", "window_end": "2026-10-09T15:00:00Z"}
     st = stmt(sender_exposure=dict(ex, last_external_delivery_ts="2026-10-09T09:00:00Z"))
-    one("mail-exposure-last-with-false", "last_external_delivery_ts with external_mail_delivered false.",
-        cand(st), ctl("mail", "statement_value", st))
+    one("drop-exposure-last-with-false", "last_external_delivery_ts with external_mail_delivered false.",
+        cand(st), ctl("drop", "statement_value", st))
     st = stmt(sender_exposure=dict(ex, window_start="2026-10-09T16:00:00Z"))
-    one("mail-exposure-window-inverted", "window_start after window_end.", cand(st),
-        ctl("mail", "statement_value", st))
+    one("drop-exposure-window-inverted", "window_start after window_end.", cand(st),
+        ctl("drop", "statement_value", st))
     st = stmt(sender_exposure=dict(ex, external_mail_delivered=True,
                                    last_external_delivery_ts="2026-10-07T09:00:00Z"))
-    one("mail-exposure-last-outside-window", "The last delivery lies before the assessed window.",
-        cand(st), ctl("mail", "statement_value", st))
+    one("drop-exposure-last-outside-window", "The last delivery lies before the assessed window.",
+        cand(st), ctl("drop", "statement_value", st))
     st = stmt(key_id="test3")
-    one("mail-key-domain", "test3 is host-b's key; `from` is in host-a's domain.", cand(st),
-        ctl("mail", "key_domain", st, runtime="runtime@host-b.fleet.example"))
+    one("drop-key-domain", "test3 is host-b's key; `from` is in host-a's domain.", cand(st),
+        ctl("drop", "key_domain", st, runtime="runtime@host-b.fleet.example"))
     st = stmt(sender_exposure=dict(ex, asserted_by="runtime@host-b.fleet.example"))
-    one("mail-exposure-signer", "asserted_by names host-b's runtime; host-a signed.", cand(st),
-        ctl("mail", "exposure_signer", st))
+    one("drop-exposure-signer", "asserted_by names host-b's runtime; host-a signed.", cand(st),
+        ctl("drop", "exposure_signer", st))
     st = stmt(sender_exposure=dict(ex, asserted_by="someone@host-a.fleet.example"))
-    one("mail-exposure-signer-not-runtime", "asserted_by is in the signer's domain but is not its "
-        "configured runtime address.", cand(st), ctl("mail", "exposure_signer", st))
+    one("drop-exposure-signer-not-runtime", "asserted_by is in the signer's domain but is not its "
+        "configured runtime address.", cand(st), ctl("drop", "exposure_signer", st))
 
     # ------------------------------------------------------------ windows
     st = stmt(ts="2026-10-09T14:05:00Z")
-    one("mail-ts-old", "ts 65 minutes before now; P is 60.", cand(st), ctl("mail", "ts_window", st))
+    one("drop-ts-old", "ts 65 minutes before now; P is 60.", cand(st), ctl("drop", "ts_window", st))
     st = stmt(ts="2026-10-09T15:20:00Z")
-    one("mail-ts-future", "ts 10 minutes after now; F is 5.", cand(st), ctl("mail", "ts_window", st))
+    one("drop-ts-future", "ts 10 minutes after now; F is 5.", cand(st), ctl("drop", "ts_window", st))
     st = stmt(ts="2026-10-09T14:10:00Z")
     one("peer-ts-lower-bound-inclusive", "ts exactly now - P.", cand(st), peer(st))
     st = stmt(ts="2026-10-09T15:15:00Z")
     one("peer-ts-upper-bound-inclusive", "ts exactly now + F.", cand(st), peer(st))
     st = stmt(ts="2026-10-09T14:09:59Z")
-    one("mail-ts-lower-bound-minus-one", "ts one second before now - P.", cand(st),
-        ctl("mail", "ts_window", st))
+    one("drop-ts-lower-bound-minus-one", "ts one second before now - P.", cand(st),
+        ctl("drop", "ts_window", st))
 
     # ------------------------------------------------------- binding to bytes
     st = stmt()
-    one("mail-body-digest", "A relay appended a footer.",
-        cand(st, body=(BODY + "-- \nSent via the fleet hub\n").encode()), ctl("mail", "body_digest", st))
+    one("drop-body-digest", "A relay appended a footer.",
+        cand(st, body=(BODY + "-- \nSent via the fleet hub\n").encode()), ctl("drop", "body_digest", st))
     st = stmt()
     one("peer-body-crlf", "The selected leaf decodes to CRLF line breaks (quoted-printable in "
         "transit). The verifier replaces each CRLF pair with LF, as the sender did before hashing.",
@@ -389,40 +392,40 @@ def build():
     one("peer-body-no-charset-ascii", "No charset parameter: us-ascii, and the octets are ASCII.",
         cand(st, charset=None), peer(st))
     st = stmt(body_sha256=sha(txt.encode()))
-    one("mail-body-latin1", "charset=iso-8859-1: only utf-8 and us-ascii are allowed.",
-        cand(st, body=txt.encode("latin-1"), charset="iso-8859-1"), ctl("mail", "body_charset", st))
+    one("drop-body-latin1", "charset=iso-8859-1: only utf-8 and us-ascii are allowed.",
+        cand(st, body=txt.encode("latin-1"), charset="iso-8859-1"), ctl("drop", "body_charset", st))
     st = stmt(body_sha256=sha(txt.encode()))
-    one("mail-body-invalid-utf8", "charset=utf-8, but the octets are Latin-1 (invalid UTF-8).",
-        cand(st, body=txt.encode("latin-1")), ctl("mail", "body_charset", st))
+    one("drop-body-invalid-utf8", "charset=utf-8, but the octets are Latin-1 (invalid UTF-8).",
+        cand(st, body=txt.encode("latin-1")), ctl("drop", "body_charset", st))
     st = stmt(body_sha256=sha(txt.encode()))
-    one("mail-body-ascii-label-high-octet", "No charset (us-ascii) but the octets are UTF-8.",
-        cand(st, body=txt.encode(), charset=None), ctl("mail", "body_charset", st))
+    one("drop-body-ascii-label-high-octet", "No charset (us-ascii) but the octets are UTF-8.",
+        cand(st, body=txt.encode(), charset=None), ctl("drop", "body_charset", st))
     st = stmt(body_sha256=sha(b""))
     one("peer-body-absent", "No body leaf at all: the empty body, whose digest the sender signed.",
         cand(st, body=False), peer(st, ""))
     st = stmt(attachments=[ATT])
-    one("mail-attachment-count", "One attachment signed; none carried.", cand(st),
-        ctl("mail", "attachment_count", st))
+    one("drop-attachment-count", "One attachment signed; none carried.", cand(st),
+        ctl("drop", "attachment_count", st))
     st = stmt(attachments=[ATT])
-    one("mail-attachment-digest", "The attachment's bytes changed.",
-        cand(st, atts=[LOG.replace(b"all", b"ALL")]), ctl("mail", "attachment_digest", st))
+    one("drop-attachment-digest", "The attachment's bytes changed.",
+        cand(st, atts=[LOG.replace(b"all", b"ALL")]), ctl("drop", "attachment_digest", st))
     st = stmt()
-    one("mail-message-id", "Message-ID decodes to another id.",
-        cand(st, mid=f" <AAAAAAAAAAAAAAAAAAAAAA@{A}>"), ctl("mail", "message_id", st))
+    one("drop-message-id", "Message-ID decodes to another id.",
+        cand(st, mid=f" <AAAAAAAAAAAAAAAAAAAAAA@{A}>"), ctl("drop", "message_id", st))
     st = stmt()
-    one("mail-message-id-case", "The id in Message-ID differs from the statement's only in case. The "
+    one("drop-message-id-case", "The id in Message-ID differs from the statement's only in case. The "
         "id is opaque and compared exactly.", cand(st, mid=f" <{st['id'].swapcase()}@{A}>"),
-        ctl("mail", "message_id", st))
+        ctl("drop", "message_id", st))
     st = stmt()
     one("peer-message-id-domain-case", "Only the domain is compared case-insensitively.",
         cand(st, mid=f" <{st['id']}@HOST-A.Fleet.Example>"), peer(st))
     st = stmt()
-    one("mail-message-id-wrong-domain", "The Message-ID domain is not the sender's.",
-        cand(st, mid=f" <{st['id']}@{A2}>"), ctl("mail", "message_id", st))
+    one("drop-message-id-wrong-domain", "The Message-ID domain is not the sender's.",
+        cand(st, mid=f" <{st['id']}@{A2}>"), ctl("drop", "message_id", st))
     st = stmt()
     c = cand(st)
     c["fields"].insert(0, ["Message-ID", f" <{st['id']}@{A}>"])
-    one("mail-message-id-twice", "Two Message-ID fields.", c, ctl("mail", "message_id", st))
+    one("drop-message-id-twice", "Two Message-ID fields.", c, ctl("drop", "message_id", st))
     st = stmt()
     one("peer-message-id-folded", "The Message-ID field body folded onto a continuation line.",
         cand(st, mid=f"\r\n <{st['id']}@{A}>"), peer(st))
@@ -450,8 +453,8 @@ def build():
           {"candidate": cand(st2), "expect": ctl("drop", "duplicate", st2)}])
     st = stmt()
     case("seq-integrity-failure-then-intact", "A copy with a mangled body arrives first and is "
-         "demoted; it records nothing, so the intact copy is still placed.",
-         [{"candidate": cand(st, body=(BODY + "footer\n").encode()), "expect": ctl("mail", "body_digest", st)},
+         "dropped; it records nothing, so the intact copy is still placed.",
+         [{"candidate": cand(st, body=(BODY + "footer\n").encode()), "expect": ctl("drop", "body_digest", st)},
           {"candidate": cand(st), "expect": peer(st)}])
     st = stmt()
     c = cand(st)
@@ -477,7 +480,7 @@ def build():
     st = stmt()
     c = cand(st)
     case("multi-duplicate-key-expired", "A known statement replayed after its key expired: dropped as "
-         "a duplicate, not demoted for key validity.",
+         "a duplicate, not for key validity.",
          [{"candidate": c, "expect": peer(st)},
           {"event": "set_key", "keys": {"test1": {"not_after": "2026-10-09T15:10:00Z"}}, "expect": {}},
           {"now": "2026-10-09T15:20:00Z", "candidate": c, "expect": pre("drop", "duplicate")}])
@@ -491,7 +494,7 @@ def build():
           {"candidate": c, "expect": pre("drop", "duplicate")}])
     st = stmt()
     case("multi-duplicate-body-modified", "A known statement replayed with a modified body: dropped "
-         "as a duplicate (the statement digest matches) rather than demoted for the body.",
+         "as a duplicate (the statement digest matches), not for the body.",
          [{"candidate": cand(st), "expect": peer(st)},
           {"candidate": cand(st, body=b"something else\n"), "expect": pre("drop", "duplicate")}])
     st = stmt()
@@ -504,9 +507,9 @@ def build():
     st = stmt()
     c = cand(st)
     case("seq-replay-after-retention", "With retention equal to P, a replay after ts + P finds no "
-         "record and fails the window: demoted, never placed. No exactly-once claim beyond retention.",
+         "record and fails the window: dropped, never placed. No exactly-once claim beyond retention.",
          [{"candidate": c, "expect": peer(st)},
-          {"now": "2026-10-09T16:00:01Z", "candidate": c, "expect": ctl("mail", "ts_window", st)}])
+          {"now": "2026-10-09T16:00:01Z", "candidate": c, "expect": ctl("drop", "ts_window", st)}])
 
     # ------------------------------------------------- sequences: recovery
     st = stmt(ts="2026-10-09T15:04:00Z")
@@ -514,20 +517,20 @@ def build():
     st2 = stmt(ts="2026-10-09T15:07:00Z")
     case("seq-store-loss-future-skew", "At 15:00 the receiver accepts ts 15:04 (within F). "
          "It loses its store; coverage restarts at C = 15:01, so the floor is max(C, H) + F + 1 s = "
-         "15:06:01. The replay at 15:02 is below the floor: demoted, not placed a second time. A new "
+         "15:06:01. The replay at 15:02 is below the floor: dropped, not placed a second time. A new "
          "statement at 15:07 is placed.",
          [{"now": "2026-10-09T15:00:00Z", "candidate": c, "expect": peer(st)},
           {"event": "lose_store", "at": "2026-10-09T15:01:00Z", "expect": {}},
-          {"now": "2026-10-09T15:02:00Z", "candidate": c, "expect": ctl("mail", "ts_window", st)},
+          {"now": "2026-10-09T15:02:00Z", "candidate": c, "expect": ctl("drop", "ts_window", st)},
           {"now": "2026-10-09T15:07:00Z", "candidate": cand(st2), "expect": peer(st2)}],
          patch={"now": "2026-10-09T15:00:00Z"})
     st = stmt(ts="2026-10-09T15:06:00Z")
     st2 = stmt(ts="2026-10-09T15:06:01Z")
     case("seq-store-loss-floor-boundary", "The floor is STRICTLY above max(C, H) + F: with C = H = 15:01 "
-         "and F = 300, ts 15:06:00 could already have been accepted before the loss and is demoted; "
+         "and F = 300, ts 15:06:00 could already have been accepted before the loss and is dropped; "
          "15:06:01 is the first admissible instant.",
          [{"event": "lose_store", "at": "2026-10-09T15:01:00Z", "expect": {}},
-          {"now": "2026-10-09T15:06:00Z", "candidate": cand(st), "expect": ctl("mail", "ts_window", st)},
+          {"now": "2026-10-09T15:06:00Z", "candidate": cand(st), "expect": ctl("drop", "ts_window", st)},
           {"candidate": cand(st2), "expect": peer(st2)}],
          patch={"now": "2026-10-09T15:00:00Z"})
     st = stmt(ts="2026-10-09T15:05:00Z")
@@ -535,21 +538,21 @@ def build():
     st2 = stmt(ts="2026-10-09T15:05:01Z")
     case("seq-store-loss-at-equality", "At 15:00 the receiver accepts ts 15:05, exactly "
          "now + F. It loses the store while its clock still reads 15:00. An inclusive floor of C + F "
-         "would re-admit that statement; the floor is C + F + 1 s = 15:05:01, so the replay is demoted "
+         "would re-admit that statement; the floor is C + F + 1 s = 15:05:01, so the replay is dropped "
          "and a statement at 15:05:01 is placed.",
          [{"now": "2026-10-09T15:00:00Z", "candidate": c, "expect": peer(st)},
           {"event": "lose_store", "at": "2026-10-09T15:00:00Z", "expect": {}},
-          {"candidate": c, "expect": ctl("mail", "ts_window", st)},
+          {"candidate": c, "expect": ctl("drop", "ts_window", st)},
           {"now": "2026-10-09T15:01:00Z", "candidate": cand(st2), "expect": peer(st2)}],
          patch={"now": "2026-10-09T15:00:00Z"})
     st = stmt(ts="2026-10-09T15:00:00Z")
     c = cand(st)
     case("seq-store-loss-after-rollback", "Accepted at 15:00. The clock steps back to 14:50 "
          "and the store is lost there; H (15:00) survives. The floor uses max(C, H), so it is 15:00 + F + "
-         "1 s = 15:05:01, not 14:55, and the replay at 15:01 is demoted.",
+         "1 s = 15:05:01, not 14:55, and the replay at 15:01 is dropped.",
          [{"now": "2026-10-09T15:00:00Z", "candidate": c, "expect": peer(st)},
           {"now": "2026-10-09T14:50:00Z", "event": "lose_store", "at": "2026-10-09T14:50:00Z", "expect": {}},
-          {"now": "2026-10-09T15:01:00Z", "candidate": c, "expect": ctl("mail", "ts_window", st)}],
+          {"now": "2026-10-09T15:01:00Z", "candidate": c, "expect": ctl("drop", "ts_window", st)}],
          patch={"now": "2026-10-09T15:00:00Z"})
     st = dict(stmt(ts="2026-10-09T15:15:00Z"), id="Um9sbGJhY2tMYXJnZXJGMDAx")   # fixed ids: adding
     st2 = dict(stmt(ts="2026-10-09T15:15:01Z"), id="Um9sbGJhY2tMYXJnZXJGMDAy")  # this case in r4
@@ -559,42 +562,42 @@ def build():
          "15:00, when ts 15:15 (now + F) is accepted. The clock steps back to 14:00, F returns to 300, "
          "and the store is lost there with H (15:00) intact. Fmax comes from all retained F history "
          "(900), not from the interval before C (300): the floor is 15:00 + 900 + 1 s = 15:15:01, so "
-         "the replay at 15:10 is demoted, and a statement at 15:15:01 is placed.",
+         "the replay at 15:10 is dropped, and a statement at 15:15:01 is placed.",
          [{"now": "2026-10-09T15:00:00Z", "event": "set_windows",
            "windows": {"ts_past_s": 3600, "ts_future_s": 900, "retain_s": 3600}, "expect": {}},
           {"candidate": c, "expect": peer(st)},
           {"now": "2026-10-09T14:00:00Z", "event": "set_windows",
            "windows": {"ts_past_s": 3600, "ts_future_s": 300, "retain_s": 3600}, "expect": {}},
           {"event": "lose_store", "at": "2026-10-09T14:00:00Z", "expect": {}},
-          {"now": "2026-10-09T15:10:00Z", "candidate": c, "expect": ctl("mail", "ts_window", st)},
+          {"now": "2026-10-09T15:10:00Z", "candidate": c, "expect": ctl("drop", "ts_window", st)},
           {"now": "2026-10-09T15:11:00Z", "candidate": cand(st2), "expect": peer(st2)}],
          patch={"now": "2026-10-09T14:00:00Z"})
     st = stmt(ts="2026-10-09T15:00:00Z")
     c = cand(st)
     st2 = stmt(ts="2026-10-09T15:15:01Z")
     case("seq-store-loss-h-lost", "The store AND the high-water clock H are lost: no trustworthy bound "
-         "exists, so peer admission closes. A candidate reaching check 7 is held in intake, not demoted. "
+         "exists, so peer admission closes. A candidate reaching check 7 is held in intake, not dropped. "
          "The operator records a bound B = 15:10 (at or after the largest receiver time before the "
          "loss); the floor becomes B + Fmax + 1 s = 15:15:01, where Fmax = F = 300 because the F history "
          "is retained (only the store and H are lost; seq-store-loss-h-and-f-history-lost loses it too). "
          "Admission reopens, and the held candidate is "
-         "evaluated in order: its ts 15:00 is below the floor, so it is demoted. A statement at "
+         "evaluated in order: its ts 15:00 is below the floor, so it is dropped. A statement at "
          "15:15:01 is then placed.",
          [{"now": "2026-10-09T15:00:00Z", "candidate": c, "expect": peer(st)},
           {"event": "lose_store", "at": "2026-10-09T15:01:00Z", "h_lost": True, "expect": {}},
           {"now": "2026-10-09T15:02:00Z", "candidate": c, "expect": {"outcome": "held", "cause": "admission_closed"}},
           {"event": "set_bound", "bound": "2026-10-09T15:10:00Z",
-           "expect": {"released": [ctl("mail", "ts_window", st)]}},
+           "expect": {"released": [ctl("drop", "ts_window", st)]}},
           {"now": "2026-10-09T15:12:00Z", "candidate": cand(st2), "expect": peer(st2)}],
          patch={"now": "2026-10-09T15:00:00Z"})
     st = stmt()
     c = cand(st)
     case("seq-clock-rollback", "Placed at 15:10; the clock reaches 16:05 and the record is pruned "
          "(16:05 > ts + P). The clock then steps back to 15:50, where ts would look fresh. The lower "
-         "bound uses the persisted high-water time, so the replay is demoted, not placed.",
+         "bound uses the persisted high-water time, so the replay is dropped, not placed.",
          [{"candidate": c, "expect": peer(st)},
           {"now": "2026-10-09T16:05:00Z", "event": "restart", "expect": {}},
-          {"now": "2026-10-09T15:50:00Z", "candidate": c, "expect": ctl("mail", "ts_window", st)}])
+          {"now": "2026-10-09T15:50:00Z", "candidate": c, "expect": ctl("drop", "ts_window", st)}])
     st = stmt()
     c = cand(st)
     case("seq-window-widened", "Placed at 15:10; at 16:05 the record is pruned; the operator then "
@@ -603,7 +606,7 @@ def build():
          [{"candidate": c, "expect": peer(st)},
           {"now": "2026-10-09T16:05:00Z", "event": "set_windows",
            "windows": {"ts_past_s": 7200, "ts_future_s": 300, "retain_s": 7200}, "expect": {}},
-          {"now": "2026-10-09T16:06:00Z", "candidate": c, "expect": ctl("mail", "ts_window", st)}])
+          {"now": "2026-10-09T16:06:00Z", "candidate": c, "expect": ctl("drop", "ts_window", st)}])
 
     # ------------------------------------------ sequences: dispositions
     RB = "runtime@host-b.fleet.example"
@@ -780,7 +783,7 @@ def build():
     one("control-in-statement-field", "A control notice carried in AMMP-Peer-Statement: it fails the "
         "peer-statement schema (kind) and is treated as a failed statement, without a control notice "
         "in return, so control traffic cannot loop.", ccand(c, name="AMMP-Peer-Statement"),
-        pre("mail", "statement_schema"), receiver=RA)
+        pre("drop", "statement_schema"), receiver=RA)
     st = stmt(from_="builder@host-c.fleet.example", to=PLANNER, key_id="test3")
     sb = sbytes(st)
     one("control-field-carrying-statement", "A peer statement carried in AMMP-Peer-Control: it fails "
@@ -803,22 +806,22 @@ def build():
     case("seq-store-loss-h-and-f-history-lost", "As seq-store-loss-h-lost, but the retained F history is "
          "lost as well, so it cannot be proved: Fmax falls back to 900 (§5.5). The operator's bound "
          "B = 15:10 gives the floor B + 900 + 1 s = 15:25:01. The held candidate (ts 15:00) and a "
-         "statement at 15:15:01, which seq-store-loss-h-lost places, are both demoted; a statement at "
+         "statement at 15:15:01, which seq-store-loss-h-lost places, are both dropped; a statement at "
          "15:25:01 is placed.",
          [{"now": "2026-10-09T15:00:00Z", "candidate": c, "expect": peer(st)},
           {"event": "lose_store", "at": "2026-10-09T15:01:00Z", "h_lost": True, "f_history_lost": True,
            "expect": {}},
           {"now": "2026-10-09T15:02:00Z", "candidate": c, "expect": {"outcome": "held", "cause": "admission_closed"}},
           {"event": "set_bound", "bound": "2026-10-09T15:10:00Z",
-           "expect": {"released": [ctl("mail", "ts_window", st)]}},
-          {"now": "2026-10-09T15:12:00Z", "candidate": cand(st2), "expect": ctl("mail", "ts_window", st2)},
+           "expect": {"released": [ctl("drop", "ts_window", st)]}},
+          {"now": "2026-10-09T15:12:00Z", "candidate": cand(st2), "expect": ctl("drop", "ts_window", st2)},
           {"now": "2026-10-09T15:22:00Z", "candidate": cand(st3), "expect": peer(st3)}],
          patch={"now": "2026-10-09T15:00:00Z"})
     st = stmt(id="-jolxe1b-p_EE9KjbbYnwQ")
-    one("mail-id-leading-dash", "A correctly signed statement whose id starts with '-'. §5.1 forbids "
+    one("drop-id-leading-dash", "A correctly signed statement whose id starts with '-'. §5.1 forbids "
         "minting it (it is outside the notice_id charset of §4, so the receiver could not publish it), "
-        "and the schema rejects it: check 5(a), mail, demoted, with no control notice.",
-        cand(st), pre("mail", "statement_schema"))
+        "and the schema rejects it: check 5(a), dropped, with no control notice.",
+        cand(st), pre("drop", "statement_schema"))
 
     # ------------------------------------------- the JWS protected header (check 1)
     # Added after every other case, so that no earlier case's minted id moves. Unless a case says
@@ -826,49 +829,49 @@ def build():
     def hcase(name, description, header):
         st = stmt()
         one(name, description, cand(st, header=field("test1", sbytes(st), header=header)),
-            pre("mail", "header_encoding"))
+            pre("drop", "header_encoding"))
 
-    hcase("mail-jws-alg-none", 'alg "none": the Unsecured JWS algorithm, refused.',
+    hcase("drop-jws-alg-none", 'alg "none": the Unsecured JWS algorithm, refused.',
           b'{"alg":"none","kid":"test1"}')
     st = stmt()
     h, p, _ = jws("test1", sbytes(st), header=b'{"alg":"none"}')
     one("multi-jws-unsecured", 'An Unsecured JWS as an attacker sends it: header {"alg":"none"}, no kid, '
         "and an empty signature segment. Three check 1 failures, one outcome.",
-        cand(st, header=f" {h}.{p}."), pre("mail", "header_encoding"))
-    hcase("mail-jws-alg-eddsa", 'alg "EdDSA", which names no curve, over a valid Ed25519 signature: a '
+        cand(st, header=f" {h}.{p}."), pre("drop", "header_encoding"))
+    hcase("drop-jws-alg-eddsa", 'alg "EdDSA", which names no curve, over a valid Ed25519 signature: a '
           "verifier that takes EdDSA as Ed25519 would place it.", b'{"alg":"EdDSA","kid":"test1"}')
-    hcase("mail-jws-alg-other", 'alg "HS256": any algorithm other than Ed25519 is refused.',
+    hcase("drop-jws-alg-other", 'alg "HS256": any algorithm other than Ed25519 is refused.',
           b'{"alg":"HS256","kid":"test1"}')
-    hcase("mail-jws-alg-case", 'alg "ed25519": alg values are compared exactly.',
+    hcase("drop-jws-alg-case", 'alg "ed25519": alg values are compared exactly.',
           b'{"alg":"ed25519","kid":"test1"}')
-    hcase("mail-jws-typ", 'The header adds "typ": the header is exactly alg and kid.',
+    hcase("drop-jws-typ", 'The header adds "typ": the header is exactly alg and kid.',
           b'{"alg":"Ed25519","kid":"test1","typ":"JWT"}')
     x = b64u(bytes.fromhex(PUB["test1"]))
-    hcase("mail-jws-jwk", "The header embeds the signer's own public key as a jwk: a message never "
+    hcase("drop-jws-jwk", "The header embeds the signer's own public key as a jwk: a message never "
           "chooses its key.",
           ('{"alg":"Ed25519","kid":"test1","jwk":{"kty":"OKP","crv":"Ed25519","x":"' + x + '"}}').encode())
-    hcase("mail-jws-jku", 'The header adds "jku": a message never chooses where its key comes from.',
+    hcase("drop-jws-jku", 'The header adds "jku": a message never chooses where its key comes from.',
           b'{"alg":"Ed25519","kid":"test1","jku":"https://keys.example/jwks.json"}')
-    hcase("mail-jws-crit", 'The header adds "crit".', b'{"alg":"Ed25519","kid":"test1","crit":["exp"]}')
-    hcase("mail-jws-b64", 'The header adds "b64", even with its default value.',
+    hcase("drop-jws-crit", 'The header adds "crit".', b'{"alg":"Ed25519","kid":"test1","crit":["exp"]}')
+    hcase("drop-jws-b64", 'The header adds "b64", even with its default value.',
           b'{"alg":"Ed25519","kid":"test1","b64":true}')
-    hcase("mail-jws-unknown-member", "The header adds a member no specification defines.",
+    hcase("drop-jws-unknown-member", "The header adds a member no specification defines.",
           b'{"alg":"Ed25519","kid":"test1","x-amap":"1"}')
-    hcase("mail-jws-no-kid", "The header has no kid, so no key can be chosen.", b'{"alg":"Ed25519"}')
-    hcase("mail-jws-duplicate-member", 'alg appears twice, "none" then "Ed25519": a parser that keeps the '
+    hcase("drop-jws-no-kid", "The header has no kid, so no key can be chosen.", b'{"alg":"Ed25519"}')
+    hcase("drop-jws-duplicate-member", 'alg appears twice, "none" then "Ed25519": a parser that keeps the '
           "last value would accept it; the header is read with no repeated member name.",
           b'{"alg":"none","kid":"test1","alg":"Ed25519"}')
     st = stmt()
     h, p, _ = jws("test1", sbytes(st))
-    one("mail-jws-two-segments", "Header and payload segments only, no signature segment.",
-        cand(st, header=f" {h}.{p}"), pre("mail", "header_encoding"))
+    one("drop-jws-two-segments", "Header and payload segments only, no signature segment.",
+        cand(st, header=f" {h}.{p}"), pre("drop", "header_encoding"))
     st = stmt()
     h, p, sig = jws("test1", sbytes(st))
-    one("mail-jws-detached-payload", "The payload segment is empty (the detached form of RFC 7515); the "
+    one("drop-jws-detached-payload", "The payload segment is empty (the detached form of RFC 7515); the "
         "signature is over the statement.", cand(st, header=f" {h}..{b64u(sig)}"),
-        pre("mail", "header_encoding"))
+        pre("drop", "header_encoding"))
     big = jws_header("test1")
-    hcase("mail-jws-header-oversize", "The protected header decodes to 257 bytes (the default header "
+    hcase("drop-jws-header-oversize", "The protected header decodes to 257 bytes (the default header "
           "padded with spaces before its closing brace): over the 256-byte cap.",
           big[:-1] + b" " * (257 - len(big)) + b"}")
     st = stmt()
@@ -882,15 +885,15 @@ def build():
         cand(st, header=field("test1", sbytes(st), header=b'{"kid":"test1","alg":"Ed25519"}')), peer(st))
     st = stmt()
     h, p, _ = jws("test1", sbytes(st))
-    one("mail-jws-payload-only-signature", "A correct header, but the signature is over the payload bytes "
+    one("drop-jws-payload-only-signature", "A correct header, but the signature is over the payload bytes "
         "alone rather than the JWS Signing Input: the signature covers the header.",
         cand(st, header=f" {h}.{p}.{b64u(ed25519_ref.sign(SECRETS['test1'], sbytes(st)))}"),
-        pre("mail", "signature"))
+        pre("drop", "signature"))
     st = stmt()
-    one("mail-statement-key-id", "A correctly signed JWS whose statement still carries a key_id member: "
+    one("drop-statement-key-id", "A correctly signed JWS whose statement still carries a key_id member: "
         "the closed schema does not define it (check 5(a)).",
         cand(st, raw=sbytes(st).replace(b'"v":1,', b'"v":1,"key_id":"test1",')),
-        pre("mail", "statement_schema"))
+        pre("drop", "statement_schema"))
     c = cstmt()
     one("control-jws-alg-eddsa", 'A Control Notice whose header has alg "EdDSA": the Control Notice runs '
         "the same check 1, and is dropped.",
@@ -900,19 +903,19 @@ def build():
     # the old names occur only in these two cases.
     old = "AMAP" + "-Peer-"
     st = stmt()
-    one("mail-old-statement-field", "A correctly signed statement carried in " + old + "Statement, the "
-        "field's name before this document: no AMMP-Peer-Statement field, so ordinary mail. The old "
-        "name is not accepted.", cand(st, name=old + "Statement"), pre("mail", "no_statement"))
+    one("drop-old-statement-field", "A correctly signed statement carried in " + old + "Statement, the "
+        "field's name before this document: no AMMP-Peer-Statement field, so it is dropped. The old "
+        "name is not accepted.", cand(st, name=old + "Statement"), pre("drop", "no_statement"))
     c = cstmt()
-    one("mail-old-control-field", "A correctly signed Control Notice carried in " + old + "Control, the "
-        "field's name before this document: neither field of this profile is present, so ordinary "
-        "mail. The old name is not accepted.", ccand(c, name=old + "Control"),
-        pre("mail", "no_statement"), receiver=RA)
+    one("drop-old-control-field", "A correctly signed Control Notice carried in " + old + "Control, the "
+        "field's name before this document: neither field of this profile is present, so it is "
+        "dropped. The old name is not accepted.", ccand(c, name=old + "Control"),
+        pre("drop", "no_statement"), receiver=RA)
 
     # Added last, so that no earlier case's minted id moves.
     st = stmt(subject="Run the conformance suite\x7f")
-    one("mail-statement-subject-del", "A subject that ends in DEL (U+007F), a control character the "
-        "schema's pattern excludes.", cand(st), pre("mail", "statement_schema"))
+    one("drop-statement-subject-del", "A subject that ends in DEL (U+007F), a control character the "
+        "schema's pattern excludes.", cand(st), pre("drop", "statement_schema"))
     case("config-duplicate-public-key-one-peer", "One public key configured under two key ids of the "
          "same peer: refused at load.", [],
          patch={"peers": [dict(HA, keys=[{"key_id": "test1", "public_key": PUB["test1"]},
@@ -930,7 +933,7 @@ def build():
          [{"now": "2026-10-09T15:12:00Z", "event": "restart", "expect": {}},
           {"now": "2026-10-09T15:11:00Z", "candidate": cand(st), "expect": peer(st)},
           {"now": "2026-10-09T15:12:01Z", "event": "restart", "expect": {}},
-          {"now": "2026-10-09T15:11:00Z", "candidate": cand(st2), "expect": pre("mail", "key_validity")}],
+          {"now": "2026-10-09T15:11:00Z", "candidate": cand(st2), "expect": pre("drop", "key_validity")}],
          patch={"key_validity": {"test1": {"not_after": "2026-10-09T15:12:00Z"}}})
 
 
@@ -1066,7 +1069,7 @@ def build_mime_late():
     mime("oversize-counted-raw", f"A statement field body of {raw_len} octets as transmitted, folded "
          f"{folds} times, so {raw_len - 2 * folds} octets once unfolded. §5.2's 12288-octet limit "
          "applies to the field body as transmitted, before unfolding or trimming: it is carried as an "
-         "oversize marker (and fails check 1, mail, header_size), never unfolded and carried as text.",
+         "oversize marker (and fails check 1: dropped, header_size), never unfolded and carried as text.",
          raw, {"fields": [["Message-ID", f"<{st['id']}@{A}>"], ["AMMP-Peer-Statement", {"oversize": True}]],
                "body": {"charset": "utf-8", "octets_b64": b64(BODY.encode())}, "attachments": []})
 

@@ -18,7 +18,7 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "statement_schema"
       }
     }

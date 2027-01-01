@@ -110,6 +110,7 @@
 </ul>
 <p>Either way it is dropped. Write authority for each tree must be structurally enforced, never configuration the writer reads. A deployment may leave <code>inbound/</code> writable, but never <code>peer/</code>: neither the agent nor its connector may be able to write there, since that would forge an origin the connector presents as authenticated (companion, § The Peer Tree). An edge in the operator's graph is the operator's statement that two agents act for the same principal; the runtime has no other way to know (companion, § Scope).</p>
 <p>On the way out, the address chooses the lane. A peer address is in a domain the runtime has configured as a peer domain, and such a domain carries no ordinary mail, so an agent with a mailbox has two addresses, one on each lane. A submit-request that names an address in a peer domain is a peer request: the runtime never sends it as ordinary mail, with or without an edge. Any other request is mail and never reaches a peer tree. A peer request names exactly one address in <code>draft.to</code> and none in <code>draft.cc</code>, or it is rejected; to task several peers, write one request for each (companion, § Addressing).</p>
+<p>On the way in, the address chooses the lane too. A mail message delivered for an address in a peer domain is a peer message that verifies and is placed in <code>peer/</code>, or a control notice between runtimes, or it is dropped or refused with its cause logged. The runtime never hands it to mail admission, even when it is unsigned. A message delivered for a mail address is mail, and a peer header field on it is ignored (companion, § Peer Traffic Between Hosts).</p>
 
 <h2>The documents</h2>
 <p>10 document types cross the seam. The rule for which are open and which are closed is <strong>direction, not taste</strong> (§ Versioning and Conformance):</p>
@@ -197,8 +198,8 @@
 <p>The specification's Conformance section defines two conformance classes, <strong>runtime</strong> and <strong>connector</strong>. The peer-origin profile adds a sub-class for each, in the companion draft. <strong>Claiming either without the fixture run <em>and</em> the prescribed operational check for that class is not conformance.</strong></p>
 <p>Run the gate with the Python standard library only. It needs no network access and no counterpart:</p>
 <pre><code>python3 fixtures/validate.py
-# 146 fixtures checked, 0 unexpected.</code></pre>
-<p>Every <code>valid/</code> fixture must pass and every <code>invalid/</code> fixture must fail: 51 and 95 respectively. The schema is chosen by filename prefix, so a document you validate yourself needs its type chosen explicitly. The <a href="validator.html">in-browser validator</a> does that for you.</p>
+# 147 fixtures checked, 0 unexpected.</code></pre>
+<p>Every <code>valid/</code> fixture must pass and every <code>invalid/</code> fixture must fail: 51 and 96 respectively. The schema is chosen by filename prefix, so a document you validate yourself needs its type chosen explicitly. The <a href="validator.html">in-browser validator</a> does that for you.</p>
 <div class="callout caution">
   <p><strong>A green run does not prove the obligations a document validator cannot see.</strong> The NOT-CHECKED list in <code>fixtures/validate.py</code> is the authoritative inventory. It includes:</p>
   <ul>

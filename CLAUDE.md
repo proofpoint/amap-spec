@@ -60,8 +60,8 @@ language** — README's "What AMMP is not" says this normatively; keep it true.
 | Document | **`draft-rapp-ammp-00`**, "The Agent Mediated Messaging Protocol (AMMP)", dated 2026-10-21; corresponds to contract 3.1.0 (the frozen files' titles). Renamed from AMAP on 2026-10-18; the repository, `draft/draft-amap.xml` and the `amap-*` names are not renamed yet |
 | Working source (rev-01) | **`draft-rapp-ammp-01`** (core, `draft/draft-amap.xml`) and **`draft-rapp-ammp-peer-00`** (companion, `draft/peer/draft-ammp-peer.xml`, now carrying the peer-origin profile, the Peer Directory and the Fleet Roster); neither is posted |
 | Wire `contract_version` | **`"1"`** in the working source, reset for the -01 (#25); the posted -00 and the implementations built on it use `"2"`, so each side refuses the other's documents by version |
-| `README.md` claims | **146 fixtures** — matches the gate |
-| Actual gate result | **146 fixtures (51 valid, 95 invalid), 0 unexpected**, then **141 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
+| `README.md` claims | **147 fixtures** — matches the gate |
+| Actual gate result | **147 fixtures (51 valid, 96 invalid), 0 unexpected**, then **141 signed peer cases and 10 MIME cases, RFC 8032 vectors ok, 0 unexpected** |
 | Canonical prose | `draft/draft-amap.xml` (core) and `draft/peer/draft-ammp-peer.xml` (companion), hand-edited; `make -C draft` renders and gates both |
 
 The draft's body no longer carries the contract's own version number: before
@@ -152,7 +152,7 @@ python3 fixtures/validate.py
 
 Stdlib only — no `jsonschema` dependency, no network, **no counterpart
 present**. Exit 0 iff every `valid/` fixture passes and every `invalid/` one
-fails. Verified: `146 fixtures checked, 0 unexpected.` It then runs
+fails. Verified: `147 fixtures checked, 0 unexpected.` It then runs
 `fixtures/peer-signed/check_cases.py` (the signed peer cases, MIME cases and
 RFC 8032 vectors), which must also report 0 unexpected: `141 signed peer
 cases and 10 MIME cases checked, RFC 8032 vectors ok, 0 unexpected.`

@@ -1,5 +1,5 @@
 {
-  "description": "A known statement replayed with a modified body: dropped as a duplicate (the statement digest matches) rather than demoted for the body.",
+  "description": "A known statement replayed with a modified body: dropped as a duplicate (the statement digest matches), not for the body.",
   "steps": [
     {
       "candidate": {

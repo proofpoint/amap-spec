@@ -1,0 +1,34 @@
+{
+  "description": "window_start after window_end.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <dlDrAtD416pu09wMu2vhDQ@host-a.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiZGxEckF0RDQxNnB1MDl3TXUydmhEUSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdLCJzZW5kZXJfZXhwb3N1cmUiOnsiYXNzZXJ0ZWRfYnkiOiJydW50aW1lQGhvc3QtYS5mbGVldC5leGFtcGxlIiwiZXh0ZXJuYWxfbWFpbF9kZWxpdmVyZWQiOmZhbHNlLCJ3aW5kb3dfc3RhcnQiOiIyMDI2LTEwLTA5VDE2OjAwOjAwWiIsIndpbmRvd19lbmQiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiJ9fQ.9ZiC-RfRB8yAysUuw5uk4PhLcyJsWV9gYjhk-zVxNMOHyU33NAj5pl4Tg4rjN9OvdD50On3jllt2mStxzWgnDA"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "drop",
+        "cause": "statement_value",
+        "control": {
+          "outcome": "dropped",
+          "cause": "statement_value",
+          "to": "runtime@host-a.fleet.example",
+          "about": "dlDrAtD416pu09wMu2vhDQ"
+        }
+      }
+    }
+  ]
+}

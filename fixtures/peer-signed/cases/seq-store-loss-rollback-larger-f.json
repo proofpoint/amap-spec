@@ -1,5 +1,5 @@
 {
-  "description": "F is 300 at 14:00 and raised to 900 at 15:00, when ts 15:15 (now + F) is accepted. The clock steps back to 14:00, F returns to 300, and the store is lost there with H (15:00) intact. Fmax comes from all retained F history (900), not from the interval before C (300): the floor is 15:00 + 900 + 1 s = 15:15:01, so the replay at 15:10 is demoted, and a statement at 15:15:01 is placed.",
+  "description": "F is 300 at 14:00 and raised to 900 at 15:00, when ts 15:15 (now + F) is accepted. The clock steps back to 14:00, F returns to 300, and the store is lost there with H (15:00) intact. Fmax comes from all retained F history (900), not from the interval before C (300): the floor is 15:00 + 900 + 1 s = 15:15:01, so the replay at 15:10 is dropped, and a statement at 15:15:01 is placed.",
   "receiver_patch": {
     "now": "2026-10-09T14:00:00Z"
   },
@@ -78,10 +78,10 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "ts_window",
         "control": {
-          "outcome": "demoted",
+          "outcome": "dropped",
           "cause": "ts_window",
           "to": "runtime@host-a.fleet.example",
           "about": "Um9sbGJhY2tMYXJnZXJGMDAx"

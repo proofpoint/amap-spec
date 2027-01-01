@@ -1,5 +1,5 @@
 {
-  "description": "A copy with a mangled body arrives first and is demoted; it records nothing, so the intact copy is still placed.",
+  "description": "A copy with a mangled body arrives first and is dropped; it records nothing, so the intact copy is still placed.",
   "steps": [
     {
       "candidate": {
@@ -20,10 +20,10 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "body_digest",
         "control": {
-          "outcome": "demoted",
+          "outcome": "dropped",
           "cause": "body_digest",
           "to": "runtime@host-a.fleet.example",
           "about": "QZN1FMxhxSrB0658Hvpygw"

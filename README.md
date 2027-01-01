@@ -25,7 +25,7 @@ Internet-Draft: <https://datatracker.ietf.org/doc/draft-rapp-ammp/>.
 The source here is being revised toward `draft-rapp-ammp-01`, with a companion
 draft `draft-rapp-ammp-peer-00`; neither is posted.
 The -01 resets the wire `contract_version` to `"1"`.
-Conformance gate: **146 fixtures**, 0 unexpected, plus the signed peer cases in `fixtures/peer-signed/`.
+Conformance gate: **147 fixtures**, 0 unexpected, plus the signed peer cases in `fixtures/peer-signed/`.
 
 ## Motivation
 

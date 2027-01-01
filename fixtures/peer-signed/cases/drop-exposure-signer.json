@@ -1,0 +1,34 @@
+{
+  "description": "asserted_by names host-b's runtime; host-a signed.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <4lIlRDIhn6mJ5AdJCZ3N1Q@host-a.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiNGxJbFJESWhuNm1KNUFkSkNaM04xUSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOltdLCJzZW5kZXJfZXhwb3N1cmUiOnsiYXNzZXJ0ZWRfYnkiOiJydW50aW1lQGhvc3QtYi5mbGVldC5leGFtcGxlIiwiZXh0ZXJuYWxfbWFpbF9kZWxpdmVyZWQiOmZhbHNlLCJ3aW5kb3dfc3RhcnQiOiIyMDI2LTEwLTA4VDE1OjAwOjAwWiIsIndpbmRvd19lbmQiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiJ9fQ.5Bgf7Klb-iyrHRdDj55ApvDHYJmkc9NYdeZxB7vHDUCwWsjMsBU3EfquHeF3EsjSlVG1xIlKbrmgOsp3vmjeCA"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "drop",
+        "cause": "exposure_signer",
+        "control": {
+          "outcome": "dropped",
+          "cause": "exposure_signer",
+          "to": "runtime@host-a.fleet.example",
+          "about": "4lIlRDIhn6mJ5AdJCZ3N1Q"
+        }
+      }
+    }
+  ]
+}

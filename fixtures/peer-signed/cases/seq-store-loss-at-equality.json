@@ -1,5 +1,5 @@
 {
-  "description": "At 15:00 the receiver accepts ts 15:05, exactly now + F. It loses the store while its clock still reads 15:00. An inclusive floor of C + F would re-admit that statement; the floor is C + F + 1 s = 15:05:01, so the replay is demoted and a statement at 15:05:01 is placed.",
+  "description": "At 15:00 the receiver accepts ts 15:05, exactly now + F. It loses the store while its clock still reads 15:00. An inclusive floor of C + F would re-admit that statement; the floor is C + F + 1 s = 15:05:01, so the replay is dropped and a statement at 15:05:01 is placed.",
   "receiver_patch": {
     "now": "2026-10-09T15:00:00Z"
   },
@@ -58,10 +58,10 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "ts_window",
         "control": {
-          "outcome": "demoted",
+          "outcome": "dropped",
           "cause": "ts_window",
           "to": "runtime@host-a.fleet.example",
           "about": "UjmDiTl73TX3cu19teW_aA"

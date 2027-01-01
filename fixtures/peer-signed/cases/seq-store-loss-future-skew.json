@@ -1,5 +1,5 @@
 {
-  "description": "At 15:00 the receiver accepts ts 15:04 (within F). It loses its store; coverage restarts at C = 15:01, so the floor is max(C, H) + F + 1 s = 15:06:01. The replay at 15:02 is below the floor: demoted, not placed a second time. A new statement at 15:07 is placed.",
+  "description": "At 15:00 the receiver accepts ts 15:04 (within F). It loses its store; coverage restarts at C = 15:01, so the floor is max(C, H) + F + 1 s = 15:06:01. The replay at 15:02 is below the floor: dropped, not placed a second time. A new statement at 15:07 is placed.",
   "receiver_patch": {
     "now": "2026-10-09T15:00:00Z"
   },
@@ -59,10 +59,10 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "ts_window",
         "control": {
-          "outcome": "demoted",
+          "outcome": "dropped",
           "cause": "ts_window",
           "to": "runtime@host-a.fleet.example",
           "about": "LPidDRzJ21uFkRYcBlOeiA"

@@ -1,5 +1,5 @@
 {
-  "description": "The store AND the high-water clock H are lost: no trustworthy bound exists, so peer admission closes. A candidate reaching check 7 is held in intake, not demoted. The operator records a bound B = 15:10 (at or after the largest receiver time before the loss); the floor becomes B + Fmax + 1 s = 15:15:01, where Fmax = F = 300 because the F history is retained (only the store and H are lost; seq-store-loss-h-and-f-history-lost loses it too). Admission reopens, and the held candidate is evaluated in order: its ts 15:00 is below the floor, so it is demoted. A statement at 15:15:01 is then placed.",
+  "description": "The store AND the high-water clock H are lost: no trustworthy bound exists, so peer admission closes. A candidate reaching check 7 is held in intake, not dropped. The operator records a bound B = 15:10 (at or after the largest receiver time before the loss); the floor becomes B + Fmax + 1 s = 15:15:01, where Fmax = F = 300 because the F history is retained (only the store and H are lost; seq-store-loss-h-and-f-history-lost loses it too). Admission reopens, and the held candidate is evaluated in order: its ts 15:00 is below the floor, so it is dropped. A statement at 15:15:01 is then placed.",
   "receiver_patch": {
     "now": "2026-10-09T15:00:00Z"
   },
@@ -70,10 +70,10 @@
       "expect": {
         "released": [
           {
-            "outcome": "mail",
+            "outcome": "drop",
             "cause": "ts_window",
             "control": {
-              "outcome": "demoted",
+              "outcome": "dropped",
               "cause": "ts_window",
               "to": "runtime@host-a.fleet.example",
               "about": "bwPJy_mXy_qhj8SGMkGKyQ"

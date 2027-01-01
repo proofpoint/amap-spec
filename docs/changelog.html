@@ -53,6 +53,7 @@
       <li>In the companion, a peer statement or control notice is the payload of a compact JWS (RFC 7515), signed with Ed25519 and naming its key in <code>kid</code>. The header fields are <code>AMMP-Peer-Statement</code> and <code>AMMP-Peer-Control</code>, renamed from the -00's names, and are requested in the Permanent registry rather than the Provisional one.</li>
       <li>Also in the companion, small security gaps closed: the agent and its connector can never write <code>peer/</code>; an expired key stays expired when the receiver's clock steps back; one public key is configured once; a peer message id is at most 64 characters; and nothing in a peer notice comes from a mail header or from content the signed statement does not cover.</li>
       <li>Also in the companion, the address chooses the lane. A peer address is in a domain that carries only peer traffic, a request to one is never sent as ordinary mail, and a peer request names exactly one recipient. An agent with a mailbox no longer uses it as its peer address. Tasking a group through one request is an open question.</li>
+      <li>Also in the companion, a message that arrives for a peer address unsigned, or fails verification, is dropped. It was handed to ordinary mail before. A control notice reports it as <code>dropped</code>, and a peer header field on ordinary mail is ignored.</li>
       <li>The invariant now says what a compromised agent can do, cause any send that policy allows, and what it cannot: reach the runtime's credentials or get past its enforcement.</li>
     </ul>
   </li>

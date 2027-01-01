@@ -20,7 +20,7 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "header_encoding"
       }
     }

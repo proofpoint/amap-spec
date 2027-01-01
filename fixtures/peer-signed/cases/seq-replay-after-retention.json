@@ -1,5 +1,5 @@
 {
-  "description": "With retention equal to P, a replay after ts + P finds no record and fails the window: demoted, never placed. No exactly-once claim beyond retention.",
+  "description": "With retention equal to P, a replay after ts + P finds no record and fails the window: dropped, never placed. No exactly-once claim beyond retention.",
   "steps": [
     {
       "candidate": {
@@ -50,10 +50,10 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "ts_window",
         "control": {
-          "outcome": "demoted",
+          "outcome": "dropped",
           "cause": "ts_window",
           "to": "runtime@host-a.fleet.example",
           "about": "OaYhl4UiEG8ksxOiio_wgg"

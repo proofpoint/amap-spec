@@ -1,5 +1,5 @@
 {
-  "description": "Accepted at 15:00. The clock steps back to 14:50 and the store is lost there; H (15:00) survives. The floor uses max(C, H), so it is 15:00 + F + 1 s = 15:05:01, not 14:55, and the replay at 15:01 is demoted.",
+  "description": "Accepted at 15:00. The clock steps back to 14:50 and the store is lost there; H (15:00) survives. The floor uses max(C, H), so it is 15:00 + F + 1 s = 15:05:01, not 14:55, and the replay at 15:01 is dropped.",
   "receiver_patch": {
     "now": "2026-10-09T15:00:00Z"
   },
@@ -60,10 +60,10 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "ts_window",
         "control": {
-          "outcome": "demoted",
+          "outcome": "dropped",
           "cause": "ts_window",
           "to": "runtime@host-a.fleet.example",
           "about": "_bu2OR65Scd8THs5MLdaiw"

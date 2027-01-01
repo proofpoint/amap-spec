@@ -1,5 +1,5 @@
 {
-  "description": "The floor is STRICTLY above max(C, H) + F: with C = H = 15:01 and F = 300, ts 15:06:00 could already have been accepted before the loss and is demoted; 15:06:01 is the first admissible instant.",
+  "description": "The floor is STRICTLY above max(C, H) + F: with C = H = 15:01 and F = 300, ts 15:06:00 could already have been accepted before the loss and is dropped; 15:06:01 is the first admissible instant.",
   "receiver_patch": {
     "now": "2026-10-09T15:00:00Z"
   },
@@ -29,10 +29,10 @@
         "attachments": []
       },
       "expect": {
-        "outcome": "mail",
+        "outcome": "drop",
         "cause": "ts_window",
         "control": {
-          "outcome": "demoted",
+          "outcome": "dropped",
           "cause": "ts_window",
           "to": "runtime@host-a.fleet.example",
           "about": "aA5lqBxuJ9zAVSrPEUMh7w"

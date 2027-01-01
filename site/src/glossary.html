@@ -52,7 +52,7 @@
   <dd>The full delivered message, including <code>body_text</code> and the recipient list (<code>to</code>, <code>cc</code>), at <code>inbound/messages/notice-&lt;id&gt;.json</code>. The body is untrusted content (§ Inbound).</dd>
 
   <dt id="lane">Lane</dt>
-  <dd>One class of traffic: <em>mail</em>, which arrives in <code>inbound/</code>, or <em>peer</em>, which arrives in <code>peer/</code>. A sender chooses the lane by the address it writes: an address in a configured peer domain is on the peer lane, and any other is mail (companion, § Addressing).</dd>
+  <dd>One class of traffic: <em>mail</em>, which arrives in <code>inbound/</code>, or <em>peer</em>, which arrives in <code>peer/</code>. A sender chooses the lane by the address it writes: an address in a configured peer domain is on the peer lane, and any other is mail (companion, § Addressing). A receiving runtime goes by the address a message was delivered for, and never moves a message from the peer lane to mail (companion, § Peer Traffic Between Hosts).</dd>
 
   <dt id="namespace">Namespace</dt>
   <dd>The per-agent directory <code>&lt;agent-id&gt;/</code> that the runtime mounts into an agent's sandbox. The runtime assigns the id, and attribution is the namespace a file arrived in (§ Volume Layout).</dd>

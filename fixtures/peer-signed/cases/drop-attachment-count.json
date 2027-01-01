@@ -1,0 +1,34 @@
+{
+  "description": "One attachment signed; none carried.",
+  "steps": [
+    {
+      "candidate": {
+        "fields": [
+          [
+            "Message-ID",
+            " <Cs-84EYWMfazjFDps-RlDA@host-a.fleet.example>"
+          ],
+          [
+            "AMMP-Peer-Statement",
+            " eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdDEifQ.eyJ2IjoxLCJraW5kIjoicGVlciIsImlkIjoiQ3MtODRFWVdNZmF6akZEcHMtUmxEQSIsImZyb20iOiJwbGFubmVyQGhvc3QtYS5mbGVldC5leGFtcGxlIiwidG8iOiJidWlsZGVyQGhvc3QtYy5mbGVldC5leGFtcGxlIiwidHMiOiIyMDI2LTEwLTA5VDE1OjAwOjAwWiIsInN1YmplY3QiOiJSdW4gdGhlIGNvbmZvcm1hbmNlIHN1aXRlIiwiYm9keV9zaGEyNTYiOiJiYTk2MjBhZjkyY2Q3MzNkZmNmMTY2N2JlMWUzMTRjYjM3NjI4ZmY1YmQ4ZmVjYjIxODAzNzhmMTJlOGQ2NzA1IiwiYXR0YWNobWVudHMiOlt7InNoYTI1NiI6ImVhOWMyNzNjMGEzYjk3NmYyZTAxMjg0OGY5YzI3ODkyODMzZGUyYzlmNmZlNGU2MDdkOWMwZThkZDFmOGNlMTIiLCJzaXplX2J5dGVzIjozNywiZmlsZW5hbWUiOiJnYXRlLmxvZyIsIm1lZGlhX3R5cGUiOiJ0ZXh0L3BsYWluIn1dfQ.OoYDXi6wt-Dv0CnGQsLPH6Jsd5bievcf_c7-X8b9KoWTPSEzCp-Am94izOsdk8OLJqNTiTZfedmBiu6eQnl6Bg"
+          ]
+        ],
+        "body": {
+          "charset": "utf-8",
+          "octets_b64": "UGxlYXNlIHJ1biB0aGUgY29uZm9ybWFuY2Ugc3VpdGUgb24gbWFpbiBhbmQgcmVwb3J0IHRoZSByZXN1bHQuCg=="
+        },
+        "attachments": []
+      },
+      "expect": {
+        "outcome": "drop",
+        "cause": "attachment_count",
+        "control": {
+          "outcome": "dropped",
+          "cause": "attachment_count",
+          "to": "runtime@host-a.fleet.example",
+          "about": "Cs-84EYWMfazjFDps-RlDA"
+        }
+      }
+    }
+  ]
+}

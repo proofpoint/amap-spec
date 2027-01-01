@@ -119,7 +119,7 @@ text = "A Runtime MUST NOT write a notice into peer/ on the basis of any claim t
 id = "bcefca5e5c50"
 section = "sec-peer-origin"
 class = "fixture"
-fixtures = ["peer-signed/cases/peer-task-minimal.json", "peer-signed/cases/mail-signature-invalid.json", "peer-signed/cases/mail-unknown-key.json"]
+fixtures = ["peer-signed/cases/peer-task-minimal.json", "peer-signed/cases/drop-signature-invalid.json", "peer-signed/cases/drop-unknown-key.json"]
 text = "It MAY write there only when the message arrived through a path whose write authority is already restricted to authorized peer senders, or when the message carries a signature that verifies against a configured peer key ()."
 
 [[sentence]]
@@ -291,24 +291,38 @@ note = "A permission; it asks nothing checkable of an implementer."
 text = "Traffic on one host needs no signature, because local write permission is a stronger guarantee, although a Runtime MAY sign it too, for a uniform code path, without changing its treatment."
 
 [[sentence]]
+id = "cd96beb45346"
+section = "sec-peer-xhost"
+class = "fixture"
+fixtures = ["peer-signed/cases/drop-no-statement.json", "peer-signed/cases/drop-signature-invalid.json", "peer-signed/cases/drop-body-digest.json"]
+text = "A Runtime MUST NOT hand a peer candidate to mail admission, the path by which mail reaches inbound/."
+
+[[sentence]]
+id = "7d2f3eea15a1"
+section = "sec-peer-xhost"
+class = "operational"
+note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: lane on reception. Check: deliver a message with a valid statement to an Agent's mail address, with its peer address in the To field; nothing is placed in peer/, and what mail admission decides is what it decides for the same message without the field."
+text = "On mail, a Runtime MUST ignore an AMMP-Peer-Statement or AMMP-Peer-Control field, even one whose signature would verify, and MUST NOT take it as evidence of who sent the message."
+
+[[sentence]]
 id = "64f52647b7a1"
 section = "sec-peer-stmt"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-statement-ts-not-a-date.json", "invalid/statement-ts-offset.json", "invalid/statement-ts-fractional.json"]
+fixtures = ["peer-signed/cases/drop-statement-ts-not-a-date.json", "invalid/statement-ts-offset.json", "invalid/statement-ts-fractional.json"]
 text = "Formats. ts, sender_since and the timestamps in sender_exposure are date-times in UTC, in whole seconds, with the Z designator, and each MUST denote a real instant."
 
 [[sentence]]
 id = "34c05263a263"
 section = "sec-peer-stmt"
 class = "fixture"
-fixtures = ["invalid/statement-id-leading-dash.json", "invalid/statement-id-dotted.json", "invalid/statement-id-encoded.json", "peer-signed/cases/mail-id-leading-dash.json"]
+fixtures = ["invalid/statement-id-leading-dash.json", "invalid/statement-id-dotted.json", "invalid/statement-id-encoded.json", "peer-signed/cases/drop-id-leading-dash.json"]
 text = "A sending Runtime MUST mint the ids it sends between hosts under ^[A-Za-z0-9_][A-Za-z0-9_-]*$, which is the notice_id character set () without \".\", with at least 128 bits of entropy, so that <id@domain> is a valid msg-id ()."
 
 [[sentence]]
 id = "ac251bb5d5db"
 section = "sec-peer-stmt"
 class = "fixture"
-fixtures = ["invalid/statement-id-leading-dash.json", "invalid/statement-in-reply-to-leading-dash.json", "peer-signed/cases/mail-id-leading-dash.json"]
+fixtures = ["invalid/statement-id-leading-dash.json", "invalid/statement-in-reply-to-leading-dash.json", "peer-signed/cases/drop-id-leading-dash.json"]
 text = "Hexadecimal satisfies this; a base64url id whose first character is \"-\" MUST be minted again."
 
 [[sentence]]
@@ -322,21 +336,21 @@ text = "An id used only on one host MAY also contain \".\", as the notice_id cha
 id = "0569f23c9196"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-jws-alg-none.json", "peer-signed/cases/mail-jws-alg-eddsa.json", "peer-signed/cases/mail-jws-typ.json", "peer-signed/cases/mail-jws-jwk.json", "peer-signed/cases/mail-jws-no-kid.json", "peer-signed/cases/mail-jws-kid-pattern.json", "peer-signed/cases/peer-jws-member-order.json"]
+fixtures = ["peer-signed/cases/drop-jws-alg-none.json", "peer-signed/cases/drop-jws-alg-eddsa.json", "peer-signed/cases/drop-jws-typ.json", "peer-signed/cases/drop-jws-jwk.json", "peer-signed/cases/drop-jws-no-kid.json", "peer-signed/cases/drop-jws-kid-pattern.json", "peer-signed/cases/peer-jws-member-order.json"]
 text = "The protected header MUST contain exactly two members: alg, whose value is Ed25519 (), and kid, which names the signing key () and matches ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$."
 
 [[sentence]]
 id = "ee21d10bb4e4"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-jws-header-oversize.json", "peer-signed/cases/peer-jws-header-at-limit.json"]
+fixtures = ["peer-signed/cases/drop-jws-header-oversize.json", "peer-signed/cases/peer-jws-header-at-limit.json"]
 text = "The protected header MUST NOT exceed 256 bytes."
 
 [[sentence]]
 id = "1e0ca6eeb9a1"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-two-headers.json", "peer-signed/cases/mail-two-headers-one-invalid.json"]
+fixtures = ["peer-signed/cases/drop-two-headers.json", "peer-signed/cases/drop-two-headers-one-invalid.json"]
 text = "The sending Runtime MUST emit exactly one such field."
 
 [[sentence]]
@@ -361,11 +375,11 @@ note = "Submit-time Runtime behaviour."
 text = "A sending Runtime that would otherwise emit a larger one SHOULD refuse the submit instead, with a rejected Result whose reason_code is peer_statement_too_large."
 
 [[sentence]]
-id = "45b0f097f7df"
+id = "d896280f3c6b"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-message-id.json", "peer-signed/cases/mail-message-id-wrong-domain.json"]
-text = "The sending Runtime MUST also set Message-ID to <id@domain>, where domain is the domain of from, and SHOULD set In-Reply-To and References to the encoded forms (), so that mail threads coherently and a demoted message still threads as mail."
+fixtures = ["peer-signed/cases/drop-message-id.json", "peer-signed/cases/drop-message-id-wrong-domain.json"]
+text = "The sending Runtime MUST also set Message-ID to <id@domain>, where domain is the domain of from, and SHOULD set In-Reply-To and References to the encoded forms (), so that mail threads coherently."
 
 [[sentence]]
 id = "34910ff36b95"
@@ -399,28 +413,28 @@ text = "The admitting component MAY unfold a field body or trim its surrounding 
 id = "66433d62b9ac"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/mime/oversize-counted-raw.json", "peer-signed/cases/mail-header-oversize.json"]
+fixtures = ["peer-signed/mime/oversize-counted-raw.json", "peer-signed/cases/drop-header-oversize.json"]
 text = "A field body over 12288 octets MUST be carried as an oversize marker, and MUST NOT be truncated."
 
 [[sentence]]
 id = "2e5b19b98105"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/mime/second-statement-field-non-ascii.json", "peer-signed/cases/mail-header-non-ascii.json"]
+fixtures = ["peer-signed/mime/second-statement-field-non-ascii.json", "peer-signed/cases/drop-header-non-ascii.json"]
 text = "A field body the admitting component cannot carry as ASCII text (a non-ASCII octet, or an undecodable value) MUST be carried as an invalid marker in the field's position."
 
 [[sentence]]
 id = "b831323066c0"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/mime/second-statement-field-non-ascii.json", "peer-signed/cases/mail-two-headers-one-invalid.json"]
+fixtures = ["peer-signed/mime/second-statement-field-non-ascii.json", "peer-signed/cases/drop-two-headers-one-invalid.json"]
 text = "A marker keeps the field's identity and multiplicity: the admitting component MUST NOT omit a field, because omitting a second, malformed statement field would leave one well-formed field, and the verifier would select it."
 
 [[sentence]]
 id = "38b60d06f05d"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-body-latin1.json", "peer-signed/cases/peer-body-charset-label-case.json", "peer-signed/cases/peer-body-no-charset-ascii.json", "peer-signed/cases/mail-body-ascii-label-high-octet.json"]
+fixtures = ["peer-signed/cases/drop-body-latin1.json", "peer-signed/cases/peer-body-charset-label-case.json", "peer-signed/cases/peer-body-no-charset-ascii.json", "peer-signed/cases/drop-body-ascii-label-high-octet.json"]
 text = "The charset label, compared case-insensitively, MUST be utf-8 or us-ascii; an absent label means us-ascii."
 
 [[sentence]]
@@ -441,7 +455,7 @@ text = "The receiver MUST NOT take any other member of the Peer Notice, or of th
 id = "f9cac1b48697"
 section = "sec-peer-carriage"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-message-id.json", "peer-signed/cases/mail-message-id-wrong-domain.json", "peer-signed/cases/peer-message-id-domain-case.json", "peer-signed/cases/peer-message-id-folded.json"]
+fixtures = ["peer-signed/cases/drop-message-id.json", "peer-signed/cases/drop-message-id-wrong-domain.json", "peer-signed/cases/peer-message-id-domain-case.json", "peer-signed/cases/peer-message-id-folded.json"]
 text = "After unfolding and trimming, Message-ID MUST be exactly \"<\", the id, \"@\", the domain and \">\", with the id equal to the statement's id and the domain equal to the domain of from."
 
 [[sentence]]
@@ -476,7 +490,7 @@ text = "Only a persisted placement decision is ever published; a persisted refus
 id = "d8f6388c1708"
 section = "sec-peer-outcomes"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-body-digest.json", "peer-signed/cases/mail-key-domain.json"]
+fixtures = ["peer-signed/cases/drop-body-digest.json", "peer-signed/cases/drop-key-domain.json"]
 text = "SHOULD, for 5(b) and 6 to 11"
 
 [[sentence]]
@@ -501,45 +515,31 @@ fixtures = ["peer-signed/cases/refuse-policy-quarantined.json", "valid/control-r
 text = "SHOULD, with policy_code"
 
 [[sentence]]
-id = "d34df7c23a83"
-section = "sec-peer-outcomes"
-class = "operational"
-note = "The demoted notice is mail admission's output; the cases stop at the outcome."
-text = "The demoted notice MUST NOT carry sender_exposure, the statement or the signature, and carries the mail-admission verdict the admitting component attached."
-
-[[sentence]]
-id = "0d07b9ba3203"
-section = "sec-peer-outcomes"
-class = "operational"
-note = "Mail admission behaviour."
-text = "Mail admission MUST NOT treat an invalid statement as evidence of who sent the message."
-
-[[sentence]]
-id = "be01354d83f3"
+id = "55f9ae6bf13a"
 section = "sec-peer-outcomes"
 class = "operational"
 note = "Logging behaviour."
-text = "Every outcome other than peer and \"mail, no statement\" MUST be logged with its cause."
+text = "Every outcome other than peer MUST be logged with its cause."
 
 [[sentence]]
 id = "32e3d6d5fc42"
 section = "sec-peer-outcomes"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-signature-invalid.json", "peer-signed/cases/mail-unknown-key.json", "peer-signed/cases/seq-duplicate-exact.json", "peer-signed/cases/control-replay.json"]
+fixtures = ["peer-signed/cases/drop-signature-invalid.json", "peer-signed/cases/drop-unknown-key.json", "peer-signed/cases/seq-duplicate-exact.json", "peer-signed/cases/control-replay.json"]
 text = "A Control Notice () MUST be sent only when every one of these holds; a configured kid alone is never enough:"
 
 [[sentence]]
 id = "d5b84e1d993c"
 section = "sec-peer-replay"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-ts-future.json", "peer-signed/cases/peer-ts-upper-bound-inclusive.json"]
+fixtures = ["peer-signed/cases/drop-ts-future.json", "peer-signed/cases/peer-ts-upper-bound-inclusive.json"]
 text = "F, the allowance for clock skew, defaults to 300 seconds and MUST NOT exceed 900."
 
 [[sentence]]
 id = "8cf83034c216"
 section = "sec-peer-replay"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-ts-old.json", "peer-signed/cases/peer-ts-lower-bound-inclusive.json", "peer-signed/cases/mail-ts-lower-bound-minus-one.json"]
+fixtures = ["peer-signed/cases/drop-ts-old.json", "peer-signed/cases/peer-ts-lower-bound-inclusive.json", "peer-signed/cases/drop-ts-lower-bound-minus-one.json"]
 text = "P, the past window, defaults to 3600 seconds, and MUST be at least 300 and at most 86400."
 
 [[sentence]]
@@ -606,11 +606,11 @@ fixtures = ["peer-signed/cases/seq-store-loss-rollback-larger-f.json"]
 text = "Fmax MUST NOT be chosen from the wall-clock interval ending at C: after a clock rollback, that interval can miss a larger F that was in effect near H."
 
 [[sentence]]
-id = "0b22ff22fb29"
+id = "f851a983996a"
 section = "sec-peer-replay"
 class = "fixture"
 fixtures = ["peer-signed/cases/seq-store-loss-h-lost.json", "peer-signed/cases/seq-store-loss-h-and-f-history-lost.json"]
-text = "With H lost as well, no trustworthy bound exists, and the receiver MUST close peer admission: candidates reaching check 7 are held in intake, and nothing is placed or demoted on a window the receiver cannot define."
+text = "With H lost as well, no trustworthy bound exists, and the receiver MUST close peer admission: candidates reaching check 7 are held in intake, and nothing is placed or dropped on a window the receiver cannot define."
 
 [[sentence]]
 id = "c4478d16f386"
@@ -672,7 +672,7 @@ text = "A receiver MUST support at least two concurrent keys per peer."
 id = "4958f3c8c893"
 section = "sec-peer-keys"
 class = "fixture"
-fixtures = ["peer-signed/cases/seq-key-expired-clock-back.json", "peer-signed/cases/mail-key-expired.json", "peer-signed/cases/peer-key-not-after-inclusive.json"]
+fixtures = ["peer-signed/cases/seq-key-expired-clock-back.json", "peer-signed/cases/drop-key-expired.json", "peer-signed/cases/peer-key-not-after-inclusive.json"]
 text = "A key has expired once H () is later than its not-after time, and a receiver MUST NOT accept it again because its clock has stepped back."
 
 [[sentence]]
@@ -693,7 +693,7 @@ text = "It MUST NOT be used to sign anything except this profile's statements an
 id = "f72664521cb7"
 section = "sec-peer-keys"
 class = "fixture"
-fixtures = ["peer-signed/rfc8032-vectors.json", "peer-signed/cases/mail-signature-invalid.json"]
+fixtures = ["peer-signed/rfc8032-vectors.json", "peer-signed/cases/drop-signature-invalid.json"]
 text = "A verifier MUST reject a signature whose S is not less than L; a non-canonical encoding of R or A; and a key that failed the configuration checks above."
 
 [[sentence]]
@@ -714,7 +714,7 @@ text = "An implementation MUST pass both kinds through the implementation it shi
 id = "19532d0de09d"
 section = "sec-peer-control"
 class = "fixture"
-fixtures = ["peer-signed/cases/mail-signature-invalid.json", "peer-signed/cases/seq-duplicate-exact.json", "peer-signed/cases/control-replay.json"]
+fixtures = ["peer-signed/cases/drop-signature-invalid.json", "peer-signed/cases/seq-duplicate-exact.json", "peer-signed/cases/control-replay.json"]
 text = "A receiver SHOULD send one for every outcome marks, and MUST send one only when the eligibility conditions of hold in full: never for a failure before check 5(b), never for a duplicate caught at check 2, never about a Control Notice, and never merely because a key was found."
 
 [[sentence]]
@@ -816,11 +816,11 @@ note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: intake isol
 text = "The intake location is REQUIRED, as a structural property with no prescribed layout."
 
 [[sentence]]
-id = "6f032aa5f77c"
+id = "9eb56f7c4674"
 section = "sec-peer-intake"
 class = "operational"
 note = "Listed in the NOT-CHECKED docstring of fixtures/validate.py: intake isolation."
-text = "A message admitted from a shared transport that presents as a peer or control candidate MUST be held, until it is disposed of, in a location that is neither inbound/ nor peer/, that is writable by the admitting component and readable by the verifying component, and that is unreachable from any Agent Namespace."
+text = "A peer candidate (), a Control Notice included, MUST be held, until it is disposed of, in a location that is neither inbound/ nor peer/, that is writable by the admitting component and readable by the verifying component, and that is unreachable from any Agent Namespace."
 
 [[sentence]]
 id = "0aa9fd73a7a2"
@@ -921,11 +921,11 @@ fixtures = ["invalid/notice-kind-peer.json", "invalid/peer-kind-deliver.json"]
 text = "MUST refuse to emit into peer/notices/ any Notice that would fail that schema, and MUST NOT emit a peer Notice into inbound/; a peer body uses the Inbound Message schema ();"
 
 [[sentence]]
-id = "f880c0dc5bfe"
+id = "d9a0deba4ce9"
 section = "sec-peer-conformance"
 class = "operational"
 note = "The profile's operational obligations, listed in the NOT-CHECKED docstring of fixtures/validate.py."
-text = "MUST uphold the operational obligations of the profile: the write-authority partition, and a peer/ that the Agent and its Connector cannot write, proven by the two write attempts, and verification placement (); a Runtime-asserted peer from, the lane chosen by the recipient's domain, and one recipient per peer request, the last two proven by the three submissions (); in_reply_to only when resolved, and refusal rather than stripping (); the intake location, and hashing of bytes by the verifier itself (); and sender_exposure never settable by a sender ();"
+text = "MUST uphold the operational obligations of the profile: the write-authority partition, and a peer/ that the Agent and its Connector cannot write, proven by the two write attempts, and verification placement (); a Runtime-asserted peer from, the lane chosen by the recipient's domain, and one recipient per peer request, the last two proven by the three submissions (); in_reply_to only when resolved, and refusal rather than stripping (); the intake location, no peer candidate handed to mail admission, peer header fields ignored on mail, and hashing of bytes by the verifier itself (); and sender_exposure never settable by a sender ();"
 
 [[sentence]]
 id = "4591b7b29b22"

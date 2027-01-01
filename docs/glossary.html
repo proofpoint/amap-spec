@@ -69,7 +69,7 @@
   <dd>Quarantined or unverified mail produces no notice, and a withheld body is not spooled. The agent never sees it, and a read returns "not resolved", with no fallback fetch (§ Inbound).</dd>
 
   <dt id="fixture">Fixture</dt>
-  <dd>A golden document under <code>fixtures/valid/</code> (must pass) or <code>fixtures/invalid/</code> (must fail): 146 in all. The schema is chosen by filename prefix. The fixtures stand in for the other side of the seam: a field with no fixture is one no implementer can prove they handle (§ Versioning and Conformance).</dd>
+  <dd>A golden document under <code>fixtures/valid/</code> (must pass) or <code>fixtures/invalid/</code> (must fail): 147 in all. The schema is chosen by filename prefix. The fixtures stand in for the other side of the seam: a field with no fixture is one no implementer can prove they handle (§ Versioning and Conformance).</dd>
 
   <dt id="fleet-roster">Fleet roster</dt>
   <dd><code>roster.json</code>, written by the runtime where the deployment designates: the instances the runtime has admitted. Existence is not authorisation: being listed never means a request to that address will be accepted. It is never a source of the reader's own identity, and an unknown roster is not an empty fleet (companion, § The Fleet Roster).</dd>
@@ -77,7 +77,7 @@
   <dd>The full delivered message, including <code>body_text</code> and the recipient list (<code>to</code>, <code>cc</code>), at <code>inbound/messages/notice-&lt;id&gt;.json</code>. The body is untrusted content (§ Inbound).</dd>
 
   <dt id="lane">Lane</dt>
-  <dd>One class of traffic: <em>mail</em>, which arrives in <code>inbound/</code>, or <em>peer</em>, which arrives in <code>peer/</code>. A sender chooses the lane by the address it writes: an address in a configured peer domain is on the peer lane, and any other is mail (companion, § Addressing).</dd>
+  <dd>One class of traffic: <em>mail</em>, which arrives in <code>inbound/</code>, or <em>peer</em>, which arrives in <code>peer/</code>. A sender chooses the lane by the address it writes: an address in a configured peer domain is on the peer lane, and any other is mail (companion, § Addressing). A receiving runtime goes by the address a message was delivered for, and never moves a message from the peer lane to mail (companion, § Peer Traffic Between Hosts).</dd>
 
   <dt id="namespace">Namespace</dt>
   <dd>The per-agent directory <code>&lt;agent-id&gt;/</code> that the runtime mounts into an agent's sandbox. The runtime assigns the id, and attribution is the namespace a file arrived in (§ Volume Layout).</dd>

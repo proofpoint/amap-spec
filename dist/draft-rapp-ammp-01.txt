@@ -3159,7 +3159,7 @@ Appendix G.  Conformance Suite
    invalid/, and a validator, fixtures/validate.py.  This document's
    part of the suite contains *71 fixtures — 26 valid and 45 invalid*;
    the fixtures of the companion document [AMMP-PEER] make up the rest
-   of the 146.
+   of the 147.
 
    *Running it.* python3 fixtures/validate.py takes no arguments and
    needs no counterpart, network, or dependency.  It exits 0 if and only
